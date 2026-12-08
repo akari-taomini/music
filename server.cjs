@@ -21,7 +21,23 @@ function cookieString(value) {
   if (Array.isArray(value)) return value.map(x => String(x).split(';')[0]).filter(x => x.includes('=')).join('; ');
   return typeof value === 'string' ? value : '';
 }
+const riskUntil = new Map();
+function upstreamError(name, error) {
+  const b = error?.body ?? error?.response?.data ?? error;
+  const code = Number(b?.code ?? error?.status);
+  if (code === -460 || code === 460) {
+    riskUntil.set(name, Date.now() + 60000);
+    return fail('网易云拦截 '+name+'（'+code+'）：网络环境风险，60秒内不重复请求', 429);
+  }
+  const msg = String(b?.msg ?? b?.message ?? error?.message ?? '');
+  if (/TLS|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN/i.test(msg)) return fail('网易云 '+name+' 网络连接失败（TLS/网络错误）', 502);
+  if (error?.status === 504) return fail('网易云 '+name+' 请求超时', 504);
+  return fail('网易云 '+name+' 请求失败'+(Number.isFinite(code)?'（'+code+'）':''), 502);
+}
 async function call(name, args = {}, cookie = '') {
+  const wait = (riskUntil.get(name)||0)-Date.now();
+  if(wait>0)throw fail('网易云 '+name+' 风控冷却中，请 '+Math.ceil(wait/1000)+' 秒后重试',429);
+  riskUntil.delete(name);
   if (typeof api[name] !== 'function') throw fail('本地网易云接口缺少 ' + name, 502);
   let r, timer;
   try {
@@ -29,11 +45,12 @@ async function call(name, args = {}, cookie = '') {
       Promise.resolve(api[name]({ ...args, ...(cookie ? { cookie } : {}) })),
       new Promise((_, reject) => { timer = setTimeout(() => reject(fail('网易云请求超时', 504)), 18000); }),
     ]);
-  } catch (e) { if (e.status === 504) throw e; throw fail('网易云请求失败，请检查网络或登录状态', 502); }
+  } catch (e) { const err=upstreamError(name,e); console.warn('[余音]',err.message); throw err; }
   finally { clearTimeout(timer); }
   let body = r?.body ?? r;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch { throw fail('网易云返回了非 JSON 数据', 502); } }
   if (!body || typeof body !== 'object') throw fail('网易云返回空数据', 502);
+  if ([460,-460].includes(Number(body.code))) { const err=upstreamError(name,{body}); console.warn('[余音]',err.message); throw err; }
   return { body, cookie: cookieString(body.cookie) || cookieString(r?.cookie) };
 }
 async function session(req) {
@@ -41,7 +58,7 @@ async function session(req) {
   if (typeof handle !== 'string' || !handle) throw fail('请先登录酒馆；此插件需要酒馆的用户会话', 401);
   const key = crypto.createHash('sha256').update(String(req.user?.directories?.root || '') + '\0' + handle).digest('hex');
   if (!states.has(key)) {
-    const state = { file: path.join(store, key + '.json'), cookie: '', qr: null, lastQr: 0, lastPoll: 0, busy: false };
+    const state = { file: path.join(store, key + '.json'), cookie: '', qr: null, lastQr: 0, lastPoll: 0, busy: false, profile: null, profileAt: 0, profileRequest: null };
     states.set(key, state);
     state.ready = fs.readFile(state.file, 'utf8').then(x => { state.cookie = cookieString(JSON.parse(x).cookie); }).catch(() => {});
   }
@@ -55,7 +72,7 @@ async function save(state, cookie) {
   try {
     await fs.writeFile(temp, JSON.stringify({ cookie }), { mode: 0o600, flag: 'wx' });
     await fs.rename(temp, state.file);
-    state.cookie = cookie;
+    state.cookie = cookie; state.profile = null; state.profileAt = 0;
   } finally { await fs.rm(temp, { force: true }).catch(() => {}); }
 }
 function requireLogin(state) { if (!state.cookie) throw fail('请先扫码登录网易云', 401); return state.cookie; }
@@ -63,6 +80,21 @@ function profile(body) {
   const data = body.data ?? body;
   const p = data.profile ?? body.profile;
   return p?.userId ? { id: String(p.userId), name: String(p.nickname || ''), avatar: p.avatarUrl || '' } : null;
+}
+async function cachedProfile(s) {
+  if (!s.cookie) return null;
+  if (s.profile && Date.now()-s.profileAt < 300000) return s.profile;
+  if(s.profileRequest) return s.profileRequest;
+  const cookie=s.cookie;
+  const task=(async()=>{
+    const {body}=await call('login_status',{timestamp:Date.now()},cookie);
+    check(body);
+    const p=profile(body);
+    if(s.cookie===cookie){s.profile=p;s.profileAt=Date.now();}
+    return p;
+  })();
+  s.profileRequest=task;
+  try{return await task;}finally{if(s.profileRequest===task)s.profileRequest=null;}
 }
 function track(s) {
   if (!s?.id) return null;
@@ -85,8 +117,7 @@ async function init(router) {
   });
   route('status', async s => {
     if (!s.cookie) return { profile: null };
-    const { body } = await call('login_status', { timestamp: Date.now() }, s.cookie);
-    return { profile: profile(body) };
+    return { profile: await cachedProfile(s) };
   });
   route('qr/start', async s => {
     if (s.busy || Date.now() - s.lastQr < 4000) throw fail('请勿频繁生成二维码', 429);
@@ -115,7 +146,7 @@ async function init(router) {
       return { code };
     } finally { s.busy = false; }
   });
-  route('logout', async s => { if (s.busy) throw fail('登录操作正在进行', 409); s.qr = null; s.cookie = ''; await fs.rm(s.file, { force: true }); return { ok: true }; });
+  route('logout', async s => { if (s.busy) throw fail('登录操作正在进行', 409); s.qr = null; s.cookie = ''; s.profile=null; s.profileAt=0; s.profileRequest=null; await fs.rm(s.file, { force: true }); return { ok: true }; });
   route('search', async (s, b) => {
     const q = String(b.query || '').trim().slice(0, 120);
     if (!q) throw fail('请输入歌名或歌手');
@@ -131,7 +162,7 @@ async function init(router) {
     ]);
     const sd = songs.status === 'fulfilled' ? songs.value.body : null;
     const rd = resources.status === 'fulfilled' ? resources.value.body : null;
-    if ((!sd || Number(sd.code) !== 200) && (!rd || Number(rd.code) !== 200)) throw fail('暂时无法读取网易云个性推荐', 502);
+    if ((!sd || Number(sd.code) !== 200) && (!rd || Number(rd.code) !== 200)) { if(songs.status==='rejected')throw songs.reason; if(resources.status==='rejected')throw resources.reason; throw fail('暂时无法读取网易云个性推荐', 502); }
     return {
       tracks: tracks(sd?.data?.dailySongs ?? sd?.recommend ?? []),
       playlists: (Array.isArray(rd?.recommend) ? rd.recommend : []).filter(p => p?.id).map(p => playlist({...p, coverImgUrl:p.picUrl || p.coverImgUrl})),
@@ -139,7 +170,7 @@ async function init(router) {
   });
   route('playlists', async (s, b) => {
     const cookie = requireLogin(s);
-    const p = profile((await call('login_status', { timestamp: Date.now() }, cookie)).body);
+    const p = await cachedProfile(s);
     if (!p) throw fail('登录已失效，请重新扫码', 401);
     const offset = number(b.offset, 0, 10000), limit = 50;
     const d = check((await call('user_playlist', { uid: p.id, offset, limit }, cookie)).body);
