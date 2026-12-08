@@ -9,28 +9,27 @@
   root.innerHTML = [
     '<style>',
     ':host{font:13px/1.5 system-ui,"Microsoft YaHei",sans-serif;color:var(--SmartThemeBodyColor,#eee);--bg:var(--SmartThemeBlurTintColor,#252528);--fg:var(--SmartThemeBodyColor,#eee);--muted:color-mix(in srgb,var(--fg) 58%,transparent);--line:color-mix(in srgb,var(--fg) 16%,transparent);--accent:#e45656;--soft:color-mix(in srgb,var(--fg) 7%,transparent)}',
-    ':host::backdrop{background:transparent;pointer-events:none}',
+    '.panel::backdrop{background:rgba(0,0,0,.15)}',
     '*{box-sizing:border-box}[hidden]{display:none!important}button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:transparent;border:0;border-radius:7px;padding:6px 9px}button:hover{background:var(--soft)}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible{outline:1px solid var(--accent)}',
     '.ball{position:absolute;z-index:2;pointer-events:auto!important;touch-action:none;user-select:none;display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--fg);padding:0;font-size:17px;box-shadow:none}.ball.dock-left{width:16px;border-radius:0 9px 9px 0}.ball.dock-right{width:16px;border-radius:9px 0 0 9px}.ball.playing{color:var(--accent)}',
-    '.panel{pointer-events:auto!important;z-index:3;position:absolute;right:12px;bottom:max(72px,env(safe-area-inset-bottom));width:min(390px,calc(100vw - 24px));height:min(620px,calc(100dvh - 100px));max-height:calc(100vh - 36px);background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:none}',
+    '.panel{pointer-events:auto!important;z-index:3;position:fixed;inset:0;margin:auto;padding:0;width:min(390px,calc(100vw - 24px));height:min(620px,calc(100vh - 48px));height:min(620px,calc(100dvh - 48px));max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:none}',
     '.head,.nav,.controls,.row,.seekrow{display:flex;align-items:center;gap:8px}.head{padding:10px 12px;border-bottom:1px solid var(--line)}.head strong{font-size:14px}.head .account{min-width:0;flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:11px}.nav{padding:5px 9px;border-bottom:1px solid var(--line);justify-content:space-between}.nav button{flex:1;font-size:12px}.nav .active{color:var(--accent);background:var(--soft)}',
     '.body{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;padding:10px 12px}.login{text-align:center;padding:20px 4px}.login img{display:block;width:168px;height:168px;margin:14px auto;background:#fff;border:8px solid white;border-radius:6px}.small,.message{color:var(--muted);font-size:11px;overflow-wrap:anywhere}.message{padding:4px 12px;min-height:20px}.error{color:#ef9090}.primary{border:1px solid var(--line);background:var(--soft)}',
     '.search{display:flex;gap:6px;margin-bottom:9px}.search input{min-width:0;flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:transparent}.list{display:grid;gap:1px}.item{display:flex;align-items:center;width:100%;text-align:left;gap:8px;min-height:45px;border-bottom:1px solid var(--line);border-radius:0;padding:7px 2px}.item .words{min-width:0;flex:1}.item .name,.item .sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item .sub{font-size:11px;color:var(--muted)}.item .duration{color:var(--muted);font-size:10px;white-space:nowrap}.item.current .name{color:var(--accent)}.item img,.cover{width:38px;height:38px;border-radius:5px;object-fit:cover;background:var(--soft)}.item .vip{color:var(--accent);font-size:9px;margin-left:5px}.more{width:100%;border:1px solid var(--line);margin:8px 0}.crumb{display:flex;align-items:center;gap:8px;padding-bottom:8px}.crumb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lyrics{white-space:pre-wrap;text-align:center;line-height:2.1;color:var(--muted);padding:8px 0 90px}.lyrics .now{color:var(--fg);font-weight:600}.lyrics div{min-height:1.5em}',
     '.player{border-top:1px solid var(--line);padding:9px 12px 10px;background:var(--bg)}.playing-info{display:flex;gap:9px;align-items:center;min-width:0}.trackinfo{min-width:0;flex:1}.trackinfo strong,.trackinfo small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trackinfo small{color:var(--muted);font-size:11px}.seekrow{margin-top:7px;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}.seekrow input{min-width:0;flex:1;accent-color:var(--accent);height:14px}.controls{justify-content:space-around;margin-top:3px}.controls button{min-width:28px}.controls .play{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;font-size:17px}.controls .mode{font-size:11px}.settings{display:grid;gap:12px}.settings select{border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:5px}.settings input{accent-color:var(--accent)}',
-    '@media(max-height:450px){.panel{bottom:8px;height:calc(100dvh - 16px)}}',
+    '@media(max-height:450px){.panel{height:calc(100vh - 24px);height:calc(100dvh - 24px)}}',
     '</style>',
     '<button type="button" class="ball" aria-label="网易云音乐" title="网易云音乐">♫</button>',
-    '<section class="panel" hidden aria-label="桃桃余音">',
+    '<dialog class="panel" hidden aria-label="桃桃余音">',
     '<header class="head"><strong>余音 · 网易云</strong><span class="account">未登录</span><button class="close" aria-label="收起">×</button></header>',
     '<nav class="nav" hidden><button data-tab="search">搜歌</button><button data-tab="lists">我的歌单</button><button data-tab="queue">播放列表</button><button data-tab="lyrics">歌词</button><button data-tab="settings">设置</button></nav>',
     '<main class="body"></main><div class="message" role="status" aria-live="polite"></div>',
     '<footer class="player" hidden><div class="playing-info"><img class="cover" hidden alt=""><div class="trackinfo"><strong>还没有播放歌曲</strong><small>选择一首歌</small></div></div>',
     '<div class="seekrow"><span class="elapsed">0:00</span><input class="seek" aria-label="进度" type="range" min="0" max="1000" value="0"><span class="duration-total">0:00</span></div>',
-    '<div class="controls"><button class="mode">顺序</button><button class="prev" aria-label="上一首">|‹</button><button class="play" aria-label="播放或暂停">▶</button><button class="next" aria-label="下一首">›|</button><button class="queue-button" aria-label="播放列表">☰</button></div></footer></section>'
+    '<div class="controls"><button class="mode">顺序</button><button class="prev" aria-label="上一首">|‹</button><button class="play" aria-label="播放或暂停">▶</button><button class="next" aria-label="下一首">›|</button><button class="queue-button" aria-label="播放列表">☰</button></div></footer></dialog>'
   ].join('');
   document.documentElement.append(host);
-  // Manual top layer keeps the control above theme transforms, masks and chat overlays.
-  try { if(typeof host.showPopover==='function'){host.setAttribute('popover','manual');host.showPopover();} } catch {host.removeAttribute('popover');}
+  // The ball stays in its own layer; the player uses the browser's native modal top layer.
   const $ = s => root.querySelector(s);
   const ball = $('.ball'), panel = $('.panel'), body = $('.body'), audio = new Audio();
   audio.preload = 'metadata';
@@ -104,9 +103,22 @@
   // Click also supports WebViews and keyboard activation. Suppress the duplicate click after pointerup/drag.
   listen(ball,'click',e=>{e.stopPropagation();e.preventDefault();if(performance.now()-lastPointerAction<350)return;lastPointerAction=performance.now();void toggle();});
   function cancelQr(){qrRev++;clearTimeout(qrTimer);}
-  async function toggle(force){if(dead)return;opened=force??!opened;panel.hidden=!opened;panel.style.setProperty('display',opened?'flex':'none','important');ball.setAttribute('aria-expanded',String(opened));if(!opened){cancelQr();return;}try{if(host.hasAttribute('popover')&&!host.matches(':popover-open'))host.showPopover();}catch{}if(profile){render();return;}renderLogin();void refreshAccount();}
+  async function toggle(force){
+    if(dead)return;
+    const next=force??!opened;
+    if(next===opened && (!next || panel.open))return;
+    opened=next;ball.setAttribute('aria-expanded',String(opened));
+    if(!opened){cancelQr();if(panel.open&&typeof panel.close==='function')panel.close();panel.hidden=true;panel.style.setProperty('display','none','important');return;}
+    panel.hidden=false;panel.style.setProperty('display','flex','important');
+    try {if(typeof panel.showModal==='function'&&!panel.open)panel.showModal();else if(!panel.open)panel.setAttribute('open','');}
+    catch(e){panel.setAttribute('open','');console.warn('[余音] 原生弹窗不可用，使用固定面板',e);}
+    try {if(profile){render();}else{renderLogin();void refreshAccount();}}catch(e){body.textContent='播放器界面初始化失败：'+e.message;console.error('[余音]',e);}
+    requestAnimationFrame(()=>{if(!opened||dead)return;const b=panel.getBoundingClientRect();const css=getComputedStyle(panel);console.info('[余音] 面板诊断', {open:panel.open,hidden:panel.hidden,display:css.display,visibility:css.visibility,rect:[b.x,b.y,b.width,b.height]});if(b.width<10||b.height<10||css.visibility==='hidden'){panel.style.setProperty('visibility','visible','important');panel.style.setProperty('width',Math.min(390,window.innerWidth-24)+'px','important');panel.style.setProperty('height',Math.min(620,window.innerHeight-48)+'px','important');}});
+  }
   listen($('.close'),'click',()=>toggle(false));
-  listen(document,'click',e=>{if(opened&&!e.composedPath().includes(host)&&!e.composedPath().includes(menuButton)&&!e.composedPath().includes(settingsButton)&&performance.now()-lastPointerAction>500)void toggle(false);});
+  // Do not use a document-level outside-click handler: theme handlers can retarget the opening event.
+  listen(panel,'cancel',e=>{e.preventDefault();void toggle(false);});
+  listen(panel,'click',e=>{if(e.target!==panel)return;const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)void toggle(false);});
   async function refreshAccount(){message('正在连接本地网易云…');try{profile=(await api('status')).profile;if(dead||!opened)return;message();render();}catch(e){if(dead||!opened)return;renderLogin(e.message);message(e.message,true);}}
   function renderLogin(error='') {
     $('.nav').hidden=true;$('.player').hidden=true;$('.account').textContent='未登录';body.replaceChildren();
@@ -180,5 +192,5 @@
   paintPlayer();
   addEntries();
   menuObserver=new MutationObserver(addEntries);menuObserver.observe(document.body,{childList:true,subtree:true});
-  console.info('[桃桃 · 余音] v0.1.2 前端已加载');
+  console.info('[桃桃 · 余音] v0.1.3 前端已加载');
 })();
