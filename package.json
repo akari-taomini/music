@@ -1,0 +1,13 @@
+{
+  "name": "taomini-music",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "server.cjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@neteasecloudmusicapienhanced/api": "4.32.0"
+  }
+}
