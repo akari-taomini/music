@@ -4,11 +4,12 @@
   window[KEY]?.destroy?.();
   const host = document.createElement('div');
   host.id = 'taomini-music-root';
-  host.style.cssText = 'position:fixed!important;inset:0!important;width:auto!important;height:auto!important;display:block!important;z-index:2147483647!important;pointer-events:none!important;isolation:isolate!important;transform:none!important;overflow:visible!important';
+  host.style.cssText = 'position:fixed!important;inset:0!important;width:auto!important;height:auto!important;display:block!important;z-index:2147483647!important;pointer-events:none!important;isolation:isolate!important;transform:none!important;overflow:visible!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;max-width:none!important;max-height:none!important';
   const root = host.attachShadow({mode:'open'});
   root.innerHTML = [
     '<style>',
     ':host{font:13px/1.5 system-ui,"Microsoft YaHei",sans-serif;color:var(--SmartThemeBodyColor,#eee);--bg:var(--SmartThemeBlurTintColor,#252528);--fg:var(--SmartThemeBodyColor,#eee);--muted:color-mix(in srgb,var(--fg) 58%,transparent);--line:color-mix(in srgb,var(--fg) 16%,transparent);--accent:#e45656;--soft:color-mix(in srgb,var(--fg) 7%,transparent)}',
+    ':host::backdrop{background:transparent;pointer-events:none}',
     '*{box-sizing:border-box}[hidden]{display:none!important}button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:transparent;border:0;border-radius:7px;padding:6px 9px}button:hover{background:var(--soft)}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible{outline:1px solid var(--accent)}',
     '.ball{position:absolute;z-index:2;pointer-events:auto!important;touch-action:none;user-select:none;display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--fg);padding:0;font-size:17px;box-shadow:none}.ball.dock-left{width:16px;border-radius:0 9px 9px 0}.ball.dock-right{width:16px;border-radius:9px 0 0 9px}.ball.playing{color:var(--accent)}',
     '.panel{pointer-events:auto!important;z-index:3;position:absolute;right:12px;bottom:max(72px,env(safe-area-inset-bottom));width:min(390px,calc(100vw - 24px));height:min(620px,calc(100dvh - 100px));max-height:calc(100vh - 36px);background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:none}',
@@ -18,7 +19,7 @@
     '.player{border-top:1px solid var(--line);padding:9px 12px 10px;background:var(--bg)}.playing-info{display:flex;gap:9px;align-items:center;min-width:0}.trackinfo{min-width:0;flex:1}.trackinfo strong,.trackinfo small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trackinfo small{color:var(--muted);font-size:11px}.seekrow{margin-top:7px;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}.seekrow input{min-width:0;flex:1;accent-color:var(--accent);height:14px}.controls{justify-content:space-around;margin-top:3px}.controls button{min-width:28px}.controls .play{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;font-size:17px}.controls .mode{font-size:11px}.settings{display:grid;gap:12px}.settings select{border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:5px}.settings input{accent-color:var(--accent)}',
     '@media(max-height:450px){.panel{bottom:8px;height:calc(100dvh - 16px)}}',
     '</style>',
-    '<button class="ball" aria-label="网易云音乐" title="网易云音乐">♫</button>',
+    '<button type="button" class="ball" aria-label="网易云音乐" title="网易云音乐">♫</button>',
     '<section class="panel" hidden aria-label="桃桃余音">',
     '<header class="head"><strong>余音 · 网易云</strong><span class="account">未登录</span><button class="close" aria-label="收起">×</button></header>',
     '<nav class="nav" hidden><button data-tab="search">搜歌</button><button data-tab="lists">我的歌单</button><button data-tab="queue">播放列表</button><button data-tab="lyrics">歌词</button><button data-tab="settings">设置</button></nav>',
@@ -28,6 +29,8 @@
     '<div class="controls"><button class="mode">顺序</button><button class="prev" aria-label="上一首">|‹</button><button class="play" aria-label="播放或暂停">▶</button><button class="next" aria-label="下一首">›|</button><button class="queue-button" aria-label="播放列表">☰</button></div></footer></section>'
   ].join('');
   document.documentElement.append(host);
+  // Manual top layer keeps the control above theme transforms, masks and chat overlays.
+  try { if(typeof host.showPopover==='function'){host.setAttribute('popover','manual');host.showPopover();} } catch {host.removeAttribute('popover');}
   const $ = s => root.querySelector(s);
   const ball = $('.ball'), panel = $('.panel'), body = $('.body'), audio = new Audio();
   audio.preload = 'metadata';
@@ -40,6 +43,7 @@
   let search = {query:'',tracks:[],total:0}, lists = {items:[],more:true}, selected = null;
   let queue = [], at = -1, current = null, lyrics = [], activeLyric = -1, mode = pref.mode || 'order';
   const listeners = [];
+  let menuButton=null, settingsButton=null, menuObserver=null;
   const aborter = new AbortController();
   function listen(el, event, fn) { el.addEventListener(event, fn); listeners.push(() => el.removeEventListener(event,fn)); }
   function node(tag, cls, txt) { const n = document.createElement(tag); if(cls)n.className=cls; if(txt!=null)n.textContent=txt; return n; }
@@ -93,16 +97,16 @@
     const moved=drag.moved;drag=null;e.stopPropagation();
     try{if(ball.hasPointerCapture(e.pointerId))ball.releasePointerCapture(e.pointerId);}catch{}
     if(moved){const r=ball.getBoundingClientRect();position(r.left,r.top,r.left<20?'left':window.innerWidth-r.right<20?'right':'');remember();}
-    else if(!cancel){void toggle();}
-    if(moved||!cancel)lastPointerAction=performance.now();
+    else if(!cancel){lastPointerAction=performance.now();void toggle();}
+    if(moved)lastPointerAction=performance.now();
   }
   listen(ball,'pointerup',e=>release(e));listen(ball,'pointercancel',e=>release(e,true));
   // Click also supports WebViews and keyboard activation. Suppress the duplicate click after pointerup/drag.
-  listen(ball,'click',e=>{e.stopPropagation();e.preventDefault();if(e.detail!==0 && performance.now()-lastPointerAction<700)return;if(e.detail===0 && performance.now()-lastPointerAction<150)return;void toggle();});
+  listen(ball,'click',e=>{e.stopPropagation();e.preventDefault();if(performance.now()-lastPointerAction<350)return;lastPointerAction=performance.now();void toggle();});
   function cancelQr(){qrRev++;clearTimeout(qrTimer);}
-  async function toggle(force){opened=force??!opened;panel.hidden=!opened;ball.setAttribute('aria-expanded',String(opened));if(!opened){cancelQr();return;}if(profile){render();return;}renderLogin();void refreshAccount();}
+  async function toggle(force){if(dead)return;opened=force??!opened;panel.hidden=!opened;panel.style.setProperty('display',opened?'flex':'none','important');ball.setAttribute('aria-expanded',String(opened));if(!opened){cancelQr();return;}try{if(host.hasAttribute('popover')&&!host.matches(':popover-open'))host.showPopover();}catch{}if(profile){render();return;}renderLogin();void refreshAccount();}
   listen($('.close'),'click',()=>toggle(false));
-  listen(document,'click',e=>{if(opened&&!e.composedPath().includes(host)&&performance.now()-lastPointerAction>350)void toggle(false);});
+  listen(document,'click',e=>{if(opened&&!e.composedPath().includes(host)&&!e.composedPath().includes(menuButton)&&!e.composedPath().includes(settingsButton)&&performance.now()-lastPointerAction>500)void toggle(false);});
   async function refreshAccount(){message('正在连接本地网易云…');try{profile=(await api('status')).profile;if(dead||!opened)return;message();render();}catch(e){if(dead||!opened)return;renderLogin(e.message);message(e.message,true);}}
   function renderLogin(error='') {
     $('.nav').hidden=true;$('.player').hidden=true;$('.account').textContent='未登录';body.replaceChildren();
@@ -165,6 +169,16 @@
   listen(audio,'loadedmetadata',()=>{if(current?.duration>60000&&Number.isFinite(audio.duration)&&audio.duration*1000<current.duration-15000){audio.pause();audio.removeAttribute('src');audio.load();message('实际音频明显短于原曲，已停止试听片段。',true);} });
   listen(audio,'timeupdate',()=>{const t=audio.currentTime,d=audio.duration;$('.elapsed').textContent=clock(t);$('.duration-total').textContent=clock(d);$('.seek').value=Number.isFinite(d)&&d>0?String(Math.round(t/d*1000)):'0';if(opened&&tab==='lyrics'&&lyrics.length){let i=lyrics.findIndex(x=>x.time>t)-1;if(i===-2)i=lyrics.length-1;if(i!==activeLyric){activeLyric=i;for(const el of body.querySelectorAll('[data-line]'))el.classList.toggle('now',Number(el.dataset.line)===i);body.querySelector('[data-line="'+i+'"]')?.scrollIntoView({block:'center',behavior:'smooth'});}}});
   listen($('.seek'),'input',()=>{if(Number.isFinite(audio.duration))audio.currentTime=audio.duration*Number($('.seek').value)/1000;});
-  window[KEY]={destroy(){dead=true;cancelQr();viewRev++;playRev++;aborter.abort();audio.pause();audio.removeAttribute('src');audio.load();listeners.forEach(fn=>fn());host.remove();delete window[KEY];}};
+  function addEntries(){
+    if(dead)return;
+    const menu=document.querySelector('#extensionsMenu');
+    if(menu&&!menuButton?.isConnected){menuButton=node('div','list-group-item flex-container flexGap5 interactable','♫ 桃桃 · 余音');menuButton.id='taomini-music-menu';menuButton.tabIndex=0;menuButton.setAttribute('role','button');menuButton.addEventListener('click',e=>{e.stopPropagation();lastPointerAction=performance.now();void toggle(true);});menuButton.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();void toggle(true);}});menu.append(menuButton);}
+    const settings=document.querySelector('#extensions_settings2')||document.querySelector('#extensions_settings');
+    if(settings&&!settingsButton?.isConnected){settingsButton=node('button','menu_button','♫ 打开桃桃 · 余音');settingsButton.type='button';settingsButton.id='taomini-music-settings';settingsButton.addEventListener('click',e=>{e.stopPropagation();lastPointerAction=performance.now();void toggle(true);});settings.append(settingsButton);}
+  }
+  window[KEY]={open:()=>toggle(true),destroy(){menuObserver?.disconnect();menuButton?.remove();settingsButton?.remove();dead=true;cancelQr();viewRev++;playRev++;aborter.abort();audio.pause();audio.removeAttribute('src');audio.load();listeners.forEach(fn=>fn());host.remove();delete window[KEY];}};
   paintPlayer();
+  addEntries();
+  menuObserver=new MutationObserver(addEntries);menuObserver.observe(document.body,{childList:true,subtree:true});
+  console.info('[桃桃 · 余音] v0.1.2 前端已加载');
 })();
