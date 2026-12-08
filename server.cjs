@@ -123,6 +123,20 @@ async function init(router) {
     const { result } = check((await call('cloudsearch', { keywords: q, type: 1, offset, limit }, requireLogin(s))).body);
     return { tracks: tracks(result?.songs), total: Number(result?.songCount || 0), offset, limit };
   });
+  route('recommend', async s => {
+    const cookie = requireLogin(s);
+    const [songs, resources] = await Promise.allSettled([
+      call('recommend_songs', { timestamp: Date.now() }, cookie),
+      call('recommend_resource', { timestamp: Date.now() }, cookie),
+    ]);
+    const sd = songs.status === 'fulfilled' ? songs.value.body : null;
+    const rd = resources.status === 'fulfilled' ? resources.value.body : null;
+    if ((!sd || Number(sd.code) !== 200) && (!rd || Number(rd.code) !== 200)) throw fail('暂时无法读取网易云个性推荐', 502);
+    return {
+      tracks: tracks(sd?.data?.dailySongs ?? sd?.recommend ?? []),
+      playlists: (Array.isArray(rd?.recommend) ? rd.recommend : []).filter(p => p?.id).map(p => playlist({...p, coverImgUrl:p.picUrl || p.coverImgUrl})),
+    };
+  });
   route('playlists', async (s, b) => {
     const cookie = requireLogin(s);
     const p = profile((await call('login_status', { timestamp: Date.now() }, cookie)).body);
