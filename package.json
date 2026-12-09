@@ -8,6 +8,6 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@neteasecloudmusicapienhanced/api": "4.32.0"
+    "@neteasecloudmusicapienhanced/api": "4.41.1"
   }
 }
