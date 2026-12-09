@@ -56,6 +56,10 @@ const levels = ['standard', 'higher', 'exhigh', 'lossless'];
 const skins = ['auto', 'paper', 'astrolabe', 'tavern', 'netease'];
 const modes = ['order', 'list', 'one', 'shuffle'];
 const playbackName = '网页播放接口';
+const cdnAliases = new Map([
+  ['m704.music.126.net', 'm701.music.126.net'],
+  ['m804.music.126.net', 'm801.music.126.net'],
+]);
 
 function accountCookies(value) {
   const cookies = {};
@@ -126,6 +130,13 @@ async function playback(songId, level, savedCookie) {
     throw fail('网易云仅提供试听或限制了完整播放', 403);
   }
   const media = audioUrl(result.url);
+  // Normalize only the known web-player aliases on the account-authorized
+  // URL, preserving its signed path and query. A refusal is never retried.
+  const cdnHost = cdnAliases.get(media.hostname);
+  if (cdnHost) {
+    media.hostname = cdnHost;
+    media.protocol = 'https:';
+  }
   const seconds = Number(result.expi);
   return {
     source: media.href,
@@ -142,8 +153,6 @@ function audioUrl(value, base) {
       !['https:', 'http:'].includes(media.protocol)) {
     throw fail('网易云返回的音频地址不属于受支持的 CDN', 502);
   }
-  // The browser only sees the local ticket URL. Use the CDN protocol that
-  // NetEase issued so the server does not rewrite a signed source.
   return media;
 }
 
