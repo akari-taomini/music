@@ -8,22 +8,109 @@
   host.style.cssText = 'position:fixed!important;inset:0!important;width:auto!important;height:auto!important;display:block!important;z-index:2147483647!important;pointer-events:none!important;isolation:isolate!important;transform:none!important;overflow:visible!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;max-width:none!important;max-height:none!important';
   const root = host.attachShadow({ mode: 'open' });
 
-  // Lightweight static SVG grain texture (cached once, zero runtime cost)
-  const GRAIN_SVG = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E\")";
+  // Ultra-lightweight static SVG paper grain (rendered once, zero runtime blur/filter cost)
+  const GRAIN_SVG = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.048'/%3E%3C/svg%3E\")";
 
-  // Crisp hairline SVG icons (minimal editorial strokes)
+  // Unified editorial hairline SVG icon set
   const ICONS = {
-    play: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.6 2.8L13 8l-8.4 5.2V2.8z"/></svg>',
-    pause: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M5.5 3.2v9.6M10.5 3.2v9.6"/></svg>',
-    prev: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square" aria-hidden="true"><path d="M3.5 3.5v9M12.5 3.5L6.2 8l6.3 4.5V3.5z"/></svg>',
-    next: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square" aria-hidden="true"><path d="M12.5 3.5v9M3.5 3.5L9.8 8l-6.3 4.5V3.5z"/></svg>',
-    queue: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" aria-hidden="true"><path d="M2.5 4h11M2.5 8h7.5M2.5 12h5.5"/><circle cx="12.5" cy="11.2" r="1.3" fill="currentColor" stroke="none"/></svg>',
-    settings: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6l1.4 1.4M11 11l1.4 1.4M12.4 3.6L11 5M5 11l-1.4 1.4"/></svg>',
-    theme: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5A5.5 5.5 0 0 1 8 13.5Z" fill="currentColor" stroke="none"/></svg>',
-    back: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" aria-hidden="true"><path d="M10 3.2L5.2 8 10 12.8"/></svg>',
-    close: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square" aria-hidden="true"><path d="M3.8 3.8l8.4 8.4M12.2 3.8l-8.4 8.4"/></svg>',
-    ball: '<svg class="ball-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true"><circle class="ball-orbit" cx="18" cy="18" r="14.5" stroke="currentColor" stroke-width="0.9" stroke-dasharray="2.5 3.5"/><path class="ball-arc" d="M6 21.5Q18 26.5 30 16.5" stroke="currentColor" stroke-width="1.05"/><line class="ball-plumb" x1="18" y1="4.5" x2="18" y2="31.5" stroke="var(--accent)" stroke-width="0.75" opacity="0.65"/><circle class="ball-iris" cx="18" cy="18" r="4.2" fill="var(--accent)"/><circle cx="18" cy="18" r="1.4" fill="var(--bg)"/><circle class="ball-sat" cx="26.5" cy="9.5" r="1.4" fill="var(--accent)"/></svg>'
+    play: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.8 2.9L13.1 8l-8.3 5.1V2.9z"/></svg>',
+    pause: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" aria-hidden="true"><path d="M5.4 3.2v9.6M10.6 3.2v9.6"/></svg>',
+    prev: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" aria-hidden="true"><path d="M3.4 3.5v9M12.4 3.6L6.1 8l6.3 4.4V3.6z"/></svg>',
+    next: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" aria-hidden="true"><path d="M12.6 3.5v9M3.6 3.6L9.9 8l-6.3 4.4V3.6z"/></svg>',
+    queue: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="square" aria-hidden="true"><path d="M2.5 4h11M2.5 8h7.4M2.5 12h5.2"/><circle cx="12.6" cy="11.4" r="1.4" fill="currentColor" stroke="none"/></svg>',
+    settings: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><circle cx="8" cy="8" r="2.3"/><path d="M8 1.6v2.1M8 12.3v2.1M1.6 8h2.1M12.3 8h2.1M3.5 3.5l1.5 1.5M11 11l1.5 1.5M12.5 3.5L11 5M5 11l-1.5 1.5"/></svg>',
+    sun: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><circle cx="8" cy="8" r="2.7"/><path d="M8 1.8v1.7M8 12.5v1.7M1.8 8h1.7M12.5 8h1.7M3.6 3.6l1.2 1.2M11.2 11.2l1.2 1.2M12.4 3.6l-1.2 1.2M4.8 11.2l-1.2 1.2"/></svg>',
+    moon: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d="M12.4 9.9A5.2 5.2 0 0 1 6.1 3.6a5.4 5.4 0 1 0 6.3 6.3z"/><circle cx="11.6" cy="4.2" r="0.8" fill="currentColor" stroke="none"/></svg>',
+    back: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square" aria-hidden="true"><path d="M10.1 3.2L5.3 8l4.8 4.8"/></svg>',
+    close: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" aria-hidden="true"><path d="M3.8 3.8l8.4 8.4M12.2 3.8l-8.4 8.4"/></svg>',
+    ball: '<svg class="ball-svg" viewBox="0 0 38 38" fill="none" aria-hidden="true"><circle class="ball-halo" cx="19" cy="19" r="16.2" stroke="var(--accent)" stroke-width="0.65" opacity="0.35"/><circle class="ball-orbit" cx="19" cy="19" r="13.5" stroke="currentColor" stroke-width="0.85" stroke-dasharray="2.4 3.6"/><circle class="ball-inner" cx="19" cy="19" r="9.2" stroke="var(--line-strong)" stroke-width="0.65"/><circle class="ball-iris" cx="19" cy="19" r="4.1" fill="var(--accent)"/><circle cx="19" cy="19" r="1.45" fill="var(--bg)"/><circle class="ball-sat" cx="28.6" cy="9.4" r="1.45" fill="var(--accent)"/></svg>'
   };
+
+  // Cohesive, intentional architectural & celestial SVG backgrounds (no stray lines)
+  const BACKDROP_SVG = [
+    '<svg class="art-backdrop" viewBox="0 0 376 632" preserveAspectRatio="xMidYMid slice" aria-hidden="true">',
+      // Layer 1: Bookplate Frame + Corner Crop Marks (shared across themes, ultra-clean order)
+      '<g class="art-frame" fill="none">',
+        '<rect x="9" y="9" width="358" height="614" stroke="var(--frame-line)" stroke-width="0.7"/>',
+        // Four editorial corner registration brackets
+        '<path d="M9 22V9h13M354 9h13v13M9 610v13h13M354 623h13v-13" stroke="var(--frame-mark)" stroke-width="1.05"/>',
+        // Tiny top/bottom center diamonds
+        '<polygon points="188,6.5 190.5,9 188,11.5 185.5,9" fill="var(--accent)" opacity="0.55"/>',
+        '<polygon points="188,620.5 190.5,623 188,625.5 185.5,623" fill="var(--accent)" opacity="0.45"/>',
+      '</g>',
+
+      // Layer 2: Daytime Paper Theme — Gallery Cloister Arches & Rose Window Silhouette
+      '<g class="art-paper" fill="none">',
+        // Soft geometric Rose Window tucked harmoniously in top-right behind header/banner
+        '<g transform="translate(324 104)" opacity="0.62">',
+          '<circle r="76" stroke="var(--art-stroke)" stroke-width="0.75"/>',
+          '<circle r="66" stroke="var(--art-stroke)" stroke-width="0.5" stroke-dasharray="1.8 4.2"/>',
+          '<circle r="44" stroke="var(--art-stroke)" stroke-width="0.6"/>',
+          '<circle r="18" stroke="var(--art-accent)" stroke-width="0.75" opacity="0.45"/>',
+          // 8-fold architectural rosette petals
+          '<path d="M0-66V66M-66 0H66M-46.7-46.7L46.7 46.7M46.7-46.7L-46.7 46.7" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          '<circle cx="-46.7" cy="46.7" r="2.2" fill="var(--art-accent)" opacity="0.45"/>',
+          // Two delicate Klein-blue swallows gliding along the rose-window rim
+          '<path d="M-54 32 Q-46 25 -38 30 Q-45 31 -48 37 Q-48 32 -54 32 Z" fill="var(--art-accent)" opacity="0.55"/>',
+          '<path d="M-36 46 Q-30 41 -24 44 Q-29 45 -31 49 Q-31 46 -36 46 Z" fill="var(--art-accent)" opacity="0.38"/>',
+        '</g>',
+        // Subtle Classical Gallery Colonnade Arches anchored cleanly at the lower margin
+        '<g opacity="0.58">',
+          '<path d="M18 623V462A64 64 0 0 1 146 462V623" stroke="var(--art-stroke)" stroke-width="0.75"/>',
+          '<path d="M30 623V465A52 52 0 0 1 134 465V623" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          '<path d="M124 623V486A64 64 0 0 1 252 486V623" stroke="var(--art-stroke-soft)" stroke-width="0.65"/>',
+          '<path d="M230 623V462A64 64 0 0 1 358 462V623" stroke="var(--art-stroke)" stroke-width="0.75"/>',
+          '<path d="M242 623V465A52 52 0 0 1 346 465V623" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          // Horizon baseline & tiny architectural keystone dots
+          '<line x1="18" y1="462" x2="358" y2="462" stroke="var(--art-stroke-soft)" stroke-width="0.5" stroke-dasharray="2 4"/>',
+          '<circle cx="82" cy="398" r="1.8" fill="var(--art-accent)" opacity="0.45"/>',
+          '<circle cx="294" cy="398" r="1.8" fill="var(--art-accent)" opacity="0.45"/>',
+        '</g>',
+        // Delicate right-edge vernier scale (orderly, architectural, stays in margin)
+        '<g stroke="var(--art-stroke)" stroke-width="0.6" opacity="0.45">',
+          '<path d="M361 196h6M363 212h4M363 228h4M363 244h4M361 260h6M363 276h4M363 292h4M363 308h4M361 324h6"/>',
+        '</g>',
+      '</g>',
+
+      // Layer 3: Nocturne Astrolabe Theme — Moonlit Celestial Sphere & Lunar Phases
+      '<g class="art-astrolabe" fill="none">',
+        // Centered celestial astrolabe ring (aligns harmoniously with Now Playing stage)
+        '<g transform="translate(188 264)" opacity="0.72">',
+          '<circle r="158" stroke="var(--art-stroke)" stroke-width="0.75" stroke-dasharray="1.8 5.2"/>',
+          '<circle r="144" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          '<circle r="112" stroke="var(--art-stroke)" stroke-width="0.65"/>',
+          // Ecliptic tilted orbit ellipse
+          '<ellipse rx="152" ry="54" transform="rotate(-24)" stroke="var(--art-stroke-soft)" stroke-width="0.65"/>',
+          '<ellipse rx="152" ry="54" transform="rotate(24)" stroke="var(--art-stroke-soft)" stroke-width="0.45" stroke-dasharray="2 4"/>',
+          // Sacred geometry inscribed hexagram / double triangle
+          '<polygon points="0,-112 97,56 -97,56" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          '<polygon points="0,112 97,-56 -97,-56" stroke="var(--art-stroke-soft)" stroke-width="0.4" opacity="0.7"/>',
+          // 12 zodiacal hairline ticks around outer circle
+          '<g stroke="var(--art-accent)" stroke-width="0.75" opacity="0.48">',
+            '<path d="M0-158v7M0 151v7M-158 0h7M151 0h7"/>',
+            '<path d="M79-136.8l-3.5 6.1M136.8-79l-6.1 3.5M136.8 79l-6.1-3.5M79 136.8l-3.5-6.1M-79 136.8l3.5-6.1M-136.8 79l6.1-3.5M-136.8-79l6.1 3.5M-79-136.8l3.5 6.1"/>',
+          '</g>',
+        '</g>',
+        // Subtle 5-phase lunar sequence anchored cleanly near bottom border
+        '<g transform="translate(188 532)" opacity="0.52">',
+          '<line x1="-116" y1="0" x2="116" y2="0" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          '<circle cx="-84" cy="0" r="5" stroke="var(--art-stroke)" stroke-width="0.75"/>',
+          '<path d="M-42-5a5 5 0 0 1 0 10a3.4 5 0 0 0 0-10z" fill="var(--art-accent)" opacity="0.55"/>',
+          '<circle cx="0" cy="0" r="6.5" stroke="var(--art-accent)" stroke-width="0.8"/>',
+          '<circle cx="0" cy="0" r="3.6" fill="var(--art-accent)" opacity="0.7"/>',
+          '<path d="M42-5a5 5 0 0 0 0 10a3.4 5 0 0 1 0-10z" fill="var(--art-accent)" opacity="0.55"/>',
+          '<circle cx="84" cy="0" r="5" stroke="var(--art-stroke)" stroke-width="0.75"/>',
+        '</g>',
+        // Subtle constellation stars in upper sky corners
+        '<g fill="var(--art-accent)" opacity="0.55">',
+          '<circle cx="48" cy="96" r="1.4"/><circle cx="74" cy="118" r="1"/><circle cx="104" cy="106" r="1.3"/>',
+          '<path d="M48 96L74 118L104 106" stroke="var(--art-stroke-soft)" stroke-width="0.5"/>',
+          '<circle cx="322" cy="108" r="1.4"/><circle cx="298" cy="130" r="0.9"/><circle cx="332" cy="148" r="1.1"/>',
+          '<path d="M322 108L298 130L332 148" stroke="var(--art-stroke-soft)" stroke-width="0.5"/>',
+        '</g>',
+      '</g>',
+    '</svg>'
+  ].join('');
 
   const CSS = `
     :host {
@@ -34,84 +121,124 @@
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
 
-      /* Default: Atelier Paper & Klein Blue (纸本 · 克莱因蓝) */
-      --bg: #f4f2ec;
-      --bg-elevated: rgba(244, 242, 236, 0.94);
-      --bg-surface: rgba(28, 29, 32, 0.032);
-      --fg: #1b1c20;
-      --muted: #6c6d73;
-      --faint: rgba(27, 28, 32, 0.42);
-      --line: rgba(27, 28, 32, 0.14);
-      --line-strong: rgba(27, 28, 32, 0.34);
-      --accent: #1b3fd6;
-      --accent-soft: rgba(27, 63, 214, 0.09);
-      --accent-fg: #f4f2ec;
-      --soft: rgba(27, 28, 32, 0.05);
+      /* ========== Theme 1: Atelier Paper & Klein Blue (纸本画廊 · 午后窗光) ========== */
+      --bg: #f3f0e8;
+      --bg-elevated: rgba(243, 240, 232, 0.92);
+      --bg-surface: rgba(27, 29, 34, 0.028);
+      --bg-card: rgba(255, 254, 250, 0.56);
+      --fg: #1a1c22;
+      --muted: #696b73;
+      --faint: rgba(26, 28, 34, 0.42);
+      --line: rgba(26, 28, 34, 0.12);
+      --line-strong: rgba(26, 28, 34, 0.28);
+      --accent: #1a3fd8;
+      --accent-soft: rgba(26, 63, 216, 0.085);
+      --accent-glow: rgba(26, 63, 216, 0.16);
+      --accent-fg: #f6f4ee;
+      --soft: rgba(26, 28, 34, 0.048);
       --error: #b8332a;
-      --veil: radial-gradient(circle at 86% 12%, rgba(27, 63, 214, 0.055), transparent 46%), radial-gradient(circle at 14% 88%, rgba(27, 28, 32, 0.04), transparent 52%);
-      --ball-bg: rgba(244, 242, 236, 0.95);
-      --panel-shadow: 0 18px 48px rgba(18, 20, 28, 0.16), 0 0 0 1px var(--line-strong);
+      /* Soft afternoon window-light wash + gentle ivory vignette */
+      --veil:
+        linear-gradient(128deg, rgba(255, 253, 247, 0.72) 0%, rgba(255, 253, 247, 0) 42%),
+        radial-gradient(ellipse 75% 48% at 88% 8%, rgba(26, 63, 216, 0.065), transparent 65%),
+        radial-gradient(ellipse 85% 55% at 15% 96%, rgba(168, 152, 124, 0.11), transparent 70%);
+      --frame-line: rgba(26, 28, 34, 0.09);
+      --frame-mark: rgba(26, 28, 34, 0.36);
+      --art-stroke: rgba(26, 28, 34, 0.15);
+      --art-stroke-soft: rgba(26, 28, 34, 0.08);
+      --art-accent: #1a3fd8;
+      --ball-bg: rgba(244, 241, 234, 0.96);
+      --panel-shadow: 0 22px 58px rgba(18, 22, 34, 0.18), 0 2px 10px rgba(18, 22, 34, 0.06);
       color: var(--fg);
     }
 
-    /* Nocturne Fog & Silver Astrolabe (暗夜 · 雾面星盘) */
+    /* ========== Theme 2: Nocturne Mist & Silver Astrolabe (暗夜星穹 · 雾雨月影) ========== */
     :host([data-skin="astrolabe"]) {
-      --bg: #121218;
-      --bg-elevated: rgba(18, 18, 24, 0.95);
-      --bg-surface: rgba(238, 236, 244, 0.04);
-      --fg: #eceaf2;
-      --muted: #8f8d9c;
-      --faint: rgba(236, 234, 242, 0.38);
-      --line: rgba(236, 234, 242, 0.14);
-      --line-strong: rgba(236, 234, 242, 0.32);
-      --accent: #c9c4eb;
-      --accent-soft: rgba(201, 196, 235, 0.12);
-      --accent-fg: #121218;
-      --soft: rgba(236, 234, 242, 0.065);
-      --error: #e68c8c;
-      --veil: radial-gradient(circle at 22% 18%, rgba(138, 130, 170, 0.16), transparent 54%), radial-gradient(circle at 82% 76%, rgba(92, 96, 128, 0.14), transparent 52%);
-      --ball-bg: rgba(18, 18, 24, 0.92);
-      --panel-shadow: 0 22px 56px rgba(0, 0, 0, 0.52), 0 0 0 1px var(--line-strong);
+      --bg: #111219;
+      --bg-elevated: rgba(17, 18, 25, 0.93);
+      --bg-surface: rgba(236, 234, 246, 0.036);
+      --bg-card: rgba(26, 27, 38, 0.56);
+      --fg: #edeaf4;
+      --muted: #8f8da0;
+      --faint: rgba(237, 234, 244, 0.38);
+      --line: rgba(237, 234, 244, 0.12);
+      --line-strong: rgba(237, 234, 244, 0.28);
+      --accent: #cbc6f0;
+      --accent-soft: rgba(203, 198, 240, 0.11);
+      --accent-glow: rgba(203, 198, 240, 0.22);
+      --accent-fg: #111219;
+      --soft: rgba(237, 234, 244, 0.06);
+      --error: #e89090;
+      /* Atmospheric moonlit violet-slate fog (inspired by Saudade & obsidian depth) */
+      --veil:
+        radial-gradient(ellipse 80% 54% at 20% 14%, rgba(132, 124, 176, 0.22), transparent 62%),
+        radial-gradient(ellipse 74% 58% at 86% 78%, rgba(82, 92, 134, 0.19), transparent 64%),
+        radial-gradient(ellipse 56% 40% at 50% 42%, rgba(186, 180, 224, 0.07), transparent 66%),
+        linear-gradient(180deg, rgba(24, 24, 34, 0.55) 0%, rgba(13, 14, 20, 0.85) 100%);
+      --frame-line: rgba(237, 234, 244, 0.09);
+      --frame-mark: rgba(203, 198, 240, 0.42);
+      --art-stroke: rgba(237, 234, 244, 0.16);
+      --art-stroke-soft: rgba(237, 234, 244, 0.085);
+      --art-accent: #cbc6f0;
+      --ball-bg: rgba(18, 19, 27, 0.94);
+      --panel-shadow: 0 26px 64px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(237, 234, 244, 0.14);
     }
 
-    /* Tavern Theme Editorial (跟随酒馆构成) */
+    /* ========== Theme 3: Tavern Editorial (跟随酒馆构成) ========== */
     :host([data-skin="tavern"]) {
-      --bg: var(--SmartThemeBlurTintColor, #1f2026);
-      --bg-elevated: var(--SmartThemeBlurTintColor, #1f2026);
+      --bg: var(--SmartThemeBlurTintColor, #1e1f26);
+      --bg-elevated: var(--SmartThemeBlurTintColor, #1e1f26);
       --bg-surface: color-mix(in srgb, var(--fg) 4%, transparent);
+      --bg-card: color-mix(in srgb, var(--fg) 5.5%, transparent);
       --fg: var(--SmartThemeBodyColor, #ececef);
       --muted: color-mix(in srgb, var(--fg) 56%, transparent);
       --faint: color-mix(in srgb, var(--fg) 36%, transparent);
-      --line: color-mix(in srgb, var(--fg) 16%, transparent);
-      --line-strong: color-mix(in srgb, var(--fg) 34%, transparent);
+      --line: color-mix(in srgb, var(--fg) 14%, transparent);
+      --line-strong: color-mix(in srgb, var(--fg) 30%, transparent);
       --accent: var(--SmartThemeQuoteColor, #9fb4ff);
       --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+      --accent-glow: color-mix(in srgb, var(--accent) 22%, transparent);
       --accent-fg: var(--bg);
-      --soft: color-mix(in srgb, var(--fg) 7%, transparent);
+      --soft: color-mix(in srgb, var(--fg) 6.5%, transparent);
       --error: #ef9090;
-      --veil: none;
+      --veil: radial-gradient(ellipse 72% 48% at 82% 14%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 64%);
+      --frame-line: color-mix(in srgb, var(--fg) 10%, transparent);
+      --frame-mark: color-mix(in srgb, var(--accent) 48%, transparent);
+      --art-stroke: color-mix(in srgb, var(--fg) 15%, transparent);
+      --art-stroke-soft: color-mix(in srgb, var(--fg) 8%, transparent);
+      --art-accent: var(--accent);
       --ball-bg: var(--bg);
-      --panel-shadow: 0 18px 48px rgba(0, 0, 0, 0.34), 0 0 0 1px var(--line-strong);
+      --panel-shadow: 0 22px 54px rgba(0, 0, 0, 0.36);
     }
 
-    /* Crimson Editorial Paper (复古红纸) */
+    /* ========== Theme 4: Crimson Editorial Paper (复古朱砂纸本) ========== */
     :host([data-skin="netease"]) {
-      --bg: #f7f5f1;
-      --bg-elevated: rgba(247, 245, 241, 0.95);
-      --bg-surface: rgba(34, 28, 26, 0.032);
-      --fg: #221c1a;
-      --muted: #766d68;
-      --faint: rgba(34, 28, 26, 0.4);
-      --line: rgba(34, 28, 26, 0.14);
-      --line-strong: rgba(34, 28, 26, 0.32);
-      --accent: #c5312a;
-      --accent-soft: rgba(197, 49, 42, 0.09);
-      --accent-fg: #f7f5f1;
-      --soft: rgba(34, 28, 26, 0.05);
-      --error: #c5312a;
-      --veil: radial-gradient(circle at 86% 14%, rgba(197, 49, 42, 0.05), transparent 48%);
-      --ball-bg: rgba(247, 245, 241, 0.95);
-      --panel-shadow: 0 18px 48px rgba(34, 20, 18, 0.16), 0 0 0 1px var(--line-strong);
+      --bg: #f6f2eb;
+      --bg-elevated: rgba(246, 242, 235, 0.93);
+      --bg-surface: rgba(36, 26, 24, 0.028);
+      --bg-card: rgba(255, 252, 246, 0.6);
+      --fg: #231b19;
+      --muted: #786b66;
+      --faint: rgba(35, 27, 25, 0.42);
+      --line: rgba(35, 27, 25, 0.12);
+      --line-strong: rgba(35, 27, 25, 0.28);
+      --accent: #bf3028;
+      --accent-soft: rgba(191, 48, 40, 0.085);
+      --accent-glow: rgba(191, 48, 40, 0.16);
+      --accent-fg: #f7f3ec;
+      --soft: rgba(35, 27, 25, 0.048);
+      --error: #bf3028;
+      --veil:
+        linear-gradient(128deg, rgba(255, 251, 245, 0.72) 0%, rgba(255, 251, 245, 0) 44%),
+        radial-gradient(ellipse 72% 48% at 88% 10%, rgba(191, 48, 40, 0.06), transparent 64%),
+        radial-gradient(ellipse 80% 52% at 15% 94%, rgba(176, 146, 120, 0.12), transparent 68%);
+      --frame-line: rgba(35, 27, 25, 0.09);
+      --frame-mark: rgba(191, 48, 40, 0.4);
+      --art-stroke: rgba(35, 27, 25, 0.14);
+      --art-stroke-soft: rgba(35, 27, 25, 0.075);
+      --art-accent: #bf3028;
+      --ball-bg: rgba(246, 242, 235, 0.96);
+      --panel-shadow: 0 22px 58px rgba(36, 20, 18, 0.18);
     }
 
     * { box-sizing: border-box; }
@@ -123,10 +250,10 @@
       border: 0;
       border-radius: 2px;
       padding: 6px 8px;
-      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.18s ease, opacity 0.18s ease;
     }
     button:hover { background: var(--soft); }
-    button:active { opacity: 0.72; }
+    button:active { opacity: 0.74; }
     button:disabled { opacity: 0.4; cursor: default; }
     button:focus-visible, input:focus-visible, select:focus-visible {
       outline: 1px solid var(--accent);
@@ -134,7 +261,10 @@
     }
     svg { display: block; }
 
-    /* ========== Floating Constructive Ball ========== */
+    /* Pause animations inside closed panel to save battery & GPU */
+    .panel:not([open]) * { animation-play-state: paused !important; }
+
+    /* ========== Floating Editorial Medallion Ball ========== */
     .ball {
       position: absolute;
       z-index: 2;
@@ -143,46 +273,64 @@
       user-select: none;
       display: grid;
       place-items: center;
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border: 1px solid var(--line-strong);
       border-radius: 50%;
       background: var(--ball-bg);
       color: var(--fg);
       padding: 0;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
       overflow: hidden;
-      transition: width 0.2s ease, border-radius 0.2s ease, border-color 0.2s ease;
+      transition: width 0.22s ease, border-radius 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
     }
-    .ball:hover { background: var(--ball-bg); border-color: var(--accent); }
-    .ball .ball-svg { width: 32px; height: 32px; }
-    .ball .ball-orbit { transform-origin: 18px 18px; }
-    .ball.playing { border-color: var(--accent); }
+    .ball:hover {
+      background: var(--ball-bg);
+      border-color: var(--accent);
+      box-shadow: 0 8px 26px var(--accent-glow);
+    }
+    .ball .ball-svg { width: 34px; height: 34px; }
+    .ball .ball-orbit { transform-origin: 19px 19px; }
+    .ball .ball-halo { transform-origin: 19px 19px; }
+    .ball.playing {
+      border-color: var(--accent);
+      box-shadow: 0 6px 22px var(--accent-glow);
+    }
     .ball.playing .ball-orbit {
-      animation: spin-record 18s linear infinite;
+      animation: spin-record 16s linear infinite;
       will-change: transform;
+    }
+    .ball.playing .ball-halo {
+      animation: gentle-pulse 2.8s ease-in-out infinite;
     }
     .ball.dock-left {
       width: 18px;
-      border-radius: 0 10px 10px 0;
+      border-radius: 0 11px 11px 0;
       border-left: 0;
     }
     .ball.dock-right {
       width: 18px;
-      border-radius: 10px 0 0 10px;
+      border-radius: 11px 0 0 11px;
       border-right: 0;
     }
     .ball.dock-left .ball-svg,
     .ball.dock-right .ball-svg { width: 16px; height: 24px; }
     .ball.dock-left .ball-orbit,
     .ball.dock-right .ball-orbit,
-    .ball.dock-left .ball-arc,
-    .ball.dock-right .ball-arc,
+    .ball.dock-left .ball-inner,
+    .ball.dock-right .ball-inner,
+    .ball.dock-left .ball-halo,
+    .ball.dock-right .ball-halo,
     .ball.dock-left .ball-sat,
     .ball.dock-right .ball-sat { opacity: 0; }
 
-    /* ========== Dialog Panel & Constructive Art Backdrop ========== */
-    .panel::backdrop { background: rgba(10, 11, 16, 0.28); }
+    @keyframes gentle-pulse {
+      0%, 100% { opacity: 0.22; transform: scale(0.96); }
+      50% { opacity: 0.65; transform: scale(1.03); }
+    }
+
+    /* ========== Dialog Panel & Contextual Architectural Backdrop ========== */
+    .panel::backdrop { background: rgba(10, 11, 18, 0.34); }
     .panel {
       pointer-events: auto !important;
       z-index: 3;
@@ -190,11 +338,11 @@
       inset: 0;
       margin: auto;
       padding: 0;
-      width: min(368px, 89vw);
-      height: min(620px, 80vh);
-      height: min(620px, 80dvh);
-      max-width: calc(100vw - 24px);
-      max-height: calc(100dvh - 36px);
+      width: min(376px, 90vw);
+      height: min(632px, 82vh);
+      height: min(632px, 82dvh);
+      max-width: calc(100vw - 22px);
+      max-height: calc(100dvh - 34px);
       min-width: 0;
       min-height: 0;
       background-color: var(--bg);
@@ -203,7 +351,7 @@
       background-size: cover;
       color: var(--fg);
       border: 1px solid var(--line-strong);
-      border-radius: 3px;
+      border-radius: 4px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -213,17 +361,21 @@
       isolation: isolate;
     }
     .panel.custom-wallpaper {
-      --fg: #f4f4f8;
-      --muted: rgba(244, 244, 248, 0.72);
-      --faint: rgba(244, 244, 248, 0.45);
-      --line: rgba(244, 244, 248, 0.2);
-      --line-strong: rgba(244, 244, 248, 0.42);
-      --soft: rgba(244, 244, 248, 0.12);
-      --bg-surface: rgba(14, 16, 26, 0.34);
-      --bg-elevated: rgba(14, 16, 26, 0.72);
+      --fg: #f5f4f9;
+      --muted: rgba(245, 244, 249, 0.72);
+      --faint: rgba(245, 244, 249, 0.45);
+      --line: rgba(245, 244, 249, 0.2);
+      --line-strong: rgba(245, 244, 249, 0.42);
+      --soft: rgba(245, 244, 249, 0.12);
+      --bg-surface: rgba(14, 16, 26, 0.36);
+      --bg-card: rgba(14, 16, 26, 0.46);
+      --bg-elevated: rgba(14, 16, 26, 0.76);
       --accent: #ffffff;
       --accent-soft: rgba(255, 255, 255, 0.16);
+      --accent-glow: rgba(255, 255, 255, 0.24);
       --accent-fg: #12141c;
+      --frame-line: rgba(255, 255, 255, 0.16);
+      --frame-mark: rgba(255, 255, 255, 0.48);
     }
     .panel::before {
       content: '';
@@ -232,23 +384,23 @@
       z-index: 0;
       pointer-events: none;
       background-image: ${GRAIN_SVG};
-      background-size: 120px 120px;
-      opacity: 0.9;
+      background-size: 140px 140px;
+      opacity: 0.92;
     }
-    .panel.custom-wallpaper::before { opacity: 0.25; }
+    .panel.custom-wallpaper::before { opacity: 0.22; }
     .panel > * { min-width: 0; max-width: 100%; position: relative; z-index: 1; }
 
-    /* Constructive entrance transition (GPU only, buttery smooth) */
+    /* Smooth panel entrance (GPU transform + opacity only) */
     .panel.opening {
-      animation: panel-unfold 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: panel-unfold 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     @keyframes panel-unfold {
-      from { opacity: 0; transform: translateY(8px) scale(0.982); }
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* Ambient architectural blueprint SVG layer */
-    .geo-backdrop {
+    /* Intentional Architectural & Celestial Backdrop */
+    .art-backdrop {
       position: absolute !important;
       inset: 0;
       width: 100%;
@@ -256,39 +408,38 @@
       z-index: 0 !important;
       pointer-events: none;
       overflow: hidden;
+      transition: opacity 0.35s ease;
     }
-    .geo-backdrop path,
-    .geo-backdrop line,
-    .geo-backdrop circle {
-      vector-effect: non-scaling-stroke;
-    }
-    .geo-draw {
-      stroke-dasharray: 520;
-      stroke-dashoffset: 0;
-    }
-    .panel.opening .geo-draw {
-      animation: draw-hairline 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    .panel.opening .geo-draw.d2 { animation-delay: 0.08s; }
-    .panel.opening .geo-draw.d3 { animation-delay: 0.15s; }
-    @keyframes draw-hairline {
-      from { stroke-dashoffset: 520; opacity: 0.2; }
-      to { stroke-dashoffset: 0; opacity: 1; }
-    }
-    .geo-astrolabe { opacity: 0; transition: opacity 0.35s ease; }
-    :host([data-skin="astrolabe"]) .geo-astrolabe { opacity: 1; }
-    :host([data-skin="astrolabe"]) .geo-paper { opacity: 0.35; }
+    .art-paper { opacity: 1; transition: opacity 0.35s ease; }
+    .art-astrolabe { opacity: 0; transition: opacity 0.35s ease; }
+    :host([data-skin="astrolabe"]) .art-paper { opacity: 0; }
+    :host([data-skin="astrolabe"]) .art-astrolabe { opacity: 1; }
+    .panel.custom-wallpaper .art-paper,
+    .panel.custom-wallpaper .art-astrolabe { opacity: 0.22; }
 
-    /* ========== Editorial Header ========== */
+    /* Context-aware backdrop breathing: quieter on list views, richer on stage */
+    .panel[data-page="home"] .art-paper,
+    .panel[data-page="search"] .art-paper,
+    .panel[data-page="lists"] .art-paper,
+    .panel[data-page="queue"] .art-paper { opacity: 0.68; }
+    :host([data-skin="astrolabe"]) .panel[data-page="home"] .art-astrolabe,
+    :host([data-skin="astrolabe"]) .panel[data-page="search"] .art-astrolabe,
+    :host([data-skin="astrolabe"]) .panel[data-page="lists"] .art-astrolabe,
+    :host([data-skin="astrolabe"]) .panel[data-page="queue"] .art-astrolabe { opacity: 0.52; }
+    .panel[data-page="lyrics"] .art-paper,
+    :host([data-skin="astrolabe"]) .panel[data-page="lyrics"] .art-astrolabe { opacity: 0.35; }
+    .panel[data-page="official"] .art-backdrop { opacity: 0; }
+
+    /* ========== Editorial Masthead Header ========== */
     .head {
       flex-shrink: 0;
       display: flex;
       align-items: center;
       gap: 6px;
-      min-height: 46px;
-      padding: 8px 12px;
+      min-height: 48px;
+      padding: 10px 14px 9px;
       border-bottom: 1px solid var(--line);
-      background: linear-gradient(to bottom, var(--bg-elevated), transparent);
+      background: linear-gradient(to bottom, var(--bg-elevated) 70%, transparent);
     }
     .head-brand {
       min-width: 0;
@@ -318,7 +469,7 @@
     }
     .head .account {
       min-width: 0;
-      max-width: 30%;
+      max-width: 28%;
       flex: 0 1 auto;
       text-align: right;
       overflow: hidden;
@@ -342,11 +493,19 @@
       border-radius: 50%;
     }
     .head .icon-btn:hover {
-      border-color: var(--line);
+      border-color: var(--line-strong);
       background: var(--soft);
     }
     .head .icon-btn svg { width: 14px; height: 14px; }
-    .head .theme-toggle { color: var(--accent); }
+    .head .theme-toggle {
+      color: var(--accent);
+      border-color: var(--line);
+      background: var(--bg-surface);
+    }
+    .head .theme-toggle:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
 
     /* ========== Body & Scrollbar ========== */
     .body {
@@ -359,21 +518,21 @@
       overscroll-behavior-x: none;
       overscroll-behavior-y: contain;
       touch-action: pan-y;
-      padding: 12px 15px 16px;
+      padding: 14px 16px 18px;
       scrollbar-width: thin;
       scrollbar-color: var(--line-strong) transparent;
     }
     .body > * { min-width: 0; max-width: 100%; }
     .official-frame { width: 100%; min-height: 0; flex: 1; border: 0; }
-    .official-play { align-self: flex-start; margin: 0 15px 8px; }
+    .official-play { align-self: flex-start; margin: 0 16px 8px; }
     .body::-webkit-scrollbar { width: 3px; }
-    .body::-webkit-scrollbar-thumb { background: var(--line-strong); }
+    .body::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 3px; }
     .body::-webkit-scrollbar-track { background: transparent; }
 
     /* ========== Status Message ========== */
     .message {
       flex-shrink: 0;
-      padding: 4px 15px 6px;
+      padding: 4px 16px 6px;
       font-size: 11px;
       font-family: var(--font-serif);
       color: var(--muted);
@@ -390,19 +549,18 @@
     .small {
       color: var(--muted);
       font-size: 11px;
-      line-height: 1.6;
+      line-height: 1.65;
       overflow-wrap: anywhere;
     }
     .meta-tag {
       font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.12em;
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
       color: var(--muted);
       text-transform: uppercase;
     }
-    .meta-tag .star { color: var(--accent); }
 
-    /* Pill button inspired by Fig 1 "执笔落款 :" */
+    /* Pill button with subtle editorial dot */
     .primary {
       display: inline-flex;
       align-items: center;
@@ -410,8 +568,9 @@
       gap: 8px;
       border: 1px solid var(--line-strong);
       border-radius: 999px;
-      background: var(--bg-surface);
+      background: var(--bg-card);
       padding: 7px 16px;
+      font-family: var(--font-serif);
       font-size: 12px;
       letter-spacing: 0.06em;
     }
@@ -439,6 +598,7 @@
       font-size: 12px;
       letter-spacing: 0.08em;
       color: var(--muted);
+      background: var(--bg-surface);
     }
     .more:hover { border-color: var(--accent); color: var(--fg); background: var(--accent-soft); }
 
@@ -446,7 +606,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      margin: 18px 0 10px;
+      margin: 20px 0 11px;
     }
     .section-head .roman {
       font-family: var(--font-serif);
@@ -465,38 +625,44 @@
     .section-head .rule {
       flex: 1;
       height: 1px;
-      background: var(--line);
+      background: linear-gradient(to right, var(--line-strong), var(--line) 60%, transparent);
     }
     .section-head .en {
       font-family: var(--font-serif);
       font-style: italic;
-      font-size: 10px;
-      letter-spacing: 0.1em;
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
       color: var(--faint);
       flex-shrink: 0;
     }
 
-    /* ========== Login Exhibition Page ========== */
+    /* ========== Login Exhibition Prologue ========== */
     .login {
       text-align: center;
-      padding: 14px 6px 10px;
+      padding: 20px 8px 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 10px;
     }
+    .login-emblem {
+      width: 44px;
+      height: 44px;
+      margin-bottom: 2px;
+      color: var(--accent);
+    }
     .login-eyebrow {
       font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.18em;
+      font-size: 9.5px;
+      letter-spacing: 0.2em;
       color: var(--muted);
     }
     .login h3 {
       margin: 0;
       font-family: var(--font-serif);
       font-weight: 500;
-      font-size: 21px;
-      letter-spacing: 0.04em;
+      font-size: 22px;
+      letter-spacing: 0.06em;
       line-height: 1.3;
     }
     .login-sub {
@@ -505,25 +671,25 @@
       font-style: italic;
       font-size: 11.5px;
       color: var(--muted);
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
     }
     .qr-frame {
       position: relative;
-      padding: 12px;
-      border: 1px dashed var(--line-strong);
-      margin: 6px auto;
-      background: var(--bg-surface);
+      padding: 13px;
+      border: 1px solid var(--line-strong);
+      margin: 8px auto;
+      background: var(--bg-card);
     }
     .qr-frame::before, .qr-frame::after {
       content: '';
       position: absolute;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--accent);
+      width: 10px;
+      height: 10px;
+      border-color: var(--accent);
+      border-style: solid;
     }
-    .qr-frame::before { top: -3px; left: -3px; }
-    .qr-frame::after { bottom: -3px; right: -3px; }
+    .qr-frame::before { top: -3px; left: -3px; border-width: 1.5px 0 0 1.5px; }
+    .qr-frame::after { bottom: -3px; right: -3px; border-width: 0 1.5px 1.5px 0; }
     .login img {
       display: block;
       width: 158px;
@@ -532,36 +698,46 @@
       padding: 6px;
     }
 
-    /* ========== Home View (Asymmetric Editorial Gallery) ========== */
+    /* ========== Home View (Magazine Masthead & Gallery) ========== */
     .home-banner {
+      position: relative;
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 8px;
-      padding: 2px 0 12px;
-      border-bottom: 1px solid var(--line);
-      margin-bottom: 13px;
+      gap: 10px;
+      padding: 2px 0 13px;
+      border-bottom: 1px solid var(--line-strong);
+      margin-bottom: 14px;
+    }
+    .home-banner::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -3px;
+      height: 1px;
+      background: var(--line);
     }
     .home-banner-main {
       font-family: var(--font-serif);
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 500;
-      line-height: 1.25;
-      letter-spacing: 0.03em;
+      line-height: 1.2;
+      letter-spacing: 0.04em;
     }
     .home-banner-main em {
       display: block;
-      font-size: 10.5px;
+      font-size: 10px;
       font-style: italic;
       color: var(--muted);
-      letter-spacing: 0.09em;
-      margin-top: 2px;
+      letter-spacing: 0.14em;
+      margin-top: 4px;
     }
     .home-banner-meta {
       text-align: right;
       font-family: var(--font-mono);
       font-size: 9px;
-      line-height: 1.5;
+      line-height: 1.55;
       color: var(--muted);
       letter-spacing: 0.1em;
       flex-shrink: 0;
@@ -576,46 +752,61 @@
     .tile {
       position: relative;
       min-width: 0;
-      min-height: 82px;
+      min-height: 88px;
       text-align: left;
-      background: var(--bg-surface);
-      border: 1px dashed var(--line-strong);
-      border-radius: 2px;
-      padding: 10px 11px 11px;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 11px 12px 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 6px;
+      overflow: hidden;
       overflow-wrap: anywhere;
     }
     .tile::before {
       content: '';
       position: absolute;
-      top: -2.5px;
-      right: 12px;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
+      top: 0;
+      left: 0;
+      width: 24px;
+      height: 1.5px;
       background: var(--accent);
+      opacity: 0.7;
+      transition: width 0.24s ease;
     }
     .tile:hover {
-      border-style: solid;
       border-color: var(--accent);
       background: var(--accent-soft);
+      transform: translateY(-1px);
     }
+    .tile:hover::before { width: 100%; }
+    .tile-motif {
+      position: absolute;
+      right: -6px;
+      bottom: -8px;
+      width: 54px;
+      height: 54px;
+      color: var(--accent);
+      opacity: 0.12;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.28s ease;
+    }
+    .tile:hover .tile-motif { opacity: 0.24; transform: scale(1.06); }
     .tile-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-family: var(--font-mono);
-      font-size: 9.5px;
+      font-size: 9px;
       letter-spacing: 0.12em;
       color: var(--muted);
     }
     .tile-top .arrow { color: var(--accent); font-size: 11px; }
     .tile strong {
       font-family: var(--font-serif);
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 600;
       letter-spacing: 0.05em;
     }
@@ -626,12 +817,12 @@
       color: var(--muted);
     }
 
-    /* Playlist Gallery Shelf */
+    /* Curated Playlist Exhibition Plates */
     .shelf {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       align-items: start;
-      gap: 12px 9px;
+      gap: 13px 10px;
       width: 100%;
       min-width: 0;
     }
@@ -645,27 +836,34 @@
     }
     .shelf button:hover { background: transparent; }
     .shelf button:hover .shelf-frame { border-color: var(--accent); }
+    .shelf button:hover .shelf-img { transform: scale(1.045); }
     .shelf-frame {
       position: relative;
-      padding: 3px;
+      padding: 3.5px;
       border: 1px solid var(--line);
-      background: var(--bg-surface);
-      transition: border-color 0.18s ease;
+      background: var(--bg-card);
+      transition: border-color 0.2s ease;
     }
-    .shelf img {
+    .shelf-crop {
       width: 100%;
       aspect-ratio: 1;
+      overflow: hidden;
+      background: var(--soft);
+    }
+    .shelf .shelf-img {
+      width: 100%;
+      height: 100%;
       object-fit: cover;
       display: block;
-      background: var(--soft);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .shelf-idx {
       position: absolute;
-      top: 5px;
-      left: 5px;
+      bottom: 6px;
+      right: 6px;
       padding: 1px 4px;
       font-family: var(--font-mono);
-      font-size: 8.5px;
+      font-size: 8px;
       letter-spacing: 0.08em;
       background: var(--bg-elevated);
       color: var(--fg);
@@ -680,11 +878,11 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
       overflow-wrap: anywhere;
-      margin-top: 5px;
+      margin-top: 6px;
       color: var(--fg);
     }
 
-    /* ========== Track List (Editorial Index Rows) ========== */
+    /* ========== Track List (Editorial Index + Live Equalizer Bars) ========== */
     .list { display: flex; flex-direction: column; min-width: 0; }
     .item {
       display: flex;
@@ -692,11 +890,11 @@
       width: 100%;
       min-width: 0;
       text-align: left;
-      gap: 9px;
-      min-height: 50px;
+      gap: 10px;
+      min-height: 52px;
       border-bottom: 1px solid var(--line);
       border-radius: 0;
-      padding: 7px 3px;
+      padding: 7px 4px;
       overflow: hidden;
       position: relative;
     }
@@ -704,32 +902,52 @@
     .item-idx {
       flex: 0 0 22px;
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 9.5px;
       letter-spacing: 0.04em;
       color: var(--faint);
       text-align: center;
       font-variant-numeric: tabular-nums;
+      display: grid;
+      place-items: center;
     }
+    /* Minimalist 3-bar equalizer for active track (pure GPU transform) */
+    .eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
+    }
+    .eq i {
+      display: block;
+      width: 1.8px;
+      height: 100%;
+      background: var(--accent);
+      transform-origin: bottom;
+      transform: scaleY(0.35);
+    }
+    .eq.playing i:nth-child(1) { animation: eq-bar 0.9s ease-in-out infinite; }
+    .eq.playing i:nth-child(2) { animation: eq-bar 0.72s ease-in-out 0.2s infinite; }
+    .eq.playing i:nth-child(3) { animation: eq-bar 1.05s ease-in-out 0.1s infinite; }
+    @keyframes eq-bar {
+      0%, 100% { transform: scaleY(0.28); }
+      50% { transform: scaleY(1); }
+    }
+
     .item.current {
-      background: var(--accent-soft);
+      background: linear-gradient(90deg, var(--accent-soft), transparent 92%);
       border-bottom-color: var(--accent);
     }
-    .item.current .item-idx {
-      color: var(--accent);
-      font-weight: 700;
-    }
-    .item.current .name {
-      color: var(--accent);
-    }
+    .item.current .name { color: var(--accent); font-weight: 600; }
     .item .song-art, .item img {
-      flex: 0 0 36px;
-      width: 36px;
-      height: 36px;
+      flex: 0 0 38px;
+      width: 38px;
+      height: 38px;
       object-fit: cover;
       border: 1px solid var(--line);
       padding: 1.5px;
-      background: var(--bg-surface);
+      background: var(--bg-card);
     }
+    .item.current .song-art { border-color: var(--accent); }
     .item .words { min-width: 0; flex: 1; }
     .item .name, .item .sub {
       display: block;
@@ -751,7 +969,7 @@
     .item .duration {
       flex-shrink: 0;
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 9.5px;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
@@ -759,7 +977,7 @@
       display: inline-block;
       vertical-align: 1px;
       font-family: var(--font-mono);
-      font-size: 8px;
+      font-size: 7.5px;
       letter-spacing: 0.08em;
       color: var(--accent);
       border: 1px solid var(--accent);
@@ -773,9 +991,10 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 12px;
-      padding-bottom: 8px;
+      margin-bottom: 13px;
+      padding: 3px 4px 8px;
       border-bottom: 1px solid var(--line-strong);
+      transition: border-color 0.2s ease;
     }
     .search input {
       min-width: 0;
@@ -784,33 +1003,34 @@
       border: 0;
       background: transparent;
       font-family: var(--font-serif);
-      font-size: 13px;
+      font-size: 13.5px;
       letter-spacing: 0.03em;
     }
     .search input::placeholder { color: var(--faint); font-style: italic; }
     .search input:focus-visible { outline: none; }
     .search:focus-within { border-bottom-color: var(--accent); }
-    .search .primary { padding: 5px 13px; font-size: 11.5px; flex-shrink: 0; }
+    .search .primary { padding: 5px 14px; font-size: 11.5px; flex-shrink: 0; }
 
     /* ========== Profile & Playlists ========== */
     .crumb {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       padding-bottom: 10px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       border-bottom: 1px solid var(--line);
     }
     .crumb button {
-      border: 1px solid var(--line);
+      border: 1px solid var(--line-strong);
       border-radius: 999px;
-      padding: 3px 10px;
+      padding: 3px 11px;
       font-size: 11px;
       flex-shrink: 0;
+      background: var(--bg-card);
     }
     .crumb span {
       font-family: var(--font-serif);
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 600;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -822,34 +1042,40 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
+    .playlist-meta-bar .primary { padding: 5px 13px; font-size: 11px; }
     .profile-card {
       text-align: center;
-      padding: 16px 0 14px;
-      border-bottom: 1px dashed var(--line-strong);
-      margin-bottom: 6px;
+      padding: 16px 10px 16px;
+      border: 1px solid var(--line);
+      background: var(--bg-card);
+      border-radius: 3px;
+      margin-bottom: 8px;
+      position: relative;
     }
     .avatar-ring {
       position: relative;
       display: inline-grid;
       place-items: center;
-      width: 72px;
-      height: 72px;
-      border: 1px dashed var(--line-strong);
+      width: 74px;
+      height: 74px;
+      border: 1px solid var(--line-strong);
       border-radius: 50%;
       padding: 4px;
       margin-bottom: 8px;
+      background: var(--bg);
     }
     .avatar-ring::after {
       content: '';
       position: absolute;
       top: 4px;
       right: 4px;
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--accent);
+      box-shadow: 0 0 0 2px var(--bg);
     }
     .profile-card img {
       width: 100%;
@@ -863,7 +1089,7 @@
       font-family: var(--font-serif);
       font-size: 16px;
       font-weight: 600;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       overflow-wrap: anywhere;
     }
     .profile-actions {
@@ -871,21 +1097,23 @@
       justify-content: center;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 11px;
     }
     .profile-actions button {
       border: 1px solid var(--line-strong);
       border-radius: 999px;
-      padding: 4px 13px;
+      padding: 4px 14px;
+      font-family: var(--font-serif);
       font-size: 11px;
       letter-spacing: 0.05em;
+      background: var(--bg-surface);
     }
     .profile-actions button:hover {
       border-color: var(--accent);
       background: var(--accent-soft);
     }
 
-    /* ========== Now Playing Stage (Astrolabe + Plumb Line + Iris Disc) ========== */
+    /* ========== Now Playing Stage (Golden-Ratio Celestial Vinyl Instrument) ========== */
     .panel[data-page="now"] .mini,
     .panel[data-page="lyrics"] .mini,
     .panel[data-page="now"] .nav,
@@ -897,83 +1125,92 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 8px 18px 6px;
+      padding: 8px 18px 8px;
       text-align: center;
     }
 
     .now-index {
       font-family: var(--font-mono);
-      font-size: 9.5px;
-      letter-spacing: 0.18em;
+      font-size: 9px;
+      letter-spacing: 0.2em;
       color: var(--muted);
-      margin-bottom: 2px;
+      margin-bottom: 4px;
     }
     .now-index b { color: var(--accent); font-weight: 600; }
 
     .record-stage {
       position: relative;
-      width: min(88%, 236px, 37dvh);
+      width: min(86%, 242px, 38dvh);
       aspect-ratio: 1;
-      margin: 6px auto 12px;
+      margin: 6px auto 14px;
       flex-shrink: 0;
       display: grid;
       place-items: center;
+      cursor: pointer;
     }
+    /* Subtle ambient radial stage halo behind vinyl */
+    .record-stage::before {
+      content: '';
+      position: absolute;
+      inset: 8%;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 72%);
+      opacity: 0.55;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .record-stage.is-playing::before { opacity: 0.9; }
 
-    /* Constructive Astrolabe & Plumb-Line SVG Overlay */
+    /* Precision Concentric Astrolabe & Plumb Overlay */
     .stage-geo {
       position: absolute;
-      inset: -6%;
-      width: 112%;
-      height: 112%;
+      inset: -5%;
+      width: 110%;
+      height: 110%;
       pointer-events: none;
       overflow: visible;
     }
     .stage-geo .astro-ring {
       transform-origin: 120px 120px;
-      animation: spin-record 72s linear infinite;
+      animation: spin-record 76s linear infinite;
       animation-play-state: paused;
     }
     .stage-geo.playing .astro-ring {
       animation-play-state: running;
       will-change: transform;
     }
-    .stage-geo .plumb-drop {
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      transform-origin: 120px 120px;
-    }
-    .stage-geo.playing .plumb-drop { transform: translateY(3px); }
 
-    /* Rotating Editorial Disc (Iris Core + Cover) */
+    /* Editorial Vinyl Disc with Fine Grooves + Cover Plate */
     .record {
       position: relative;
-      width: 66%;
-      height: 66%;
+      width: 68%;
+      height: 68%;
       border-radius: 50%;
-      padding: 6px;
+      padding: 11%;
       border: 1px solid var(--line-strong);
       background:
-        radial-gradient(circle at center, transparent 58%, var(--accent-soft) 59%, transparent 62%),
-        var(--bg-elevated);
+        repeating-radial-gradient(circle at center, rgba(16, 17, 22, 0.92) 0px, rgba(16, 17, 22, 0.92) 2px, rgba(36, 38, 46, 0.94) 3px, rgba(16, 17, 22, 0.92) 4.5px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22), 0 0 0 4px var(--bg), 0 0 0 5px var(--line);
       display: grid;
       place-items: center;
-      animation: spin-record 28s linear infinite;
+      animation: spin-record 26s linear infinite;
       animation-play-state: paused;
     }
     .record.playing {
       animation-play-state: running;
       will-change: transform;
       border-color: var(--accent);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28), 0 0 0 4px var(--bg), 0 0 0 5px var(--accent);
     }
     .record img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       border-radius: 50%;
-      border: 1px solid var(--line);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
       display: block;
     }
-    /* Tiny central spindle eye (Klein Blue / Starlight) */
+    /* Central precision spindle eye */
     .record::after {
       content: '';
       position: absolute;
@@ -982,21 +1219,21 @@
       border-radius: 50%;
       background: var(--bg);
       border: 2.5px solid var(--accent);
-      box-shadow: 0 0 0 2px var(--bg);
+      box-shadow: 0 0 0 2px rgba(16, 17, 22, 0.72);
       pointer-events: none;
     }
 
-    /* Hairline Geometric Meridian Needle */
+    /* Sculpted Geometric Tonearm */
     .record-needle {
       position: absolute;
-      right: 4%;
-      top: 0;
+      right: 2%;
+      top: -2%;
       width: 34%;
       height: 46%;
       overflow: visible;
-      transform-origin: 80% 10%;
-      transform: rotate(16deg);
-      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: 80% 11%;
+      transform: rotate(19deg);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
     }
     .record-needle.playing { transform: rotate(0deg); }
@@ -1006,9 +1243,9 @@
     .now-title {
       width: 100%;
       font-family: var(--font-serif);
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 600;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -1020,8 +1257,8 @@
       font-style: italic;
       color: var(--muted);
       font-size: 12px;
-      letter-spacing: 0.05em;
-      margin: 3px 0 10px;
+      letter-spacing: 0.06em;
+      margin: 4px 0 11px;
       overflow-wrap: anywhere;
     }
     .now-switch {
@@ -1030,22 +1267,29 @@
       gap: 6px;
       border: 1px solid var(--line-strong);
       border-radius: 999px;
-      padding: 4px 13px;
+      padding: 4px 14px;
       color: var(--muted);
+      background: var(--bg-card);
       font-family: var(--font-serif);
       font-size: 11px;
       letter-spacing: 0.08em;
     }
     .now-switch:hover { border-color: var(--accent); color: var(--fg); background: var(--accent-soft); }
 
-    /* ========== Lyrics View (Cinematic Poetic Page) ========== */
+    /* ========== Lyrics View (Cinematic Masked Poetic Page + Bilingual) ========== */
+    .panel[data-page="lyrics"] .body {
+      display: flex;
+      flex-direction: column;
+      padding: 10px 16px 6px;
+      overflow: hidden;
+    }
     .lyrics-head {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      padding: 4px 0 12px;
-      margin-bottom: 6px;
+      padding: 6px 12px 11px;
       border-bottom: 1px solid var(--line);
       cursor: pointer;
     }
@@ -1076,54 +1320,95 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .lyrics-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+      scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 11%, #000 86%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 11%, #000 86%, transparent 100%);
+    }
+    .lyrics-scroll::-webkit-scrollbar { display: none; }
     .lyrics {
       white-space: pre-wrap;
       text-align: center;
       font-family: var(--font-serif);
       font-size: 13px;
-      line-height: 2.35;
+      line-height: 1.95;
       color: var(--muted);
-      padding: 16px 6px 80px;
+      padding: 36px 8px 96px;
       letter-spacing: 0.04em;
     }
-    .lyrics div {
-      min-height: 1.6em;
-      padding: 2px 8px;
+    .lyrics .lrc-line {
+      min-height: 1.7em;
+      padding: 5px 8px;
       cursor: pointer;
       overflow-wrap: anywhere;
-      transition: color 0.22s ease, opacity 0.22s ease;
-      opacity: 0.68;
+      transition: color 0.24s ease, opacity 0.24s ease, transform 0.24s ease;
+      opacity: 0.62;
     }
-    .lyrics div:hover { opacity: 0.95; color: var(--fg); }
-    .lyrics .now {
+    .lyrics .lrc-line:hover { opacity: 0.95; color: var(--fg); }
+    .lyrics .lrc-trans {
+      display: block;
+      font-style: italic;
+      font-size: 11px;
+      color: var(--muted);
+      opacity: 0.85;
+      margin-top: 1px;
+    }
+    .lyrics .lrc-line.now {
       color: var(--fg);
       opacity: 1;
       font-weight: 600;
-      font-size: 14px;
+      font-size: 14.5px;
     }
-    .lyrics .now::before {
-      content: '· ';
+    .lyrics .lrc-line.now .lrc-main::before {
+      content: '◆ ';
+      font-size: 8px;
+      vertical-align: 2px;
       color: var(--accent);
-      font-weight: 700;
     }
-    .lyrics .now::after {
-      content: ' ·';
+    .lyrics .lrc-line.now .lrc-main::after {
+      content: ' ◆';
+      font-size: 8px;
+      vertical-align: 2px;
       color: var(--accent);
-      font-weight: 700;
+    }
+    .lyrics .lrc-line.now .lrc-trans {
+      color: var(--accent);
+      opacity: 0.88;
+      font-weight: 400;
     }
 
-    /* ========== Player Footer (Mini Strip & Full Controls) ========== */
+    /* ========== Player Footer (Mini Strip with Live Hairline Progress + Full Controls) ========== */
     .player {
       order: 4;
       flex-shrink: 0;
+      position: relative;
       border-top: 1px solid var(--line);
-      padding: 7px 12px 8px;
+      padding: 8px 13px 8px;
       background: var(--bg-elevated);
     }
+    /* Live 1.5px hairline progress indicator along top edge of mini bar */
+    .mini-progress {
+      position: absolute;
+      top: -1px;
+      left: 0;
+      height: 1.5px;
+      width: var(--progress, 0%);
+      background: var(--accent);
+      pointer-events: none;
+      transition: width 0.25s linear;
+    }
+    .panel[data-page="now"] .mini-progress,
+    .panel[data-page="lyrics"] .mini-progress { display: none; }
+
     .mini {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       min-height: 40px;
     }
     .playing-info {
@@ -1136,21 +1421,21 @@
     }
     .mini-disc {
       position: relative;
-      width: 34px;
-      height: 34px;
+      width: 35px;
+      height: 35px;
       border-radius: 50%;
       border: 1px solid var(--line-strong);
-      padding: 2px;
+      padding: 2.5px;
       flex-shrink: 0;
       display: grid;
       place-items: center;
-      background: var(--bg-surface);
+      background: #181920;
     }
     .mini-disc::after {
       content: '';
       position: absolute;
-      width: 6px;
-      height: 6px;
+      width: 6.5px;
+      height: 6.5px;
       border-radius: 50%;
       background: var(--bg);
       border: 1.5px solid var(--accent);
@@ -1188,29 +1473,32 @@
       font-size: 10.5px;
     }
     .mini .mini-play, .mini .mini-queue {
-      width: 30px;
-      height: 30px;
+      width: 31px;
+      height: 31px;
       padding: 0;
       flex-shrink: 0;
       display: grid;
       place-items: center;
       border-radius: 50%;
       border: 1px solid var(--line);
+      background: var(--bg-card);
     }
     .mini .mini-play { border-color: var(--line-strong); color: var(--accent); }
+    .mini .mini-play:hover, .mini .mini-queue:hover { border-color: var(--accent); background: var(--accent-soft); }
     .mini .mini-play svg, .mini .mini-queue svg { width: 13px; height: 13px; }
 
-    /* Full Controls (Surveyor's Hairline Scale + Transport) */
+    /* Full Controls (Surveyor's Timeline + Sculpted Transport) */
     .full-controls { display: none; }
     .panel[data-page="now"] .player,
     .panel[data-page="lyrics"] .player {
-      border-top: 1px dashed var(--line);
-      padding: 10px 16px 14px;
+      border-top: 1px solid var(--line);
+      padding: 11px 18px 16px;
+      background: linear-gradient(to top, var(--bg-elevated) 78%, transparent);
     }
     .seekrow {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       font-family: var(--font-mono);
       font-size: 9.5px;
       letter-spacing: 0.06em;
@@ -1234,18 +1522,18 @@
     .seekrow input::-webkit-slider-thumb {
       appearance: none;
       -webkit-appearance: none;
-      height: 9px;
-      width: 9px;
-      margin-top: -3.75px;
+      height: 10px;
+      width: 10px;
+      margin-top: -4.25px;
       border-radius: 50%;
       background: var(--accent);
-      box-shadow: 0 0 0 2.5px var(--bg);
+      box-shadow: 0 0 0 2.5px var(--bg), 0 0 0 3.5px var(--accent-glow);
     }
     .seekrow input::-moz-range-track { height: 1.5px; background: var(--line-strong); }
     .seekrow input::-moz-range-progress { height: 1.5px; background: var(--accent); }
     .seekrow input::-moz-range-thumb {
-      height: 9px;
-      width: 9px;
+      height: 10px;
+      width: 10px;
       border: 2px solid var(--bg);
       border-radius: 50%;
       background: var(--accent);
@@ -1255,7 +1543,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 8px;
+      margin-top: 9px;
       gap: 4px;
     }
     .controls button {
@@ -1271,24 +1559,25 @@
     .controls .mode {
       border-radius: 999px;
       height: 26px;
-      padding: 0 9px;
+      padding: 0 10px;
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 9.5px;
       letter-spacing: 0.08em;
       color: var(--muted);
       border: 1px solid var(--line);
+      background: var(--bg-card);
     }
     .controls .mode:hover { border-color: var(--accent); color: var(--fg); }
     .controls .play {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       border: 1px solid var(--accent);
       background: var(--accent);
       color: var(--accent-fg);
-      box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px var(--line);
+      box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px var(--line-strong), 0 6px 18px var(--accent-glow);
     }
     .controls .play svg { width: 17px; height: 17px; }
-    .controls .play:hover { opacity: 0.9; background: var(--accent); }
+    .controls .play:hover { opacity: 0.92; background: var(--accent); transform: scale(1.03); }
 
     /* ========== Bottom Editorial Navigation ========== */
     .nav {
@@ -1298,7 +1587,7 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       border-top: 1px solid var(--line);
       background: var(--bg-elevated);
-      padding: 0 4px max(4px, env(safe-area-inset-bottom));
+      padding: 0 6px max(5px, env(safe-area-inset-bottom));
     }
     .nav button {
       position: relative;
@@ -1315,8 +1604,8 @@
     .nav .nav-roman {
       font-family: var(--font-serif);
       font-style: italic;
-      font-size: 10px;
-      letter-spacing: 0.14em;
+      font-size: 9.5px;
+      letter-spacing: 0.16em;
       line-height: 1.2;
     }
     .nav .nav-label {
@@ -1333,59 +1622,187 @@
       content: '';
       position: absolute;
       top: -1px;
-      left: 24%;
-      right: 24%;
+      left: 26%;
+      right: 26%;
       height: 1.5px;
       background: var(--accent);
     }
+    .nav .active::after {
+      content: '';
+      position: absolute;
+      top: -3px;
+      left: 50%;
+      width: 4px;
+      height: 4px;
+      margin-left: -2px;
+      background: var(--accent);
+      transform: rotate(45deg);
+    }
 
-    /* ========== Settings View ========== */
-    .settings { display: grid; gap: 10px; padding-top: 4px; }
-    .settings label {
+    /* ========== Visual Settings View (Theme Swatches + Pills + Toggle Switch) ========== */
+    .settings { display: grid; gap: 11px; padding-top: 2px; }
+    .settings-group-label {
       font-family: var(--font-serif);
       font-size: 11.5px;
       letter-spacing: 0.06em;
       color: var(--muted);
       margin-top: 4px;
     }
-    .settings select {
-      width: 100%;
-      border: 1px solid var(--line-strong);
-      border-radius: 2px;
-      background: var(--bg);
-      color: var(--fg);
-      padding: 8px 10px;
-      font-size: 12px;
+    .skin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
     }
+    .skin-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      background: var(--bg-card);
+    }
+    .skin-card.full-span { grid-column: 1 / -1; }
+    .skin-card:hover { border-color: var(--line-strong); background: var(--soft); }
+    .skin-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .skin-swatch {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid var(--line-strong);
+      position: relative;
+      overflow: hidden;
+    }
+    .skin-swatch.sw-auto { background: linear-gradient(135deg, #f3f0e8 50%, #111219 50%); }
+    .skin-swatch.sw-paper { background: radial-gradient(circle at 62% 38%, #1a3fd8 24%, #f3f0e8 26%); }
+    .skin-swatch.sw-astrolabe { background: radial-gradient(circle at 62% 38%, #cbc6f0 24%, #111219 26%); }
+    .skin-swatch.sw-tavern { background: linear-gradient(135deg, var(--SmartThemeBlurTintColor, #333) 50%, var(--SmartThemeQuoteColor, #9fb4ff) 50%); }
+    .skin-swatch.sw-netease { background: radial-gradient(circle at 62% 38%, #bf3028 24%, #f6f2eb 26%); }
+    .skin-card-text { min-width: 0; flex: 1; }
+    .skin-card-text strong {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .skin-card-text small {
+      display: block;
+      font-size: 9.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Segmented Quality Selector */
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .seg-btn {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 4px;
+      font-family: var(--font-serif);
+      font-size: 11px;
+      text-align: center;
+      background: var(--bg-card);
+      color: var(--muted);
+    }
+    .seg-btn:hover { border-color: var(--line-strong); color: var(--fg); }
+    .seg-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Editorial Toggle Switch Row */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      background: var(--bg-card);
+      cursor: pointer;
+    }
+    .toggle-row span { font-family: var(--font-serif); font-size: 12px; }
+    .toggle-row input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 34px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-surface);
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .toggle-row input::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    .toggle-row input:checked {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .toggle-row input:checked::after {
+      transform: translateX(16px);
+      background: var(--accent);
+    }
+
     .settings .wallpaper-file {
       width: 100%;
       max-width: 100%;
       font-size: 11px;
-      padding: 7px 8px;
+      padding: 8px 9px;
       border: 1px dashed var(--line-strong);
-      background: var(--bg-surface);
+      border-radius: 3px;
+      background: var(--bg-card);
     }
-    .settings .primary { width: 100%; margin-top: 4px; }
+    .settings .primary { width: 100%; margin-top: 2px; }
     .settings-divider {
       height: 1px;
       background: var(--line);
-      margin: 6px 0;
+      margin: 4px 0;
     }
 
     /* ========== Responsive & Reduced Motion ========== */
     @media (max-height: 460px) {
-      .panel { height: 86vh; height: 86dvh; max-height: calc(100dvh - 24px); }
-      .record-stage { width: min(74%, 152px, 38dvh); margin: 4px auto 8px; }
+      .panel { height: 88vh; height: 88dvh; max-height: calc(100dvh - 22px); }
+      .record-stage { width: min(74%, 154px, 39dvh); margin: 4px auto 8px; }
       .panel[data-page="now"] .body { padding-top: 4px; }
     }
-    @media (max-width: 310px) {
-      .panel { width: 92vw; max-width: calc(100vw - 16px); }
+    @media (max-width: 315px) {
+      .panel { width: 93vw; max-width: calc(100vw - 14px); }
       .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .skin-grid { grid-template-columns: 1fr; }
       .head .account { max-width: 22%; }
-      .tile { padding: 8px; }
+      .tile { padding: 9px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .panel.opening, .panel.opening .geo-draw, .record.playing, .ball.playing .ball-orbit, .stage-geo.playing .astro-ring, .mini-disc.playing {
+      .panel.opening, .record.playing, .ball.playing .ball-orbit, .ball.playing .ball-halo, .stage-geo.playing .astro-ring, .mini-disc.playing, .eq.playing i {
         animation: none !important;
       }
     }
@@ -1395,35 +1812,12 @@
     '<style>', CSS, '</style>',
     '<button part="ball" type="button" class="ball" aria-label="网易云音乐" title="桃桃 · 余音">', ICONS.ball, '</button>',
     '<dialog part="panel" class="panel" hidden aria-label="桃桃余音">',
-      // Ambient Constructive Geometry Layer (Paper Horizon + Klein Plumb + Nocturne Astrolabe)
-      '<svg class="geo-backdrop" viewBox="0 0 368 620" preserveAspectRatio="none" aria-hidden="true">',
-        '<g class="geo-paper" fill="none">',
-          // Delicate horizon curve & tangent diagonal (Figs 4-7)
-          '<path class="geo-draw" d="M-24 148 Q 170 218 392 108" stroke="var(--line)" stroke-width="0.9"/>',
-          '<line class="geo-draw d2" x1="258" y1="0" x2="112" y2="275" stroke="var(--line)" stroke-width="0.65"/>',
-          // Subtle vertical plumb line with Klein-blue anchor nodes on right margin
-          '<line class="geo-draw d3" x1="344" y1="48" x2="344" y2="254" stroke="var(--accent)" stroke-width="0.7" opacity="0.48"/>',
-          '<circle cx="344" cy="126" r="2" fill="var(--accent)" opacity="0.6"/>',
-          '<circle cx="344" cy="184" r="1.4" fill="var(--accent)" opacity="0.45"/>',
-          '<path d="M341.5 248 L344 256 L346.5 248" stroke="var(--accent)" stroke-width="0.85" opacity="0.58"/>',
-          // Corner crosshairs (+)
-          '<path d="M14 58h8M18 54v8M344 552h8M348 548v8" stroke="var(--line-strong)" stroke-width="0.65" opacity="0.55"/>',
-        '</g>',
-        // Nocturne Astrolabe Layer (Fig 3 — softly visible in Astrolabe dark skin)
-        '<g class="geo-astrolabe" fill="none" stroke="var(--line)" stroke-width="0.7">',
-          '<circle cx="184" cy="296" r="154" stroke-dasharray="2 5" opacity="0.65"/>',
-          '<circle cx="184" cy="296" r="118" opacity="0.45"/>',
-          '<polygon points="184,180 284,354 84,354" opacity="0.34"/>',
-          '<rect x="108" y="220" width="152" height="152" transform="rotate(45 184 296)" opacity="0.24"/>',
-          '<line x1="0" y1="296" x2="368" y2="296" opacity="0.22"/>',
-          '<line x1="184" y1="46" x2="184" y2="560" opacity="0.22"/>',
-        '</g>',
-      '</svg>',
+      BACKDROP_SVG,
       '<header part="header" class="head">',
         '<button class="back icon-btn" hidden aria-label="返回" title="返回">', ICONS.back, '</button>',
         '<div class="head-brand"><span class="head-vol">VOL.01</span><strong>余音 · ECHO</strong></div>',
         '<span class="account">未登录</span>',
-        '<button class="theme-toggle icon-btn" aria-label="切换纸本/暗夜主题" title="切换纸本 / 暗夜星盘">', ICONS.theme, '</button>',
+        '<button class="theme-toggle icon-btn" aria-label="切换纸本/暗夜主题" title="切换纸本 / 暗夜星盘">', ICONS.moon, '</button>',
         '<button class="settings-entry icon-btn" hidden aria-label="设置" title="设置">', ICONS.settings, '</button>',
         '<button class="close icon-btn" aria-label="收起" title="收起">', ICONS.close, '</button>',
       '</header>',
@@ -1436,6 +1830,7 @@
       '<div class="message" role="status" aria-live="polite"></div>',
       '<button class="official-play primary" type="button" hidden>在余音内打开官网播放器</button>',
       '<footer part="player" class="player" hidden>',
+        '<div class="mini-progress" aria-hidden="true"></div>',
         '<div class="mini">',
           '<div class="playing-info" role="button" tabindex="0">',
             '<div class="mini-disc"><img class="cover" hidden alt=""></div>',
@@ -1484,13 +1879,16 @@
     const custom = typeof pref.wallpaper === 'string' && /^data:image\/(jpeg|png|webp);base64,/i.test(pref.wallpaper);
     panel.classList.toggle('custom-wallpaper', custom);
     if (custom) {
-      panel.style.setProperty('--music-wallpaper', 'linear-gradient(rgba(12,14,22,.32),rgba(12,14,22,.74)),url("' + pref.wallpaper + '")');
+      panel.style.setProperty('--music-wallpaper', 'linear-gradient(rgba(12,14,22,.34),rgba(12,14,22,.76)),url("' + pref.wallpaper + '")');
     } else {
       panel.style.removeProperty('--music-wallpaper');
     }
     const toggleBtn = $('.theme-toggle');
     if (toggleBtn) {
-      toggleBtn.title = '当前：' + (skin === 'astrolabe' ? '暗夜星盘' : skin === 'paper' ? '纸本克莱因蓝' : skin) + (!pref.skinMode || pref.skinMode === 'auto' ? '（自动日夜）' : '（手动）') + ' · 点击切换';
+      const isNight = skin === 'astrolabe';
+      toggleBtn.innerHTML = isNight ? ICONS.sun : ICONS.moon;
+      const skinLabel = { paper: '纸本画廊', astrolabe: '暗夜星穹', tavern: '跟随酒馆', netease: '复古朱砂' }[skin] || skin;
+      toggleBtn.title = '当前：' + skinLabel + (!pref.skinMode || pref.skinMode === 'auto' ? '（自动日夜）' : '（手动）') + ' · 点击切换';
     }
   }
   applySkin();
@@ -1519,6 +1917,14 @@
   }
   function clock(s) { s = Number(s); if (!Number.isFinite(s) || s < 0) return '0:00'; return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); }
   function pad2(n) { return String(n).padStart(2, '0'); }
+  function greetingPair() {
+    const h = new Date().getHours();
+    if (h >= 5 && h < 11) return ['晨光序曲', 'MORNING PRELUDE'];
+    if (h >= 11 && h < 14) return ['午间微风', 'NOON INTERLUDE'];
+    if (h >= 14 && h < 18) return ['午后长廊', 'AFTERNOON GALLERY'];
+    if (h >= 18 && h < 22) return ['暮色余音', 'TWILIGHT REVERIE'];
+    return ['午夜星穹', 'MIDNIGHT NOCTURNE'];
+  }
   function image(el, url) {
     try {
       const u = new URL(url);
@@ -1625,9 +2031,9 @@
 
   // Ball positioning & dragging
   function position(x, y, dock = '') {
-    const width = dock ? 18 : 36;
-    x = Math.max(0, Math.min(window.innerWidth - width, Number.isFinite(x) ? x : window.innerWidth - 44));
-    y = Math.max(0, Math.min(window.innerHeight - 36, Number.isFinite(y) ? y : window.innerHeight * 0.65));
+    const width = dock ? 18 : 38;
+    x = Math.max(0, Math.min(window.innerWidth - width, Number.isFinite(x) ? x : window.innerWidth - 46));
+    y = Math.max(0, Math.min(window.innerHeight - 38, Number.isFinite(y) ? y : window.innerHeight * 0.65));
     if (dock === 'left') x = 0;
     if (dock === 'right') x = Math.max(0, window.innerWidth - width);
     ball.classList.toggle('dock-left', dock === 'left');
@@ -1705,7 +2111,7 @@
     panel.classList.remove('opening');
     void panel.offsetWidth;
     panel.classList.add('opening');
-    openAnimTimer = setTimeout(() => panel.classList.remove('opening'), 720);
+    openAnimTimer = setTimeout(() => panel.classList.remove('opening'), 360);
 
     try {
       if (typeof panel.showModal === 'function' && !panel.open) panel.showModal();
@@ -1727,13 +2133,12 @@
       const css = getComputedStyle(panel);
       if (b.width < 10 || b.height < 10 || css.visibility === 'hidden') {
         panel.style.setProperty('visibility', 'visible', 'important');
-        panel.style.setProperty('width', 'min(368px,89vw)', 'important');
-        panel.style.setProperty('height', 'min(620px,80dvh)', 'important');
+        panel.style.setProperty('width', 'min(376px,90vw)', 'important');
+        panel.style.setProperty('height', 'min(632px,82dvh)', 'important');
       }
     });
   }
 
-  // Header switch explicitly chooses a persistent manual theme.
   listen(document, 'visibilitychange', syncTimedSkin);
   listen(window, 'focus', syncTimedSkin);
   listen($('.theme-toggle'), 'click', () => {
@@ -1780,8 +2185,15 @@
     body.replaceChildren();
 
     const box = node('div', 'login');
+    const emblem = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    emblem.setAttribute('viewBox', '0 0 44 44');
+    emblem.setAttribute('class', 'login-emblem');
+    emblem.setAttribute('aria-hidden', 'true');
+    emblem.innerHTML = '<circle cx="22" cy="22" r="19" fill="none" stroke="currentColor" stroke-width="0.8" stroke-dasharray="2 3.5" opacity="0.6"/><circle cx="22" cy="22" r="11" fill="none" stroke="currentColor" stroke-width="0.9"/><path d="M22 3v6M22 35v6M3 22h6M35 22h6" stroke="currentColor" stroke-width="0.8" opacity="0.55"/><circle cx="22" cy="22" r="3" fill="currentColor"/>';
+
     box.append(
-      node('div', 'login-eyebrow', '[ VIENS PAR ICI — 01 / ∞ ]'),
+      emblem,
+      node('div', 'login-eyebrow', '[ PROLOGUE · 01 / ∞ ]'),
       node('h3', '', '由你而始 · 余音'),
       node('p', 'login-sub', 'Every melody leaves us altered.'),
       node('p', 'small', '使用网易云 App 扫码确认，登录凭证仅保存在本地酒馆服务端。')
@@ -1973,9 +2385,10 @@
   function renderHome() {
     const nowDate = new Date();
     const dateStr = nowDate.getFullYear() + '.' + pad2(nowDate.getMonth() + 1) + '.' + pad2(nowDate.getDate());
+    const [greetZh, greetEn] = greetingPair();
     const banner = node('div', 'home-banner');
     const bMain = node('div', 'home-banner-main');
-    bMain.append(document.createTextNode('由你而始'), node('em', '', 'COME AS YOU ARE'));
+    bMain.append(document.createTextNode(greetZh), node('em', '', greetEn));
     const bMeta = node('div', 'home-banner-meta');
     bMeta.innerHTML = '<span>' + dateStr + '</span><br><b>[ 01 / ∞ ]</b>';
     banner.append(bMain, bMeta);
@@ -1994,12 +2407,22 @@
     }, 'tile');
     const dTop = node('div', 'tile-top');
     dTop.innerHTML = '<span>[ 01* ]</span><span class="arrow">↗</span>';
-    daily.append(dTop, node('strong', '', '每日推荐'), node('small', '', 'Daily Prelude · 今日序曲'));
+    const dMotif = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    dMotif.setAttribute('viewBox', '0 0 54 54');
+    dMotif.setAttribute('class', 'tile-motif');
+    dMotif.setAttribute('aria-hidden', 'true');
+    dMotif.innerHTML = '<circle cx="34" cy="34" r="24" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="34" cy="34" r="15" fill="none" stroke="currentColor" stroke-width="0.9" stroke-dasharray="2 3"/><circle cx="34" cy="34" r="4" fill="currentColor"/>';
+    daily.append(dTop, node('strong', '', '每日推荐'), node('small', '', 'Daily Prelude · 今日序曲'), dMotif);
 
     const my = button('', () => switchTab('lists'), 'tile');
     const mTop = node('div', 'tile-top');
     mTop.innerHTML = '<span>[ 02* ]</span><span class="arrow">↗</span>';
-    my.append(mTop, node('strong', '', '我的歌单'), node('small', '', 'Archive · 私人收藏'));
+    const mMotif = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    mMotif.setAttribute('viewBox', '0 0 54 54');
+    mMotif.setAttribute('class', 'tile-motif');
+    mMotif.setAttribute('aria-hidden', 'true');
+    mMotif.innerHTML = '<path d="M12 52V28A18 18 0 0 1 48 28V52" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M19 52V29A11 11 0 0 1 41 29V52" fill="none" stroke="currentColor" stroke-width="0.9"/><circle cx="30" cy="18" r="2.2" fill="currentColor"/>';
+    my.append(mTop, node('strong', '', '我的歌单'), node('small', '', 'Archive · 私人收藏'), mMotif);
 
     tiles.append(daily, my);
     body.append(tiles);
@@ -2018,9 +2441,13 @@
       recommendations.playlists.forEach((p, idx) => {
         const b = button('', () => openList(p));
         const frame = node('div', 'shelf-frame');
-        const img = node('img');
+        const crop = node('div', 'shelf-crop');
+        const img = node('img', 'shelf-img');
+        img.loading = 'lazy';
+        img.decoding = 'async';
         image(img, p.cover);
-        frame.append(img, node('span', 'shelf-idx', pad2(idx + 1)));
+        crop.append(img);
+        frame.append(crop, node('span', 'shelf-idx', pad2(idx + 1)));
         b.append(frame, node('div', 'shelf-title', p.name));
         shelf.append(b);
       });
@@ -2048,37 +2475,29 @@
     idxLabel.innerHTML = '[ <b>' + posStr + '*</b> · CHRONICLE ]';
     body.append(idxLabel);
 
-    const stage = node('div', 'record-stage');
-
-    // Geometric Astrolabe + Klein-Blue/Silver Plumb Line SVG
     const isPlaying = !audio.paused;
+    const stage = node('div', 'record-stage' + (isPlaying ? ' is-playing' : ''));
+    stage.title = '点击查看词页';
+    stage.addEventListener('click', () => switchTab('lyrics'));
+
+    // Precision Concentric Astrolabe & Orbiting Swallows (completely ordered, no random strokes)
     const geo = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     geo.setAttribute('viewBox', '0 0 240 240');
     geo.setAttribute('class', 'stage-geo' + (isPlaying ? ' playing' : ''));
     geo.innerHTML = [
-      // Outer rotating fine astrolabe ring with Roman numerals & orbital chevrons
       '<g class="astro-ring" fill="none">',
-        '<circle cx="120" cy="120" r="108" stroke="var(--line-strong)" stroke-width="0.7" stroke-dasharray="2.5 5"/>',
-        '<circle cx="120" cy="120" r="95" stroke="var(--line)" stroke-width="0.65"/>',
-        '<polygon points="120,25 202,168 38,168" stroke="var(--line)" stroke-width="0.55" opacity="0.65"/>',
-        // Four cardinal hairline ticks
-        '<path d="M120 8v7M120 225v7M8 120h7M225 120h7" stroke="var(--accent)" stroke-width="0.9"/>',
-        // Minimalist orbiting swallow silhouettes & accent node (Figs 1 & 7)
-        '<path d="M188 46 Q195 39 203 44 Q196 45 193 51 Q193 46 188 46 Z" fill="var(--accent)"/>',
-        '<path d="M51 193 Q44 200 36 195 Q43 194 46 188 Q46 193 51 193 Z" fill="var(--accent)" opacity="0.72"/>',
-        '<circle cx="44" cy="44" r="1.8" fill="var(--fg)" opacity="0.5"/>',
-        // Subtle Roman numerals
-        '<g fill="var(--faint)" font-family="Georgia,serif" font-size="7.5" text-anchor="middle">',
-          '<text x="120" y="21">XII</text><text x="220" y="123">III</text>',
-          '<text x="120" y="224">VI</text><text x="20" y="123">IX</text>',
+        '<circle cx="120" cy="120" r="110" stroke="var(--line-strong)" stroke-width="0.7" stroke-dasharray="2.2 4.8"/>',
+        '<circle cx="120" cy="120" r="99" stroke="var(--line)" stroke-width="0.6"/>',
+        '<polygon points="120,21 205.7,169.5 34.3,169.5" stroke="var(--line)" stroke-width="0.5" opacity="0.65"/>',
+        // Four cardinal vernier marks
+        '<path d="M120 6v8M120 226v8M6 120h8M226 120h8" stroke="var(--accent)" stroke-width="0.95"/>',
+        // Two minimal orbiting swallows
+        '<path d="M191 44 Q198 37 206 42 Q199 43 196 49 Q196 44 191 44 Z" fill="var(--accent)"/>',
+        '<path d="M49 196 Q42 203 34 198 Q41 197 44 191 Q44 196 49 196 Z" fill="var(--accent)" opacity="0.7"/>',
+        '<g fill="var(--faint)" font-family="Georgia,serif" font-size="7.2" text-anchor="middle">',
+          '<text x="120" y="19">XII</text><text x="221" y="122.5">III</text>',
+          '<text x="120" y="225">VI</text><text x="19" y="122.5">IX</text>',
         '</g>',
-      '</g>',
-      // Static editorial arc & vertical Klein-blue/silver plumb line (Figs 4-7)
-      '<path d="M16 140 Q 120 178 224 108" fill="none" stroke="var(--line-strong)" stroke-width="0.8" opacity="0.55"/>',
-      '<g class="plumb-drop">',
-        '<line x1="120" y1="196" x2="120" y2="236" stroke="var(--accent)" stroke-width="0.85"/>',
-        '<circle cx="120" cy="210" r="2.1" fill="var(--accent)"/>',
-        '<path d="M117.5 230 L120 237 L122.5 230" fill="none" stroke="var(--accent)" stroke-width="0.9"/>',
       '</g>'
     ].join('');
     stage.append(geo);
@@ -2089,15 +2508,15 @@
     disc.append(cover);
     stage.append(disc);
 
-    // Delicate geometric meridian needle
+    // Sculpted Minimalist Tonearm
     const needle = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    needle.setAttribute('viewBox', '0 0 80 110');
+    needle.setAttribute('viewBox', '0 0 80 112');
     needle.setAttribute('class', 'record-needle' + (isPlaying ? ' playing' : ''));
     needle.innerHTML = [
-      '<circle cx="64" cy="12" r="5" fill="var(--bg)" stroke="var(--line-strong)" stroke-width="1.2"/>',
-      '<circle cx="64" cy="12" r="2" fill="var(--accent)"/>',
-      '<path d="M64 17 L44 74 L26 94" fill="none" stroke="var(--fg)" stroke-width="1.35" stroke-linecap="round"/>',
-      '<polygon points="26,94 31,87 23,89" fill="var(--accent)"/>'
+      '<circle cx="64" cy="12" r="6" fill="var(--bg)" stroke="var(--line-strong)" stroke-width="1.15"/>',
+      '<circle cx="64" cy="12" r="2.2" fill="var(--accent)"/>',
+      '<path d="M64 18 L47 75 L29 94" fill="none" stroke="var(--fg)" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>',
+      '<path d="M33 88 L24 98" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>'
     ].join('');
     stage.append(needle);
 
@@ -2113,7 +2532,14 @@
     const isCur = current?.id === t.id;
     const b = node('button', 'item' + (isCur ? ' current' : ''));
     b.type = 'button';
-    const idx = node('span', 'item-idx', isCur ? '●' : pad2(i + 1));
+    const idx = node('span', 'item-idx');
+    if (isCur) {
+      const eq = node('span', 'eq' + (!audio.paused ? ' playing' : ''));
+      eq.innerHTML = '<i></i><i></i><i></i>';
+      idx.append(eq);
+    } else {
+      idx.textContent = pad2(i + 1);
+    }
     const words = node('span', 'words');
     const name = node('span', 'name', t.name);
     if (t.fee === 1 || t.fee === 4) name.append(node('span', 'vip', 'VIP'));
@@ -2230,6 +2656,8 @@
       const b = node('button', 'item');
       b.type = 'button';
       const im = node('img');
+      im.loading = 'lazy';
+      im.decoding = 'async';
       image(im, p.cover);
       const words = node('span', 'words');
       words.append(node('span', 'name', p.name), node('span', 'sub', p.count + ' 首 · PLAYLIST'));
@@ -2374,15 +2802,31 @@
     if (fill) void fillPlaylist(p);
   }
 
-  function parseLyrics(raw) {
+  // Parse lyrics + optional bilingual translation timestamps
+  function parseLrcList(raw) {
     const out = [];
     for (const line of String(raw || '').split(/\r?\n/)) {
       const matches = [...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+      const text = line.replace(/\[[^\]]+\]/g, '').trim();
       for (const m of matches) {
-        out.push({ time: Number(m[1]) * 60 + Number(m[2]), text: line.replace(/\[[^\]]+\]/g, '').trim() });
+        out.push({ time: Number(m[1]) * 60 + Number(m[2]), text });
       }
     }
     return out.sort((a, b) => a.time - b.time);
+  }
+
+  function parseLyrics(raw, rawTrans) {
+    const base = parseLrcList(raw);
+    const trans = parseLrcList(rawTrans);
+    if (!trans.length) return base;
+    let j = 0;
+    for (const item of base) {
+      while (j < trans.length - 1 && trans[j].time < item.time - 0.35) j++;
+      if (j < trans.length && Math.abs(trans[j].time - item.time) <= 0.45 && trans[j].text) {
+        item.trans = trans[j].text;
+      }
+    }
+    return base;
   }
 
   function renderLyrics() {
@@ -2397,22 +2841,50 @@
       head.append(cover, meta);
       body.append(head);
     }
+    const scroller = node('div', 'lyrics-scroll');
     const box = node('div', 'lyrics');
     if (!lyrics.length) {
       box.textContent = '暂无歌词';
     } else {
       lyrics.forEach((l, i) => {
-        const d = node('div', i === activeLyric ? 'now' : '', l.text);
+        const d = node('div', 'lrc-line' + (i === activeLyric ? ' now' : ''));
         d.dataset.line = String(i);
+        d.append(node('span', 'lrc-main', l.text));
+        if (l.trans) d.append(node('span', 'lrc-trans', l.trans));
         d.addEventListener('click', () => { if (Number.isFinite(audio.duration)) audio.currentTime = l.time; });
         box.append(d);
       });
     }
-    body.append(box);
+    scroller.append(box);
+    body.append(scroller);
   }
 
   function renderSettings() {
     const box = node('div', 'settings');
+    const currentSkinMode = pref.skinMode || 'auto';
+    const currentLevel = pref.level || 'standard';
+
+    // Visual theme swatch cards (strictly preserving backend skinMode values)
+    const skinGrid = node('div', 'skin-grid');
+    const skinOptions = [
+      ['auto', '自动日夜', '06:00 纸本 · 18:00 星穹', 'sw-auto', true],
+      ['paper', '纸本画廊', '拱廊窗光 · 克莱因蓝', 'sw-paper', false],
+      ['astrolabe', '暗夜星穹', '月雾天体仪 · 银白', 'sw-astrolabe', false],
+      ['tavern', '跟随酒馆', '自适应酒馆主题色', 'sw-tavern', false],
+      ['netease', '复古朱砂', '暖纸红印 · 书册风', 'sw-netease', false]
+    ];
+    for (const [val, title, desc, swCls, span] of skinOptions) {
+      const card = node('button', 'skin-card' + (span ? ' full-span' : '') + (currentSkinMode === val ? ' active' : ''));
+      card.type = 'button';
+      const sw = node('span', 'skin-swatch ' + swCls);
+      const txt = node('span', 'skin-card-text');
+      txt.append(node('strong', '', title), node('small', '', desc));
+      card.append(sw, txt);
+      card.addEventListener('click', () => void savePreferences({ skinMode: val }));
+      skinGrid.append(card);
+    }
+
+    // Custom wallpaper uploader
     const wallpaper = node('input', 'wallpaper-file');
     wallpaper.type = 'file';
     wallpaper.accept = 'image/*';
@@ -2439,48 +2911,33 @@
       }
     });
 
-    const skin = node('select');
-    for (const [v, t] of [
-      ['auto', '自动日夜 · 06:00–18:00 白天'],
-      ['paper', '纸本 · 克莱因蓝（固定白天）'],
-      ['astrolabe', '暗夜 · 雾面星盘（固定夜间）'],
-      ['tavern', '跟随酒馆主题（构成版）'],
-      ['netease', '复古红纸（构成版）']
-    ]) {
-      const o = node('option', '', t);
-      o.value = v;
-      skin.append(o);
+    // Segmented Audio Quality pills
+    const segGroup = node('div', 'seg-group');
+    for (const [val, label] of [['standard', '标准'], ['higher', '较高'], ['exhigh', '极高'], ['lossless', '无损']]) {
+      const b = button(label, () => void savePreferences({ level: val }), 'seg-btn' + (currentLevel === val ? ' active' : ''));
+      segGroup.append(b);
     }
-    skin.value = pref.skinMode || 'auto';
-    skin.addEventListener('change', () => void savePreferences({ skinMode: skin.value }));
 
+    // Styled Toggle Switch for listening history sync
+    const syncRow = node('label', 'toggle-row');
     const sync = node('input');
     sync.type = 'checkbox';
     sync.checked = pref.syncListening === true;
     sync.addEventListener('change', () => void savePreferences({ syncListening: sync.checked }));
-    const syncLabel = node('label');
-    syncLabel.append(sync, document.createTextNode(' 同步听歌记录到网易云'));
-    const level = node('select');
-    for (const [v, t] of [['standard', '标准'], ['higher', '较高'], ['exhigh', '极高'], ['lossless', '无损']]) {
-      const o = node('option', '', t);
-      o.value = v;
-      level.append(o);
-    }
-    level.value = pref.level || 'standard';
-    level.addEventListener('change', () => void savePreferences({ level: level.value }));
+    syncRow.append(node('span', '', '同步听歌记录到网易云'), sync);
 
     box.append(
       node('p', 'meta-tag', '[ ACCOUNT · ' + profile.name + ' ]'),
-      node('label', '', '播放器主题（顶栏 ◐ 手动切换；在此恢复自动日夜）'),
-      skin,
-      node('label', '', '自定义背景图'),
+      node('div', 'settings-group-label', '视觉主题（顶栏日月图标可快速切换昼夜）'),
+      skinGrid,
+      node('div', 'settings-group-label', '自定义背景图'),
       wallpaper,
       button('移除自定义背景', () => savePreferences({ wallpaper: null }, '已恢复主题底纹'), 'primary'),
       node('div', 'settings-divider'),
-      node('label', '', '播放音质（取决于账号权限）'),
-      level,
-      syncLabel,
-      node('p', 'small', '开启后从下一首开始，按实际播放时长同步。'),
+      node('div', 'settings-group-label', '播放音质（取决于账号权限）'),
+      segGroup,
+      syncRow,
+      node('p', 'small', '开启后从下一首开始，按实际播放时长上报听歌记录。'),
       button('退出网易云登录', async () => {
         try {
           await finishListening(false);
@@ -2513,9 +2970,11 @@
     const playIcon = isPlaying ? ICONS.pause : ICONS.play;
     $('.play').innerHTML = playIcon;
     $('.mini-play').innerHTML = playIcon;
-    for (const el of root.querySelectorAll('.record,.record-needle,.stage-geo,.mini-disc')) {
+    for (const el of root.querySelectorAll('.record,.record-needle,.stage-geo,.mini-disc,.eq')) {
       el.classList.toggle('playing', isPlaying);
     }
+    const stage = root.querySelector('.record-stage');
+    if (stage) stage.classList.toggle('is-playing', isPlaying);
     ball.classList.toggle('playing', isPlaying);
     $('.mode').textContent = { order: '顺序', list: '列表', one: '单曲', shuffle: '随机' }[mode] || '顺序';
   }
@@ -2581,8 +3040,16 @@
     audio.load();
     lyrics = [];
     activeLyric = -1;
+    $('.player').style.setProperty('--progress', '0%');
     paintPlayer();
-    if (opened && (tab === 'lyrics' || tab === 'now' || tab === 'queue')) renderView();
+    if (opened && !officialFrame) {
+      if (tab === 'lyrics' || tab === 'now' || tab === 'queue') renderView();
+      else if (tab === 'home' || tab === 'search' || (tab === 'lists' && selected)) {
+        const prevScroll = body.scrollTop;
+        renderView();
+        body.scrollTop = prevScroll;
+      }
+    }
     message('正在获取播放地址…');
     try {
       const d = await api('play', { id: current.id });
@@ -2611,7 +3078,7 @@
     try {
       const d = await api('lyric', { id: current.id });
       if (rev !== playRev || dead) return;
-      lyrics = parseLyrics(d.lyric);
+      lyrics = parseLyrics(d.lyric, d.translation);
       if (opened && tab === 'lyrics') renderView();
     } catch {}
   }
@@ -2684,9 +3151,11 @@
     $('.elapsed').textContent = clock(t);
     $('.duration-total').textContent = clock(d);
     const val = Number.isFinite(d) && d > 0 ? String(Math.round(t / d * 1000)) : '0';
+    const pct = Number(val) / 10 + '%';
     const seek = $('.seek');
     seek.value = val;
-    seek.style.setProperty('--progress', Number(val) / 10 + '%');
+    seek.style.setProperty('--progress', pct);
+    $('.player').style.setProperty('--progress', pct);
     if (opened && tab === 'lyrics' && lyrics.length) {
       let i = lyrics.findIndex(x => x.time > t) - 1;
       if (i === -2) i = lyrics.length - 1;
@@ -2747,5 +3216,5 @@
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
   void loadPreferences().catch(() => {});
-  console.info('[桃桃 · 余音] v0.2.11 构成美学 · 酒馆内播放已加载');
+  console.info('[桃桃 · 余音] v0.2.11 拱廊与星穹典藏皮肤已加载');
 })();
