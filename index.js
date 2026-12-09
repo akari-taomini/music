@@ -2397,9 +2397,36 @@
     $('.mode').textContent = { order: '顺序', list: '列表', one: '单曲', shuffle: '随机' }[mode] || '顺序';
   }
 
+  let startingAudio = 0;
+
+  async function reportMediaError(rev) {
+    const source = audio.getAttribute('src');
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    paintPlayer();
+    let detail = '音频加载失败，请点击播放重试';
+    if (source?.startsWith('/api/plugins/taomini-music/audio/')) {
+      try {
+        const res = await fetch(source, {
+          headers: { Range: 'bytes=0-0' },
+          signal: aborter.signal,
+          cache: 'no-store',
+        });
+        if (!res.ok && res.headers.get('content-type')?.includes('application/json')) {
+          detail = (await res.json()).error || detail;
+        } else {
+          await res.body?.cancel();
+        }
+      } catch {}
+    }
+    if (rev === playRev && !dead && !audio.getAttribute('src')) message(detail, true);
+  }
+
   async function playAt(i) {
     if (i < 0 || i >= queue.length) return;
     const rev = ++playRev;
+    startingAudio = rev;
     at = i;
     current = queue[i];
     audio.pause();
@@ -2420,9 +2447,17 @@
       paintPlayer();
     } catch (e) {
       if (rev === playRev && !dead) {
-        message(e.name === 'NotAllowedError' ? '浏览器阻止自动播放，请点击播放键' : e.message, true);
+        if (e.name === 'NotAllowedError') {
+          message('浏览器阻止自动播放，请点击播放键', true);
+        } else if (audio.getAttribute('src')) {
+          void reportMediaError(rev);
+        } else if (e.name !== 'AbortError') {
+          message(e.message, true);
+        }
         paintPlayer();
       }
+    } finally {
+      if (startingAudio === rev) startingAudio = 0;
     }
     if (rev !== playRev || dead) return;
     try {
@@ -2456,15 +2491,20 @@
   listen($('.play'), 'click', () => {
     if (!current) { if (queue.length) void playAt(0); return; }
     if (!audio.src) { void playAt(at); return; }
-    if (audio.paused) void audio.play().catch(e => message(e.message, true));
-    else audio.pause();
+    if (!audio.paused) { audio.pause(); return; }
+    const rev = playRev;
+    void audio.play().then(() => {
+      if (rev === playRev) message();
+    }).catch(e => {
+      if (rev === playRev && e.name !== 'AbortError') message(e.message, true);
+    });
   });
 
   listen(audio, 'play', paintPlayer);
   listen(audio, 'pause', paintPlayer);
   listen(audio, 'ended', () => step(1, true));
   listen(audio, 'error', () => {
-    if (audio.src) message('音频载入失败，可能是网络、地区限制或链接过期，请重新选择歌曲。', true);
+    if (audio.getAttribute('src') && startingAudio !== playRev) void reportMediaError(playRev);
   });
   listen(audio, 'loadedmetadata', () => {
     if (current?.duration > 60000 && Number.isFinite(audio.duration) && audio.duration * 1000 < current.duration - 15000) {
@@ -2542,5 +2582,5 @@
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
   void loadPreferences().catch(() => {});
-  console.info('[桃桃 · 余音] v0.2.4 构成美学 · 酒馆内播放已加载');
+  console.info('[桃桃 · 余音] v0.2.5 构成美学 · 酒馆内播放已加载');
 })();

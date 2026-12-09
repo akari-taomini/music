@@ -3,6 +3,8 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
+const { Readable } = require('node:stream');
+const { pipeline } = require('node:stream/promises');
 const { weapi } = require('@neteasecloudmusicapienhanced/api/util/crypto.js');
 const store = path.join(os.homedir(), '.taomini-music');
 const states = new Map();
@@ -81,7 +83,7 @@ async function playback(songId, level, savedCookie) {
   const form = weapi({
     ids: '[' + songId + ']',
     level,
-    encodeType: level === 'lossless' ? 'flac' : 'aac',
+    encodeType: level === 'lossless' ? 'flac' : 'mp3',
     csrf_token: csrf,
   });
 
@@ -121,11 +123,110 @@ async function playback(songId, level, savedCookie) {
       Number(result.freeTrialPrivilege?.cannotListenReason || 0) !== 0) {
     throw fail('网易云仅提供试听或限制了完整播放', 403);
   }
+  const media = audioUrl(result.url);
+  const seconds = Number(result.expi);
+  return {
+    source: media.href,
+    level: result.level || level,
+    type: String(result.type || '').toLowerCase(),
+    expires: Date.now() + (seconds > 0 ? Math.min(seconds, 7200) : 1200) * 1000,
+  };
+}
+
+function audioUrl(value, base) {
   let media;
-  try { media = new URL(result.url); } catch { throw fail('网易云返回了无效的音频地址', 502); }
-  if (media.protocol === 'http:' && /(^|\.)music\.126\.net$/i.test(media.hostname)) media.protocol = 'https:';
-  if (media.protocol !== 'https:' || media.username || media.password) throw fail('网易云返回了无效的音频地址', 502);
-  return { url: media.href, level: result.level || level, type: result.type || '' };
+  try { media = new URL(value, base); } catch { throw fail('网易云返回了无效的音频地址', 502); }
+  if (!media.hostname.endsWith('.music.126.net') || media.username || media.password || media.port ||
+      !['https:', 'http:'].includes(media.protocol)) {
+    throw fail('网易云返回的音频地址不属于受支持的 CDN', 502);
+  }
+  media.protocol = 'https:';
+  return media;
+}
+
+const audioTypes = new Map([
+  ['mp3', 'audio/mpeg'], ['m4a', 'audio/mp4'], ['aac', 'audio/aac'], ['flac', 'audio/flac'],
+  ['ogg', 'audio/ogg'], ['wav', 'audio/wav'],
+]);
+
+async function fetchAudio(source, headers, signal) {
+  let url = audioUrl(source);
+  for (let hop = 0; hop < 4; hop++) {
+    const response = await fetch(url, { headers, signal, redirect: 'manual' });
+    if (![301, 302, 303, 307, 308].includes(response.status)) return response;
+    await response.body?.cancel();
+    const location = response.headers.get('location');
+    if (!location) break;
+    url = audioUrl(location, url);
+  }
+  throw fail('网易云音频 CDN 重定向异常', 502);
+}
+
+async function streamAudio(req, res) {
+  res.set('Cache-Control', 'private, no-store');
+  res.set('Cross-Origin-Resource-Policy', 'same-origin');
+  const controller = new AbortController();
+  const onClose = () => controller.abort();
+  res.once('close', onClose);
+  let response;
+  try {
+    const state = await session(req);
+    requireLogin(state);
+    const ticket = state.audio.get(req.params.ticket);
+    if (!ticket || Date.now() >= ticket.expires) throw fail('播放地址已过期，请重新点播', 404);
+
+    const range = req.get('range');
+    if (range && !/^bytes=(?:\d{1,15}-\d{0,15}|-\d{1,15})$/.test(range)) throw fail('无效的音频范围', 416);
+    const headers = {
+      Referer: 'https://music.163.com/',
+      'Accept-Encoding': 'identity',
+      ...(range ? { Range: range } : {}),
+    };
+    const timer = setTimeout(onClose, 15000);
+    try {
+      response = await fetchAudio(ticket.source, headers, controller.signal);
+    } finally {
+      clearTimeout(timer);
+    }
+    if (response.status === 416) {
+      const size = response.headers.get('content-range');
+      if (size) res.set('Content-Range', size);
+      throw fail('音频范围超出歌曲长度', 416);
+    }
+    if (![200, 206].includes(response.status) || !response.body) throw fail('网易云音频 CDN 返回 HTTP ' + response.status, 502);
+    const contentType = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    const encoding = response.headers.get('content-encoding');
+    const genericType = ['', 'application/octet-stream', 'binary/octet-stream', 'video/mp4'].includes(contentType);
+    const mime = genericType ? audioTypes.get(ticket.type) : contentType;
+    if (!mime?.startsWith('audio/') || (encoding && encoding.toLowerCase() !== 'identity')) {
+      throw fail('网易云 CDN 返回了无法播放的音频格式', 502);
+    }
+    const contentRange = response.headers.get('content-range');
+    if (response.status === 206 && !/^bytes \d+-\d+\/(?:\d+|\*)$/.test(contentRange || '')) {
+      throw fail('网易云 CDN 返回了无效的音频范围', 502);
+    }
+    res.status(response.status);
+    res.set('Content-Type', mime);
+    if (contentRange) res.set('Content-Range', contentRange);
+    for (const header of ['content-length', 'accept-ranges']) {
+      const value = response.headers.get(header);
+      if (value) res.set(header, value);
+    }
+    if (req.method === 'HEAD') {
+      res.end();
+      return;
+    }
+    await pipeline(Readable.fromWeb(response.body), res);
+  } catch (error) {
+    if (!res.destroyed && !res.headersSent) {
+      res.status(error.status || 502).json({
+        error: error.status ? error.message : controller.signal.aborted ? '连接网易云音频 CDN 超时' : 'Termux 无法连接网易云音频 CDN',
+      });
+    }
+  } finally {
+    if (response?.body && !response.body.locked) await response.body.cancel().catch(() => {});
+    res.off('close', onClose);
+  }
 }
 
 async function call(name, args = {}, cookie = '') {
@@ -152,7 +253,7 @@ async function session(req) {
   if (typeof handle !== 'string' || !handle) throw fail('请先登录酒馆；此插件需要酒馆的用户会话', 401);
   const key = crypto.createHash('sha256').update(String(req.user?.directories?.root || '') + '\0' + handle).digest('hex');
   if (!states.has(key)) {
-    const state = { file: path.join(store, key + '.json'), settingsFile: path.join(store, key + '.settings.json'), settingsWrite: Promise.resolve(), cookie: '', qr: null, lastQr: 0, lastPoll: 0, busy: false, profile: null, profileAt: 0, profileRequest: null };
+    const state = { file: path.join(store, key + '.json'), settingsFile: path.join(store, key + '.settings.json'), settingsWrite: Promise.resolve(), audio: new Map(), cookie: '', qr: null, lastQr: 0, lastPoll: 0, busy: false, profile: null, profileAt: 0, profileRequest: null };
     states.set(key, state);
     state.ready = fs.readFile(state.file, 'utf8').then(x => { state.cookie = cookieString(JSON.parse(x).cookie); }).catch(() => {});
   }
@@ -170,6 +271,7 @@ async function writeJson(file, value) {
 }
 async function save(state, cookie) {
   await writeJson(state.file, { cookie });
+  state.audio.clear();
   state.cookie = cookie; state.profile = null; state.profileAt = 0;
 }
 
@@ -293,7 +395,7 @@ async function init(router) {
       return { code };
     } finally { s.busy = false; }
   });
-  route('logout', async s => { if (s.busy) throw fail('登录操作正在进行', 409); s.qr = null; s.cookie = ''; s.profile=null; s.profileAt=0; s.profileRequest=null; await fs.rm(s.file, { force: true }); return { ok: true }; });
+  route('logout', async s => { if (s.busy) throw fail('登录操作正在进行', 409); s.qr = null; s.cookie = ''; s.audio.clear(); s.profile=null; s.profileAt=0; s.profileRequest=null; await fs.rm(s.file, { force: true }); return { ok: true }; });
   route('search', async (s, b) => {
     const q = String(b.query || '').trim().slice(0, 120);
     if (!q) throw fail('请输入歌名或歌手');
@@ -328,7 +430,18 @@ async function init(router) {
     const d = check((await call('playlist_track_all', { id: id(b.id), offset, limit }, requireLogin(s))).body);
     return { tracks: tracks(d.songs), offset, limit };
   });
-  route('play', (s, b) => playback(id(b.id), levels.includes(b.level) ? b.level : 'exhigh', requireLogin(s)));
+  route('play', async (s, b) => {
+    const songId = id(b.id);
+    const cookie = requireLogin(s);
+    const media = await playback(songId, levels.includes(b.level) ? b.level : 'exhigh', cookie);
+    if (s.cookie !== cookie) throw fail('网易云登录状态已改变，请重新点播', 401);
+    const ticket = crypto.randomBytes(24).toString('hex');
+    for (const [key, item] of s.audio) if (item.expires <= Date.now()) s.audio.delete(key);
+    if (s.audio.size >= 32) s.audio.delete(s.audio.keys().next().value);
+    s.audio.set(ticket, media);
+    return { url: '/api/plugins/' + info.id + '/audio/' + ticket, level: media.level, type: media.type };
+  });
+  router.get('/audio/:ticket', streamAudio);
   route('lyric', async (s, b) => {
     const d = check((await call('lyric', { id: id(b.id) }, requireLogin(s))).body);
     return { lyric: d.lrc?.lyric || '', translation: d.tlyric?.lyric || '' };
