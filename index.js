@@ -818,6 +818,7 @@
     }
     .playlist-meta-bar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
@@ -2197,7 +2198,8 @@
         playPlaylist(selected, 0, true);
         switchTab('now');
       }, 'primary playlist-play-all');
-      metaBar.append(count, all);
+      const refresh = button('刷新曲目', () => refreshPlaylist(selected), 'primary playlist-refresh');
+      metaBar.append(count, all, refresh);
       body.append(metaBar);
 
       renderTracks(body, selected.tracks);
@@ -2278,25 +2280,32 @@
     if (viewingPlaylist) {
       body.querySelector('.playlist-count').textContent = '[ ' + p.tracks.length + ' / ' + p.count + ' ]';
       body.querySelector('.playlist-play-all').hidden = !p.tracks.length;
+      const refresh = body.querySelector('.playlist-refresh');
+      refresh.disabled = Boolean(p.pending || p.refreshing);
+      refresh.textContent = p.refreshing ? '正在刷新…' : '刷新曲目';
       const more = body.querySelector('.playlist-more');
       more.hidden = !p.more;
-      more.disabled = Boolean(p.pending);
+      more.disabled = Boolean(p.pending || p.refreshing);
       more.textContent = p.pending ? '正在加载…' : p.failed ? '加载失败，点击重试' : '加载更多歌曲 ↘';
     } else {
       body.querySelector('.queue-count').textContent = '[ ' + pad2(queue.length) + ' TRACKS · 点击切歌 ]';
     }
   }
 
-  function nextPlaylistPage(p) {
+  function nextPlaylistPage(p, refresh = false) {
     if (p.pending) return p.pending;
     p.failed = false;
     const task = (async () => {
       const offset = p.offset;
-      const data = await api('playlist', { id: p.id, offset, limit: offset ? 250 : 100 });
+      const data = await api('playlist', {
+        id: p.id, offset, limit: offset ? 250 : 100,
+        restore: !offset && !refresh, refresh, snapshot: p.snapshot,
+      });
       if (dead || p.revision !== accountRev) return;
       p.tracks.push(...data.tracks);
       p.offset = data.nextOffset ?? data.offset + data.limit;
       p.count = data.total ?? p.count;
+      p.snapshot = data.snapshot;
       p.more = p.offset > offset && (data.more ?? (data.tracks.length === data.limit && (!p.count || p.offset < p.count)));
     })().catch(error => {
       p.failed = true;
@@ -2311,8 +2320,30 @@
   }
 
   function loadPlaylist(p) {
-    if (!p?.more || p.pending) return;
+    if (!p?.more || p.pending || p.refreshing) return;
     void nextPlaylistPage(p).catch(() => {});
+  }
+
+  async function refreshPlaylist(p) {
+    if (!p || p.pending || p.refreshing) return;
+    p.refreshing = true;
+    updatePlaylistView(p);
+    const updated = { id: p.id, name: p.name, count: p.count, tracks: [], offset: 0, more: true, revision: p.revision };
+    try {
+      await nextPlaylistPage(updated, true);
+      if (!dead && selected === p && p.revision === accountRev) {
+        selected = updated;
+        if (opened && tab === 'lists') {
+          renderView();
+          body.scrollTop = 0;
+        }
+      }
+    } catch (error) {
+      if (!dead && selected === p && p.revision === accountRev) message('刷新歌单失败：' + error.message, true);
+    } finally {
+      p.refreshing = false;
+      if (!dead && p.revision === accountRev) updatePlaylistView(p);
+    }
   }
 
   listen(body, 'scroll', () => {
@@ -2716,5 +2747,5 @@
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
   void loadPreferences().catch(() => {});
-  console.info('[桃桃 · 余音] v0.2.10 构成美学 · 酒馆内播放已加载');
+  console.info('[桃桃 · 余音] v0.2.11 构成美学 · 酒馆内播放已加载');
 })();

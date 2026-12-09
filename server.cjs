@@ -313,7 +313,7 @@ async function session(req) {
   if (typeof handle !== 'string' || !handle) throw fail('请先登录酒馆；此插件需要酒馆的用户会话', 401);
   const key = crypto.createHash('sha256').update(String(req.user?.directories?.root || '') + '\0' + handle).digest('hex');
   if (!states.has(key)) {
-    const state = { file: path.join(store, key + '.json'), settingsFile: path.join(store, key + '.settings.json'), settingsWrite: Promise.resolve(), audio: new Map(), playlists: new Map(), cookie: '', qr: null, lastQr: 0, lastPoll: 0, busy: false, profile: null, profileAt: 0, profileRequest: null };
+    const state = { file: path.join(store, key + '.json'), settingsFile: path.join(store, key + '.settings.json'), settingsWrite: Promise.resolve(), audio: new Map(), playlists: new Map(), playlistCache: path.join(store, key + '.playlists'), playlistWrites: Promise.resolve(), cookie: '', qr: null, lastQr: 0, lastPoll: 0, busy: false, profile: null, profileAt: 0, profileRequest: null };
     states.set(key, state);
     state.ready = fs.readFile(state.file, 'utf8').then(x => { state.cookie = cookieString(JSON.parse(x).cookie); }).catch(() => {});
   }
@@ -322,7 +322,7 @@ async function session(req) {
   return state;
 }
 async function writeJson(file, value) {
-  await fs.mkdir(store, { recursive: true, mode: 0o700 });
+  await fs.mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
   const temp = file + '.' + crypto.randomBytes(8).toString('hex') + '.tmp';
   try {
     await fs.writeFile(temp, JSON.stringify(value), { mode: 0o600, flag: 'wx' });
@@ -334,6 +334,7 @@ async function save(state, cookie) {
   state.audio.clear();
   state.playlists.clear();
   state.cookie = cookie; state.profile = null; state.profileAt = 0;
+  await clearPlaylistCache(state);
 }
 
 async function readSettings(state) {
@@ -410,25 +411,102 @@ function track(s) {
 function tracks(list) { return (Array.isArray(list) ? list : []).map(track).filter(Boolean); }
 function playlist(p) { return { id: String(p.id), name: String(p.name || ''), cover: p.coverImgUrl || '', count: Number(p.trackCount || 0) }; }
 function check(body) { if (body.code != null && Number(body.code) !== 200) throw fail('网易云返回状态 ' + Number(body.code), 502); return body; }
-function playlistIds(state, playlistId, cookie, firstPage) {
+function playlistCacheWrite(state, operation) {
+  const pending = state.playlistWrites.then(operation);
+  state.playlistWrites = pending.catch(() => {});
+  return pending;
+}
+
+function clearPlaylistCache(state) {
+  return playlistCacheWrite(state, () => fs.rm(state.playlistCache, { recursive: true, force: true })).catch(() => {});
+}
+
+function playlistSnapshot(state, playlistId, cookie, refresh) {
   const cached = state.playlists.get(playlistId);
-  if (cached && (!cached.loadedAt || !firstPage || Date.now() - cached.loadedAt < 120000)) return cached.result;
-  const entry = { loadedAt: 0 };
+  if (cached && !refresh) return cached;
+  const file = path.join(state.playlistCache, playlistId + '.json');
+  const owner = crypto.createHash('sha256').update(cookie).digest('hex');
+  const entry = { pending: Promise.resolve(), file };
   entry.result = (async () => {
+    if (!refresh) {
+      try {
+        const saved = JSON.parse(await fs.readFile(file, 'utf8'));
+        if (saved.owner === owner && typeof saved.version === 'string' &&
+            Array.isArray(saved.ids) && Array.isArray(saved.rows) && saved.rows.length <= saved.ids.length) {
+          entry.persisted = true;
+          return saved;
+        }
+      } catch {}
+    }
     const { body } = await call('playlist_detail', { id: playlistId }, cookie);
     const ids = check(body).playlist?.trackIds;
     if (!Array.isArray(ids)) throw fail('网易云未返回完整歌单目录', 502);
-    entry.loadedAt = Date.now();
-    return ids.map(track => String(track?.id ?? '')).filter(value => /^\d{1,20}$/.test(value));
+    return {
+      owner, version: crypto.randomUUID(), rows: [],
+      ids: ids.map(track => String(track?.id ?? '')).filter(value => /^\d{1,20}$/.test(value)),
+    };
   })().catch(error => {
-    if (state.playlists.get(playlistId) === entry) state.playlists.delete(playlistId);
+    if (state.playlists.get(playlistId) === entry) {
+      if (cached) state.playlists.set(playlistId, cached);
+      else state.playlists.delete(playlistId);
+    }
     throw error;
   });
   state.playlists.delete(playlistId);
   if (state.playlists.size >= 16) state.playlists.delete(state.playlists.keys().next().value);
   state.playlists.set(playlistId, entry);
-  return entry.result;
+  return entry;
 }
+
+function playlistPage(state, playlistId, cookie, options) {
+  const { offset, limit, refresh, restore, snapshot } = options;
+  const previous = refresh ? state.playlists.get(playlistId) : null;
+  const entry = playlistSnapshot(state, playlistId, cookie, refresh);
+  const task = entry.pending.then(async () => {
+    const data = await entry.result;
+    if (snapshot && snapshot !== data.version) throw fail('歌单曲目已刷新，请重新打开歌单', 409);
+    if (state.cookie !== cookie) throw fail('网易云登录状态已改变，请重新打开歌单', 401);
+    const end = Math.min(restore && data.rows.length ? data.rows.length : offset + limit, data.ids.length);
+    const readFrom = Math.max(offset, Math.min(end, data.rows.length));
+    let rows = data.rows.slice(offset, readFrom);
+    let dirty = !entry.persisted;
+    if (readFrom < end) {
+      const ids = data.ids.slice(readFrom, end);
+      const { body } = await call('song_detail', { ids: ids.join(',') }, cookie);
+      const byId = new Map(tracks(check(body).songs).map(song => [song.id, song]));
+      const batch = ids.map(key => byId.get(key) || null);
+      if (state.cookie !== cookie) throw fail('网易云登录状态已改变，请重新打开歌单', 401);
+      rows = rows.concat(batch);
+      if (readFrom === data.rows.length) {
+        data.rows.push(...batch);
+        dirty = true;
+      }
+    }
+    if (dirty) {
+      await playlistCacheWrite(state, async () => {
+        if (state.cookie === cookie && state.playlists.get(playlistId) === entry) {
+          await writeJson(entry.file, data);
+          entry.persisted = true;
+        }
+      }).catch(() => {});
+    }
+    if (state.cookie !== cookie) throw fail('网易云登录状态已改变，请重新打开歌单', 401);
+    const nextOffset = Math.max(offset, end);
+    return {
+      tracks: rows.filter(Boolean), offset, limit, nextOffset, total: data.ids.length,
+      more: nextOffset < data.ids.length, snapshot: data.version,
+    };
+  }).catch(error => {
+    if (refresh && state.playlists.get(playlistId) === entry) {
+      if (previous) state.playlists.set(playlistId, previous);
+      else state.playlists.delete(playlistId);
+    }
+    throw error;
+  });
+  entry.pending = task.catch(() => {});
+  return task;
+}
+
 async function init(router) {
   const imported = await import('@neteasecloudmusicapienhanced/api');
   api = { ...(imported.default || {}), ...imported };
@@ -479,7 +557,7 @@ async function init(router) {
       return { code };
     } finally { s.busy = false; }
   });
-  route('logout', async s => { if (s.busy) throw fail('登录操作正在进行', 409); s.qr = null; s.cookie = ''; s.audio.clear(); s.playlists.clear(); s.profile=null; s.profileAt=0; s.profileRequest=null; await fs.rm(s.file, { force: true }); return { ok: true }; });
+  route('logout', async s => { if (s.busy) throw fail('登录操作正在进行', 409); s.qr = null; s.cookie = ''; s.audio.clear(); s.playlists.clear(); s.profile=null; s.profileAt=0; s.profileRequest=null; await fs.rm(s.file, { force: true }); await clearPlaylistCache(s); return { ok: true }; });
   route('search', async (s, b) => {
     const q = String(b.query || '').trim().slice(0, 120);
     if (!q) throw fail('请输入歌名或歌手');
@@ -509,18 +587,14 @@ async function init(router) {
     const d = check((await call('user_playlist', { uid: p.id, offset, limit }, cookie)).body);
     return { playlists: (d.playlist || []).map(playlist), more: Boolean(d.more), offset, limit };
   });
-  route('playlist', async (s, b) => {
-    const offset = number(b.offset, 0, 1000000), limit = Math.max(1, number(b.limit, 100, 250));
-    const cookie = requireLogin(s);
-    const ids = await playlistIds(s, id(b.id), cookie, offset === 0);
-    const slice = ids.slice(offset, offset + limit);
-    const nextOffset = offset + slice.length;
-    const meta = { offset, limit, nextOffset, total: ids.length, more: nextOffset < ids.length };
-    if (!slice.length) return { tracks: [], ...meta };
-    const { body } = await call('song_detail', { ids: slice.join(',') }, cookie);
-    if (s.cookie !== cookie) throw fail('网易云登录状态已改变，请重新打开歌单', 401);
-    const byId = new Map(tracks(check(body).songs).map(song => [song.id, song]));
-    return { tracks: slice.map(key => byId.get(key)).filter(Boolean), ...meta };
+  route('playlist', (s, b) => {
+    const offset = number(b.offset, 0, 1000000);
+    return playlistPage(s, id(b.id), requireLogin(s), {
+      offset, limit: Math.max(1, number(b.limit, 100, 250)),
+      refresh: offset === 0 && b.refresh === true,
+      restore: offset === 0 && b.refresh !== true && b.restore === true,
+      snapshot: offset > 0 && typeof b.snapshot === 'string' ? b.snapshot : null,
+    });
   });
   route('play', async (s, b) => {
     const songId = id(b.id);
