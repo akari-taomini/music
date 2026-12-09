@@ -30,9 +30,43 @@ function upstreamError(name, error) {
     return fail('网易云拦截 '+name+'（'+code+'）：网络环境风险，60秒内不重复请求', 429);
   }
   const msg = String(b?.msg ?? b?.message ?? error?.message ?? '');
+  if (/xeapi public key is missing/i.test(msg)) return fail('网易云 XEAPI 公钥未加载', 502);
   if (/TLS|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN/i.test(msg)) return fail('网易云 '+name+' 网络连接失败（TLS/网络错误）', 502);
   if (error?.status === 504) return fail('网易云 '+name+' 请求超时', 504);
   return fail('网易云 '+name+' 请求失败'+(Number.isFinite(code)?'（'+code+'）':''), 502);
+}
+// v4.41.1 uses XEAPI for song_url_v1. The upstream standalone
+// app initializes its public key, but importing main.js does not.
+let xeapiReady = false;
+let xeapiInit = null;
+async function ensureXeapiKey() {
+  if (xeapiReady) return;
+  if (xeapiInit) return xeapiInit;
+  const task = (async () => {
+    const keyFile = path.join(os.tmpdir(), 'xeapi_public_key');
+    let existing = {};
+    try { existing = JSON.parse(await fs.readFile(keyFile, 'utf8')) || {}; } catch {}
+    if (existing.sk) { xeapiReady = true; return; }
+    const { getXeapiPublicKey } = require('@neteasecloudmusicapienhanced/api/util/xeapiKey.js');
+    if (typeof getXeapiPublicKey !== 'function') throw new Error('XEAPI public key initializer unavailable');
+    const key = await getXeapiPublicKey(existing, global.deviceId);
+    if (!key?.sk) throw new Error('XEAPI public key response missing sk');
+    const temp = keyFile + '.' + crypto.randomBytes(8).toString('hex') + '.tmp';
+    try {
+      await fs.writeFile(temp, JSON.stringify(key), { mode: 0o600, flag: 'wx' });
+      await fs.rename(temp, keyFile);
+    } finally { await fs.rm(temp, { force: true }).catch(() => {}); }
+    xeapiReady = true;
+    console.log('[余音] XEAPI 公钥初始化成功');
+  })();
+  xeapiInit = task;
+  try { await task; }
+  catch (e) {
+    const msg = String(e?.message || '');
+    const reason = /signature mismatch/i.test(msg) ? '公钥响应签名校验失败' : /missing sk/i.test(msg) ? '服务未返回公钥' : /MODULE_NOT_FOUND|Cannot find module|initializer unavailable/i.test(msg) ? '依赖初始化模块缺失' : /TLS|ECONN|timeout|ENOTFOUND/i.test(msg) ? '网络连接失败' : '公钥请求失败';
+    console.warn('[余音] XEAPI 初始化失败：'+reason);
+    throw fail('网易云 XEAPI 初始化失败：'+reason, 502);
+  } finally { if (xeapiInit === task) xeapiInit = null; }
 }
 async function call(name, args = {}, cookie = '') {
   const wait = (riskUntil.get(name)||0)-Date.now();
@@ -185,6 +219,7 @@ async function init(router) {
     const songId = id(b.id), cookie = requireLogin(s);
     const levels = ['standard','higher','exhigh','lossless'];
     const level = levels.includes(b.level) ? b.level : 'exhigh';
+    await ensureXeapiKey();
     const d = check((await call('song_url_v1', { id: songId, level }, cookie)).body);
     const t = d.data?.find(x => String(x.id) === songId) ?? d.data?.[0];
     if (!t?.url || (t.code != null && Number(t.code) !== 200)) throw fail('此账号当前没有该歌曲的可播放权限，或歌曲已下架', 403);
