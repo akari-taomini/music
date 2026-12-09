@@ -1420,6 +1420,7 @@
         '<button class="back icon-btn" hidden aria-label="返回" title="返回">', ICONS.back, '</button>',
         '<div class="head-brand"><span class="head-vol">VOL.01</span><strong>余音 · ECHO</strong></div>',
         '<span class="account">未登录</span>',
+        '<button class="official-web icon-btn" aria-label="打开网易云官网" title="打开网易云官网">↗</button>',
         '<button class="theme-toggle icon-btn" aria-label="切换纸本/暗夜主题" title="切换纸本 / 暗夜星盘">', ICONS.theme, '</button>',
         '<button class="settings-entry icon-btn" hidden aria-label="设置" title="设置">', ICONS.settings, '</button>',
         '<button class="close icon-btn" aria-label="收起" title="收起">', ICONS.close, '</button>',
@@ -1521,6 +1522,23 @@
   function listen(el, event, fn) { el.addEventListener(event, fn); listeners.push(() => el.removeEventListener(event, fn)); }
   function node(tag, cls, txt) { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
   function button(txt, fn, cls = '') { const b = node('button', cls, txt); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  // Official web playback uses the browser's own NetEase session.
+  // Never forward our saved login cookie or try to control a cross-origin player.
+  function officialUrl(kind, value) {
+    const base = 'https://music.163.com/';
+    if (!['song', 'playlist'].includes(kind)) return base;
+    const id = String(value ?? '');
+    return /^\d{1,20}$/.test(id) ? base + '#/' + kind + '?id=' + encodeURIComponent(id) : base;
+  }
+  function openOfficial(kind, value) {
+    const link = document.createElement('a');
+    link.href = officialUrl(kind, value);
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    // Synchronous with the user's click, to avoid popup blockers.
+    link.click();
+  }
+  listen($('.official-web'), 'click', () => openOfficial('home'));
   function message(t = '', error = false) { const el = $('.message'); el.textContent = t; el.classList.toggle('error', error); }
   function clock(s) { s = Number(s); if (!Number.isFinite(s) || s < 0) return '0:00'; return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); }
   function pad2(n) { return String(n).padStart(2, '0'); }
@@ -1780,7 +1798,8 @@
     if (!profile) { renderLogin(); return; }
     $('.account').textContent = profile.name;
     $('.nav').hidden = false;
-    $('.player').hidden = false;
+    // Official playback is controlled by the official tab, not the local Audio element.
+    $('.player').hidden = true;
     renderView();
   }
 
@@ -1879,16 +1898,13 @@
     bMeta.innerHTML = '<span>' + dateStr + '</span><br><b>[ 01 / ∞ ]</b>';
     banner.append(bMain, bMeta);
     body.append(banner);
+    body.append(button('打开网易云官方网页 ↗', () => openOfficial('home'), 'primary'),
+      node('p', 'small', '点击歌曲或歌单进入官方网页播放；在网页开始播放后切回酒馆。'));
 
     const tiles = node('div', 'home-tiles');
     const daily = button('', () => {
-      if (recommendations?.tracks?.length) {
-        queue = recommendations.tracks.slice();
-        void playAt(0);
-        switchTab('now');
-      } else if (!recommendLoading) {
-        void loadRecommendations();
-      }
+      if (recommendations?.tracks?.length) openOfficial('song', recommendations.tracks[0].id);
+      else openOfficial('home');
     }, 'tile');
     const dTop = node('div', 'tile-top');
     dTop.innerHTML = '<span>[ 01* ]</span><span class="arrow">↗</span>';
@@ -2019,11 +2035,8 @@
     const cover = node('img', 'song-art');
     image(cover, t.cover);
     b.append(idx, cover, words, node('span', 'duration', clock(t.duration / 1000)));
-    b.addEventListener('click', () => {
-      queue = collection.slice();
-      at = i;
-      void playAt(i);
-    });
+    b.title = '在网易云官方网页播放 ' + t.name;
+    b.addEventListener('click', () => openOfficial('song', t.id));
     return b;
   }
 
@@ -2084,11 +2097,7 @@
 
       const metaBar = node('div', 'playlist-meta-bar');
       metaBar.append(node('span', 'meta-tag', '[ ' + selected.tracks.length + ' / ' + selected.count + ' ]'));
-      if (selected.tracks.length) {
-        const all = button(fullQueueLoading ? '正在读取完整歌单…' : '播放全部', () => playEntirePlaylist(), 'primary');
-        all.disabled = fullQueueLoading;
-        metaBar.append(all);
-      }
+      metaBar.append(button('官网播放歌单 ↗', () => openOfficial('playlist', selected.id), 'primary'));
       body.append(metaBar);
 
       renderTracks(body, selected.tracks);
@@ -2103,7 +2112,7 @@
     ring.append(avatar);
     card.append(ring, node('strong', '', profile.name));
     const actions = node('div', 'profile-actions');
-    actions.append(button('外观与设置', () => switchTab('settings')), button('刷新歌单', () => loadLists(false)));
+    actions.append(button('外观与设置', () => switchTab('settings')), button('刷新歌单', () => loadLists(false)), button('网易云官网 ↗', () => openOfficial('home')));
     card.append(actions);
     body.append(card, sectionHeader('III.', '创建与收藏', 'ARCHIVE'));
 
@@ -2311,8 +2320,9 @@
       wallpaper,
       button('移除自定义背景', () => { delete pref.wallpaper; remember(); applySkin(); message('已恢复主题底纹'); }, 'primary'),
       node('div', 'settings-divider'),
-      node('label', '', '播放音质（取决于账号权限）'),
-      level,
+      node('label', '', '播放方式'),
+      node('p', 'small', '使用网易云官方网页播放。音质、播放队列和暂停等操作由官方网页控制。'),
+      button('打开官方网页 ↗', () => openOfficial('home'), 'primary'),
       button('退出网易云登录', async () => {
         try {
           await api('logout');
@@ -2498,5 +2508,5 @@
   addEntries();
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
-  console.info('[桃桃 · 余音] v0.2.2 构成美学 · 自动日夜已加载');
+  console.info('[桃桃 · 余音] v0.2.3 构成美学 · 官网播放已加载');
 })();
