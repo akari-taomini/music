@@ -27,7 +27,7 @@
   };
 
   // Dedicated, cohesive architectural & artistic SVG backdrops for every theme
-  // Inactive theme layers are display:none so the browser only paints the active artwork.
+  // Inactive layers are display:none so the browser only renders the active artwork.
   const BACKDROP_SVG = [
     '<svg class="art-backdrop" viewBox="0 0 376 632" preserveAspectRatio="xMidYMid slice" aria-hidden="true">',
       // Shared Bookplate Frame + Corner Registration Marks
@@ -67,7 +67,7 @@
 
       // 2. Nocturne Astrolabe (暗夜星穹 — Celestial Sphere & Lunar Phases)
       '<g class="art-layer art-astrolabe" fill="none">',
-        '<g transform="translate(188 264)" opacity="0.72">',
+        '<g transform="translate(188 264)" opacity="0.62">',
           '<circle r="158" stroke="var(--art-stroke)" stroke-width="0.75" stroke-dasharray="1.8 5.2"/>',
           '<circle r="144" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
           '<circle r="112" stroke="var(--art-stroke)" stroke-width="0.65"/>',
@@ -80,7 +80,7 @@
             '<path d="M79-136.8l-3.5 6.1M136.8-79l-6.1 3.5M136.8 79l-6.1-3.5M79 136.8l-3.5-6.1M-79 136.8l3.5-6.1M-136.8 79l6.1-3.5M-136.8-79l6.1 3.5M-79-136.8l3.5 6.1"/>',
           '</g>',
         '</g>',
-        '<g transform="translate(188 532)" opacity="0.52">',
+        '<g transform="translate(188 538)" opacity="0.52">',
           '<line x1="-116" y1="0" x2="116" y2="0" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
           '<circle cx="-84" cy="0" r="5" stroke="var(--art-stroke)" stroke-width="0.75"/>',
           '<path d="M-42-5a5 5 0 0 1 0 10a3.4 5 0 0 0 0-10z" fill="var(--art-accent)" opacity="0.55"/>',
@@ -90,92 +90,81 @@
           '<circle cx="84" cy="0" r="5" stroke="var(--art-stroke)" stroke-width="0.75"/>',
         '</g>',
         '<g fill="var(--art-accent)" opacity="0.55">',
-          '<circle cx="48" cy="96" r="1.4"/><circle cx="74" cy="118" r="1"/><circle cx="104" cy="106" r="1.3"/>',
-          '<path d="M48 96L74 118L104 106" stroke="var(--art-stroke-soft)" stroke-width="0.5"/>',
-          '<circle cx="322" cy="108" r="1.4"/><circle cx="298" cy="130" r="0.9"/><circle cx="332" cy="148" r="1.1"/>',
-          '<path d="M322 108L298 130L332 148" stroke="var(--art-stroke-soft)" stroke-width="0.5"/>',
+          '<circle cx="48" cy="92" r="1.4"/><circle cx="74" cy="114" r="1"/><circle cx="104" cy="102" r="1.3"/>',
+          '<path d="M48 92L74 114L104 102" stroke="var(--art-stroke-soft)" stroke-width="0.5"/>',
+          '<circle cx="322" cy="104" r="1.4"/><circle cx="298" cy="126" r="0.9"/><circle cx="332" cy="144" r="1.1"/>',
+          '<path d="M322 104L298 126L332 144" stroke="var(--art-stroke-soft)" stroke-width="0.5"/>',
         '</g>',
       '</g>',
 
       // 3. Celadon Song Pavilion (冷玉青瓷 — Moon Gate, Distant Ink Peaks & Water Ripples)
       '<g class="art-layer art-celadon" fill="none">',
-        // Song-dynasty moon-gate lattice tucked in upper right
         '<g transform="translate(306 122)" opacity="0.62">',
           '<circle r="74" stroke="var(--art-stroke)" stroke-width="0.8"/>',
           '<circle r="64" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          // Minimalist wooden lattice mullions inside moon gate
           '<line x1="-64" y1="-18" x2="64" y2="-18" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
           '<line x1="-64" y1="22" x2="64" y2="22" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
           '<line x1="-22" y1="-60" x2="-22" y2="60" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
           '<line x1="22" y1="-60" x2="22" y2="60" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          // Tiny vermilion-jade seal square accent
           '<rect x="-54" y="42" width="11" height="16" stroke="var(--art-accent)" stroke-width="0.8" opacity="0.65"/>',
           '<line x1="-48.5" y1="45" x2="-48.5" y2="55" stroke="var(--art-accent)" stroke-width="0.7" opacity="0.55"/>',
         '</g>',
-        // Layered distant ink-wash mountain contours & tranquil water ripples at bottom
         '<g opacity="0.66">',
           '<path d="M10 536 Q 88 474 166 516 T 366 492" stroke="var(--art-stroke)" stroke-width="0.85"/>',
           '<path d="M10 558 Q 112 512 204 544 T 366 528" stroke="var(--art-stroke-soft)" stroke-width="0.7"/>',
           '<path d="M10 582 Q 146 548 258 574 T 366 562" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          // Gentle concentric water ripples on lower left
           '<ellipse cx="96" cy="596" rx="54" ry="8" stroke="var(--art-accent)" stroke-width="0.6" opacity="0.38"/>',
           '<ellipse cx="96" cy="596" rx="30" ry="4.5" stroke="var(--art-accent)" stroke-width="0.5" opacity="0.28"/>',
         '</g>',
-        // Delicate ice-crackle celadon glaze hint on top-left margin
         '<path d="M10 176 L38 194 L26 226 M38 194 L62 186" stroke="var(--art-stroke-soft)" stroke-width="0.55" opacity="0.55"/>',
       '</g>',
 
-      // 4. Velvet Baroque Gothic (暗红丝绒 — Pointed Cathedral Lancet Arch, Filigree & Starburst)
+      // 4. Velvet Baroque Gothic (暗红丝绒 — Refined Gothic Arch positioned cleanly above text)
       '<g class="art-layer art-velvet" fill="none">',
-        // Tall symmetrical Gothic lancet arch framing the entire panel gracefully
-        '<g opacity="0.68">',
-          '<path d="M24 622 V236 Q24 88 188 30 Q352 88 352 236 V622" stroke="var(--art-stroke)" stroke-width="0.8"/>',
-          '<path d="M36 622 V240 Q36 104 188 48 Q340 104 340 240 V622" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          // Top trefoil & four-point baroque star at apex
-          '<circle cx="188" cy="108" r="24" stroke="var(--art-stroke)" stroke-width="0.65"/>',
-          '<path d="M188 76 L191.5 104.5 L220 108 L191.5 111.5 L188 140 L184.5 111.5 L156 108 L184.5 104.5 Z" stroke="var(--art-accent)" stroke-width="0.65" opacity="0.55"/>',
-          '<circle cx="188" cy="108" r="2.2" fill="var(--art-accent)" opacity="0.7"/>',
+        '<g opacity="0.66">',
+          '<path d="M24 622 V232 Q24 84 188 26 Q352 84 352 232 V622" stroke="var(--art-stroke)" stroke-width="0.8"/>',
+          '<path d="M36 622 V236 Q36 98 188 42 Q340 98 340 236 V622" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          // Raised apex star so it stays well clear of Now Playing text
+          '<g class="velvet-apex" opacity="0.52">',
+            '<circle cx="188" cy="70" r="14" stroke="var(--art-stroke)" stroke-width="0.6"/>',
+            '<path d="M188 50 L190.2 67.8 L208 70 L190.2 72.2 L188 90 L185.8 72.2 L168 70 L185.8 67.8 Z" stroke="var(--art-accent)" stroke-width="0.6" opacity="0.6"/>',
+            '<circle cx="188" cy="70" r="1.8" fill="var(--art-accent)" opacity="0.7"/>',
+          '</g>',
         '</g>',
-        // Symmetrical thorn-and-diamond baroque crest near lower margin
-        '<g transform="translate(188 548)" opacity="0.58">',
-          '<path d="M-112 0 Q-56 -22 0 0 Q56 -22 112 0" stroke="var(--art-stroke)" stroke-width="0.7"/>',
-          '<path d="M-112 0 Q-56 22 0 0 Q56 22 112 0" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          '<polygon points="0,-14 9,0 0,14 -9,0" stroke="var(--art-accent)" stroke-width="0.75" opacity="0.7"/>',
-          '<circle cx="0" cy="0" r="2.2" fill="var(--art-accent)" opacity="0.75"/>',
-          '<circle cx="-56" cy="0" r="1.5" fill="var(--art-accent)" opacity="0.5"/>',
-          '<circle cx="56" cy="0" r="1.5" fill="var(--art-accent)" opacity="0.5"/>',
+        '<g transform="translate(188 552)" opacity="0.54">',
+          '<path d="M-112 0 Q-56 -20 0 0 Q56 -20 112 0" stroke="var(--art-stroke)" stroke-width="0.7"/>',
+          '<path d="M-112 0 Q-56 20 0 0 Q56 20 112 0" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          '<polygon points="0,-12 8,0 0,12 -8,0" stroke="var(--art-accent)" stroke-width="0.7" opacity="0.7"/>',
+          '<circle cx="0" cy="0" r="2" fill="var(--art-accent)" opacity="0.75"/>',
+          '<circle cx="-56" cy="0" r="1.4" fill="var(--art-accent)" opacity="0.5"/>',
+          '<circle cx="56" cy="0" r="1.4" fill="var(--art-accent)" opacity="0.5"/>',
         '</g>',
       '</g>',
 
       // 5. Summer Peach Glasshouse (盛夏白桃 — Sunlit Water Ripples & Conservatory Arch)
       '<g class="art-layer art-peach" fill="none">',
-        // Concentric sunlit pool ripples & sparkling water-light stars in upper right
         '<g transform="translate(314 114)" opacity="0.68">',
           '<circle r="86" stroke="var(--art-stroke-soft)" stroke-width="0.7"/>',
           '<circle r="64" stroke="var(--art-stroke)" stroke-width="0.75"/>',
           '<circle r="42" stroke="var(--art-accent)" stroke-width="0.65" stroke-dasharray="2.4 4.2" opacity="0.55"/>',
           '<circle r="20" stroke="var(--art-accent)" stroke-width="0.75" opacity="0.45"/>',
-          // Four-point sunlight glints on water
           '<path d="M-56 38 L-54 44 L-48 46 L-54 48 L-56 54 L-58 48 L-64 46 L-58 44 Z" fill="var(--art-accent)" opacity="0.45"/>',
           '<path d="M-24 66 L-23 69.5 L-19.5 70.5 L-23 71.5 L-24 75 L-25 71.5 L-28.5 70.5 L-25 69.5 Z" fill="var(--art-accent)" opacity="0.35"/>',
         '</g>',
-        // Airy glass conservatory botanical fan arch + gentle peach leaf silhouettes at bottom
         '<g opacity="0.62">',
           '<path d="M22 622 A166 144 0 0 1 354 622" stroke="var(--art-stroke)" stroke-width="0.75"/>',
           '<path d="M52 622 A136 116 0 0 1 324 622" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
           '<line x1="188" y1="478" x2="188" y2="622" stroke="var(--art-stroke-soft)" stroke-width="0.5"/>',
           '<line x1="106" y1="504" x2="188" y2="622" stroke="var(--art-stroke-soft)" stroke-width="0.45"/>',
           '<line x1="270" y1="504" x2="188" y2="622" stroke="var(--art-stroke-soft)" stroke-width="0.45"/>',
-          // Delicate paired peach leaf contour on lower left
           '<path d="M44 574 Q64 552 92 560 Q76 582 44 574 Z" stroke="var(--art-accent)" stroke-width="0.7" opacity="0.5"/>',
           '<path d="M44 574 Q68 566 86 562" stroke="var(--art-accent)" stroke-width="0.45" opacity="0.4"/>',
           '<circle cx="188" cy="478" r="2.2" fill="var(--art-accent)" opacity="0.5"/>',
         '</g>',
       '</g>',
 
-      // 6. Silver Halide 35mm Film (银盐胶片 — Viewfinder Split-Prism, Rule of Thirds & Sprockets)
+      // 6. Silver Halide 35mm Film (银盐胶片 — Viewfinder Grid & Margin Sprockets)
       '<g class="art-layer art-film" fill="none">',
-        // Subtle 35mm sprocket perforations tucked inside left & right margins
         '<g stroke="var(--art-stroke)" stroke-width="0.6" opacity="0.42">',
           '<rect x="13" y="88" width="5" height="9" rx="1"/><rect x="13" y="138" width="5" height="9" rx="1"/>',
           '<rect x="13" y="188" width="5" height="9" rx="1"/><rect x="13" y="238" width="5" height="9" rx="1"/>',
@@ -188,22 +177,11 @@
           '<rect x="358" y="388" width="5" height="9" rx="1"/><rect x="358" y="438" width="5" height="9" rx="1"/>',
           '<rect x="358" y="488" width="5" height="9" rx="1"/><rect x="358" y="538" width="5" height="9" rx="1"/>',
         '</g>',
-        // Ultra-faint rule-of-thirds photography grid
         '<g stroke="var(--art-stroke-soft)" stroke-width="0.5" stroke-dasharray="2 6" opacity="0.65">',
           '<line x1="130" y1="54" x2="130" y2="578"/><line x1="246" y1="54" x2="246" y2="578"/>',
           '<line x1="26" y1="224" x2="350" y2="224"/><line x1="26" y1="408" x2="350" y2="408"/>',
         '</g>',
-        // Central Rangefinder Split-Prism & Exposure Scale
-        '<g transform="translate(188 264)" opacity="0.62">',
-          '<circle r="134" stroke="var(--art-stroke-soft)" stroke-width="0.6"/>',
-          '<circle r="44" stroke="var(--art-stroke)" stroke-width="0.7"/>',
-          '<line x1="-44" y1="0" x2="44" y2="0" stroke="var(--art-stroke)" stroke-width="0.55" stroke-dasharray="2 3"/>',
-          // Viewfinder crop brackets
-          '<path d="M-86-68v-14h14M72-82h14v14M-86 68v14h14M72 82h14v-14" stroke="var(--art-stroke)" stroke-width="0.8"/>',
-          '<circle cx="86" cy="-82" r="2.2" fill="var(--art-accent)" opacity="0.85"/>',
-        '</g>',
-        // Bottom exposure meter scale ( -2 · -1 · 0 · +1 · +2 )
-        '<g transform="translate(188 542)" opacity="0.55">',
+        '<g transform="translate(188 544)" opacity="0.55">',
           '<line x1="-76" y1="0" x2="76" y2="0" stroke="var(--art-stroke-soft)" stroke-width="0.6"/>',
           '<path d="M-76-4v8M-38-3v6M0-5v10M38-3v6M76-4v8" stroke="var(--art-stroke)" stroke-width="0.75"/>',
           '<polygon points="0,-9 3,-5 -3,-5" fill="var(--art-accent)" opacity="0.85"/>',
@@ -221,7 +199,7 @@
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
 
-      /* ========== Theme 1: Atelier Paper & Klein Blue (纸本画廊 · 午后窗光) ========== */
+      /* ========== Theme 1: Atelier Paper & Klein Blue (纸本画廊) ========== */
       --bg: #f3f0e8;
       --bg-elevated: rgba(243, 240, 232, 0.92);
       --bg-surface: rgba(27, 29, 34, 0.028);
@@ -251,7 +229,7 @@
       color: var(--fg);
     }
 
-    /* ========== Theme 2: Nocturne Mist & Silver Astrolabe (暗夜星穹 · 雾雨月影) ========== */
+    /* ========== Theme 2: Nocturne Mist & Silver Astrolabe (暗夜星穹) ========== */
     :host([data-skin="astrolabe"]) {
       --bg: #111219;
       --bg-elevated: rgba(17, 18, 25, 0.93);
@@ -282,7 +260,7 @@
       --panel-shadow: 0 26px 64px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(237, 234, 244, 0.14);
     }
 
-    /* ========== Theme 3: Celadon Song Pavilion (冷玉青瓷 · 雨过天青) ========== */
+    /* ========== Theme 3: Celadon Song Pavilion (冷玉青瓷) ========== */
     :host([data-skin="celadon"]) {
       --bg: #eaf0ed;
       --bg-elevated: rgba(234, 240, 237, 0.93);
@@ -312,7 +290,7 @@
       --panel-shadow: 0 22px 58px rgba(18, 36, 34, 0.16), 0 2px 10px rgba(18, 36, 34, 0.06);
     }
 
-    /* ========== Theme 4: Velvet Baroque Gothic (暗红丝绒 · 哥特鎏金) ========== */
+    /* ========== Theme 4: Velvet Baroque Gothic (暗红丝绒) ========== */
     :host([data-skin="velvet"]) {
       --bg: #130c0f;
       --bg-elevated: rgba(19, 12, 15, 0.94);
@@ -343,7 +321,7 @@
       --panel-shadow: 0 28px 66px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(212, 175, 122, 0.18);
     }
 
-    /* ========== Theme 5: Summer Peach Glasshouse (盛夏白桃 · 晴昼涟漪) ========== */
+    /* ========== Theme 5: Summer Peach Glasshouse (盛夏白桃) ========== */
     :host([data-skin="peach"]) {
       --bg: #faf2f0;
       --bg-elevated: rgba(250, 242, 240, 0.93);
@@ -373,7 +351,7 @@
       --panel-shadow: 0 22px 58px rgba(84, 38, 46, 0.14), 0 2px 10px rgba(84, 38, 46, 0.05);
     }
 
-    /* ========== Theme 6: Silver Halide 35mm Film (银盐胶片 · 暗房取景) ========== */
+    /* ========== Theme 6: Silver Halide 35mm Film (银盐胶片) ========== */
     :host([data-skin="film"]) {
       --bg: #141517;
       --bg-elevated: rgba(20, 21, 23, 0.94);
@@ -609,7 +587,6 @@
     .panel.custom-wallpaper::before { opacity: 0.22; }
     .panel > * { min-width: 0; max-width: 100%; position: relative; z-index: 1; }
 
-    /* Smooth panel entrance (GPU transform + opacity only) */
     .panel.opening {
       animation: panel-unfold 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
@@ -618,7 +595,6 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* Exclusive active-layer rendering (zero wasted rasterization for inactive themes) */
     .art-backdrop {
       position: absolute !important;
       inset: 0;
@@ -640,11 +616,11 @@
     :host([data-skin="peach"]) .art-peach { display: inline; }
     :host([data-skin="film"]) .art-film { display: inline; }
 
-    /* Context-aware backdrop breathing: quieter on lists, richer on Now Playing stage */
     .panel[data-page="home"] .art-layer,
     .panel[data-page="search"] .art-layer,
     .panel[data-page="lists"] .art-layer,
     .panel[data-page="queue"] .art-layer { opacity: 0.65; }
+    .panel[data-page="now"] .velvet-apex { opacity: 0.28; }
     .panel[data-page="lyrics"] .art-layer { opacity: 0.34; }
     .panel.custom-wallpaper .art-layer { opacity: 0.22; }
     .panel[data-page="official"] .art-backdrop { opacity: 0; }
@@ -1330,7 +1306,11 @@
       background: var(--accent-soft);
     }
 
-    /* ========== Now Playing Stage (Golden-Ratio Celestial Vinyl Instrument) ========== */
+    /* ========================================================================
+       NOW PLAYING — 6 DISTINCT PHYSICAL STAGE MODES (Zero Monotony!)
+       1. gallery (画册展框)   2. jewel (透光 CD 盒)    3. film (35mm 胶片画幅)
+       4. scroll  (宋韵团扇)   5. orb   (悬浮星仪)      6. vinyl (典藏黑胶)
+    ======================================================================== */
     .panel[data-page="now"] .mini,
     .panel[data-page="lyrics"] .mini,
     .panel[data-page="now"] .nav,
@@ -1342,7 +1322,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 8px 18px 8px;
+      padding: 10px 18px 8px;
       text-align: center;
     }
 
@@ -1351,21 +1331,41 @@
       font-size: 9px;
       letter-spacing: 0.2em;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
     }
     .now-index b { color: var(--accent); font-weight: 600; }
 
-    .record-stage {
+    .now-stage {
       position: relative;
-      width: min(86%, 242px, 38dvh);
-      aspect-ratio: 1;
-      margin: 6px auto 14px;
+      margin: 2px auto 15px;
       flex-shrink: 0;
       display: grid;
       place-items: center;
       cursor: pointer;
     }
-    .record-stage::before {
+
+    @keyframes spin-record { to { transform: rotate(360deg); } }
+    @keyframes spin-reverse { to { transform: rotate(-360deg); } }
+    @keyframes gentle-sway {
+      0%, 100% { transform: rotate(-3.2deg); }
+      50% { transform: rotate(3.2deg); }
+    }
+    @keyframes plumb-breathe {
+      0%, 100% { opacity: 0.45; transform: translateY(0); }
+      50% { opacity: 0.95; transform: translateY(3px); }
+    }
+    @keyframes led-blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* ---------- Stage Mode 1: VINYL (典藏黑胶 · 留声星盘) ---------- */
+    .stage-vinyl {
+      width: min(82%, 226px, 35dvh);
+      aspect-ratio: 1;
+    }
+    .stage-vinyl::before {
       content: '';
       position: absolute;
       inset: 8%;
@@ -1375,13 +1375,12 @@
       pointer-events: none;
       transition: opacity 0.35s ease;
     }
-    .record-stage.is-playing::before { opacity: 0.9; }
-
+    .stage-vinyl.is-playing::before { opacity: 0.9; }
     .stage-geo {
       position: absolute;
-      inset: -5%;
-      width: 110%;
-      height: 110%;
+      inset: -3%;
+      width: 106%;
+      height: 106%;
       pointer-events: none;
       overflow: visible;
     }
@@ -1394,7 +1393,6 @@
       animation-play-state: running;
       will-change: transform;
     }
-
     .record {
       position: relative;
       width: 68%;
@@ -1402,9 +1400,8 @@
       border-radius: 50%;
       padding: 11%;
       border: 1px solid var(--line-strong);
-      background:
-        repeating-radial-gradient(circle at center, rgba(16, 17, 22, 0.92) 0px, rgba(16, 17, 22, 0.92) 2px, rgba(36, 38, 46, 0.94) 3px, rgba(16, 17, 22, 0.92) 4.5px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22), 0 0 0 4px var(--bg), 0 0 0 5px var(--line);
+      background: repeating-radial-gradient(circle at center, rgba(16, 17, 22, 0.92) 0px, rgba(16, 17, 22, 0.92) 2px, rgba(36, 38, 46, 0.94) 3px, rgba(16, 17, 22, 0.92) 4.5px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24), 0 0 0 4px var(--bg), 0 0 0 5px var(--line);
       display: grid;
       place-items: center;
       animation: spin-record 26s linear infinite;
@@ -1435,11 +1432,10 @@
       box-shadow: 0 0 0 2px rgba(16, 17, 22, 0.72);
       pointer-events: none;
     }
-
     .record-needle {
       position: absolute;
-      right: 2%;
-      top: -2%;
+      right: 1%;
+      top: -1%;
       width: 34%;
       height: 46%;
       overflow: visible;
@@ -1450,8 +1446,393 @@
     }
     .record-needle.playing { transform: rotate(0deg); }
 
-    @keyframes spin-record { to { transform: rotate(360deg); } }
+    /* ---------- Stage Mode 2: GALLERY (画册展框 · 纸本构成，完全不转圈) ---------- */
+    .stage-gallery {
+      width: min(74%, 206px, 34dvh);
+      padding: 10px 10px 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.12);
+    }
+    .stage-gallery::before {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border: 1px dashed var(--line);
+      pointer-events: none;
+    }
+    .stage-gallery.is-playing {
+      border-color: var(--accent);
+      box-shadow: 0 14px 36px var(--accent-glow);
+    }
+    .gallery-crop {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--soft);
+    }
+    .gallery-crop img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .stage-gallery:hover .gallery-crop img { transform: scale(1.035); }
+    .gallery-caption {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 8px;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+    }
+    .gallery-caption b { color: var(--accent); font-weight: 600; }
+    .gallery-plumb {
+      position: absolute;
+      right: -18px;
+      top: 8px;
+      width: 14px;
+      height: 82%;
+      pointer-events: none;
+    }
+    .gallery-plumb.playing {
+      animation: plumb-breathe 3.2s ease-in-out infinite;
+    }
 
+    /* ---------- Stage Mode 3: JEWEL (透明亚克力 CD 盒 + 探出的炫光 CD 碟) ---------- */
+    .stage-jewel {
+      width: min(88%, 248px);
+      height: min(192px, 31dvh);
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding-left: 4%;
+    }
+    .jewel-case {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      aspect-ratio: 1;
+      display: flex;
+      border-radius: 3px;
+      background: var(--bg-card);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.32) inset;
+      overflow: hidden;
+    }
+    /* Translucent acrylic ribbed spine */
+    .jewel-spine {
+      width: 14px;
+      flex-shrink: 0;
+      border-right: 1px solid var(--line-strong);
+      background:
+        repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.22) 0px, rgba(255, 255, 255, 0.22) 1px, transparent 1px, transparent 3.5px),
+        linear-gradient(to right, rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0.05));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .jewel-spine span {
+      writing-mode: vertical-rl;
+      font-family: var(--font-mono);
+      font-size: 7px;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      opacity: 0.85;
+    }
+    .jewel-cover-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+    .jewel-cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    /* Crisp diagonal acrylic light sheen */
+    .jewel-cover-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 34%, transparent 38%, transparent 72%, rgba(255, 255, 255, 0.14) 100%);
+      pointer-events: none;
+    }
+    /* Holographic metallic CD disc peeking cleanly out to the right */
+    .cd-disc {
+      position: absolute;
+      z-index: 1;
+      right: 3%;
+      height: 88%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background:
+        radial-gradient(circle at center, transparent 0 18%, rgba(255, 255, 255, 0.42) 18.5% 25%, transparent 25.5%),
+        conic-gradient(from 25deg, #e7e4ee, #f8d8e0, #d4e8f8, #f7eed6, #dcd6f2, #e7e4ee, #f2d4df, #d2e4f4, #e7e4ee);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+      display: grid;
+      place-items: center;
+      animation: spin-record 14s linear infinite;
+      animation-play-state: paused;
+    }
+    .cd-disc.playing {
+      animation-play-state: running;
+      will-change: transform;
+    }
+    .cd-disc::after {
+      content: '';
+      width: 24%;
+      height: 24%;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 3px solid var(--accent);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.65);
+    }
+
+    /* ---------- Stage Mode 4: FILM (35mm 电影胶片取景框) ---------- */
+    .stage-film {
+      width: min(88%, 250px);
+      padding: 17px 11px 22px;
+      border-radius: 3px;
+      background: #141518;
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.3);
+      color: #e4e6ea;
+    }
+    /* Top & bottom 35mm sprocket holes via lightweight CSS gradient */
+    .stage-film::before,
+    .stage-film::after {
+      content: '';
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      height: 6px;
+      background-image: repeating-linear-gradient(to right, rgba(255, 255, 255, 0.22) 0 9px, transparent 9px 18px);
+      pointer-events: none;
+    }
+    .stage-film::before { top: 5px; }
+    .stage-film::after { bottom: 13px; opacity: 0.45; height: 4px; }
+    .film-window {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: #0c0d10;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .film-window img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    /* Subtle rangefinder brackets overlay */
+    .film-hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle, transparent 58%, rgba(0, 0, 0, 0.34) 100%);
+    }
+    .film-hud-top {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 7.5px;
+      letter-spacing: 0.12em;
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+    }
+    .film-led {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .film-led i {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+      opacity: 0.45;
+    }
+    .film-led.playing i {
+      opacity: 1;
+      animation: led-blink 1.5s ease-in-out infinite;
+    }
+    .film-strip-meta {
+      position: absolute;
+      left: 11px;
+      right: 11px;
+      bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 7.5px;
+      letter-spacing: 0.12em;
+      color: rgba(224, 152, 92, 0.82);
+    }
+
+    /* ---------- Stage Mode 5: SCROLL (宋韵团扇 · 轩窗流苏) ---------- */
+    .stage-scroll {
+      width: min(74%, 206px, 34dvh);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 34px;
+    }
+    .fan-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      padding: 7px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--line-strong);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12), 0 0 0 3px var(--bg), 0 0 0 4px var(--line);
+    }
+    .stage-scroll.is-playing .fan-frame {
+      border-color: var(--accent);
+      box-shadow: 0 14px 34px var(--accent-glow), 0 0 0 3px var(--bg), 0 0 0 4px var(--line-strong);
+    }
+    .fan-face {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .fan-face img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .fan-face::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.14);
+      pointer-events: none;
+    }
+    /* Traditional miniature red/accent seal */
+    .fan-seal {
+      position: absolute;
+      top: 10%;
+      right: -6px;
+      padding: 3px 3px 4px;
+      writing-mode: vertical-rl;
+      font-family: var(--font-serif);
+      font-size: 9px;
+      line-height: 1;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      background: var(--bg);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    .fan-handle {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+    .fan-stem {
+      width: 4px;
+      height: 16px;
+      border-radius: 0 0 2px 2px;
+      background: linear-gradient(to bottom, var(--line-strong), var(--accent));
+    }
+    .fan-tassel {
+      width: 18px;
+      height: 22px;
+      transform-origin: 50% 0;
+    }
+    .fan-tassel.playing {
+      animation: gentle-sway 4.4s ease-in-out infinite;
+    }
+
+    /* ---------- Stage Mode 6: ORB (悬浮月相星仪 · 无黑胶边框) ---------- */
+    .stage-orb {
+      width: min(82%, 226px, 35dvh);
+      aspect-ratio: 1;
+    }
+    .stage-orb::before {
+      content: '';
+      position: absolute;
+      inset: 12%;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 72%);
+      opacity: 0.65;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .stage-orb.is-playing::before { opacity: 1; }
+    .orb-rings {
+      position: absolute;
+      inset: -4%;
+      width: 108%;
+      height: 108%;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .orb-rings .orb-cw {
+      transform-origin: 120px 120px;
+      animation: spin-record 36s linear infinite;
+      animation-play-state: paused;
+    }
+    .orb-rings .orb-ccw {
+      transform-origin: 120px 120px;
+      animation: spin-reverse 54s linear infinite;
+      animation-play-state: paused;
+    }
+    .orb-rings.playing .orb-cw,
+    .orb-rings.playing .orb-ccw {
+      animation-play-state: running;
+      will-change: transform;
+    }
+    .orb-moon {
+      position: relative;
+      width: 63%;
+      height: 63%;
+      border-radius: 50%;
+      padding: 4px;
+      border: 1px solid var(--line-strong);
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.22), transparent 65%);
+      box-shadow: 0 0 34px var(--accent-glow), 0 12px 28px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+    }
+    .orb-moon img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ---------- Now Playing Metadata & Action Row ---------- */
     .now-title {
       width: 100%;
       font-family: var(--font-serif);
@@ -1473,20 +1854,28 @@
       margin: 4px 0 11px;
       overflow-wrap: anywhere;
     }
+    .now-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
     .now-switch {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       border: 1px solid var(--line-strong);
       border-radius: 999px;
-      padding: 4px 14px;
+      padding: 4px 13px;
       color: var(--muted);
       background: var(--bg-card);
       font-family: var(--font-serif);
       font-size: 11px;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
     }
     .now-switch:hover { border-color: var(--accent); color: var(--fg); background: var(--accent-soft); }
+    .now-switch b { color: var(--accent); font-weight: 600; }
 
     /* ========== Lyrics View (Cinematic Masked Poetic Page + Bilingual) ========== */
     .panel[data-page="lyrics"] .body {
@@ -1849,7 +2238,7 @@
       transform: rotate(45deg);
     }
 
-    /* ========== Visual Settings View (9 Curated Theme Cards + Pills + Switch) ========== */
+    /* ========== Visual Settings View ========== */
     .settings { display: grid; gap: 11px; padding-top: 2px; }
     .settings-group-label {
       font-family: var(--font-serif);
@@ -1927,6 +2316,31 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    /* Stage Mode pills grid in Settings */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .stage-pill {
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 7px 5px;
+      text-align: center;
+      background: var(--bg-card);
+      color: var(--muted);
+      font-family: var(--font-serif);
+      font-size: 11px;
+    }
+    .stage-pill.full-span { grid-column: 1 / -1; }
+    .stage-pill:hover { border-color: var(--line-strong); color: var(--fg); }
+    .stage-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
     }
 
     /* Segmented Quality Selector */
@@ -2018,18 +2432,24 @@
     /* ========== Responsive & Reduced Motion ========== */
     @media (max-height: 460px) {
       .panel { height: 88vh; height: 88dvh; max-height: calc(100dvh - 22px); }
-      .record-stage { width: min(74%, 154px, 39dvh); margin: 4px auto 8px; }
+      .stage-vinyl, .stage-orb { width: min(72%, 148px, 37dvh); }
+      .stage-gallery, .stage-scroll { width: min(66%, 142px, 34dvh); }
+      .stage-jewel { height: min(142px, 31dvh); }
+      .now-stage { margin: 2px auto 8px; }
       .panel[data-page="now"] .body { padding-top: 4px; }
     }
     @media (max-width: 315px) {
       .panel { width: 93vw; max-width: calc(100vw - 14px); }
       .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .skin-grid { grid-template-columns: 1fr; }
+      .stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .head .account { max-width: 22%; }
       .tile { padding: 9px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .panel.opening, .record.playing, .ball.playing .ball-orbit, .ball.playing .ball-halo, .stage-geo.playing .astro-ring, .mini-disc.playing, .eq.playing i {
+      .panel.opening, .record.playing, .cd-disc.playing, .ball.playing .ball-orbit, .ball.playing .ball-halo,
+      .stage-geo.playing .astro-ring, .orb-rings.playing .orb-cw, .orb-rings.playing .orb-ccw,
+      .fan-tassel.playing, .gallery-plumb.playing, .film-led.playing i, .mini-disc.playing, .eq.playing i {
         animation: none !important;
       }
     }
@@ -2086,8 +2506,9 @@
   const ball = $('.ball'), panel = $('.panel'), body = $('.body'), audio = new Audio();
   audio.preload = 'metadata';
 
-  // Theme registry & seamless backward-compatible persistence
+  // Theme & Stage Mode registries (zero server changes needed)
   const EXT_SKIN_KEY = 'taomini-music-ext-skin-v1';
+  const STAGE_MODE_KEY = 'taomini-music-stage-mode-v1';
   const BUILTIN_SKINS = new Set(['auto', 'paper', 'astrolabe', 'tavern', 'netease']);
   const EXTENDED_SKINS = new Set(['celadon', 'velvet', 'peach', 'film']);
   const DARK_SKINS = new Set(['astrolabe', 'velvet', 'film']);
@@ -2102,6 +2523,28 @@
     netease: '复古朱砂'
   };
 
+  // Each theme pairs with its own distinct physical player object by default!
+  const STAGE_MODES = ['gallery', 'jewel', 'film', 'scroll', 'orb', 'vinyl'];
+  const STAGE_LABELS = {
+    auto: '跟随主题',
+    gallery: '画册展框',
+    jewel: '透光 CD 盒',
+    film: '35mm 电影帧',
+    scroll: '宋韵团扇',
+    orb: '悬浮星仪',
+    vinyl: '典藏黑胶'
+  };
+  const THEME_DEFAULT_STAGE = {
+    paper: 'gallery',
+    astrolabe: 'orb',
+    celadon: 'scroll',
+    velvet: 'vinyl',
+    peach: 'jewel',
+    film: 'film',
+    tavern: 'gallery',
+    netease: 'vinyl'
+  };
+
   function getLocalExtSkin() {
     try {
       const v = localStorage.getItem(EXT_SKIN_KEY);
@@ -2112,6 +2555,18 @@
     try {
       if (EXTENDED_SKINS.has(v)) localStorage.setItem(EXT_SKIN_KEY, v);
       else localStorage.removeItem(EXT_SKIN_KEY);
+    } catch {}
+  }
+  function getStagePref() {
+    try {
+      const v = localStorage.getItem(STAGE_MODE_KEY);
+      return STAGE_MODES.includes(v) ? v : 'auto';
+    } catch { return 'auto'; }
+  }
+  function setStagePref(v) {
+    try {
+      if (STAGE_MODES.includes(v)) localStorage.setItem(STAGE_MODE_KEY, v);
+      else localStorage.removeItem(STAGE_MODE_KEY);
     } catch {}
   }
 
@@ -2131,6 +2586,12 @@
     if (m && m !== 'auto') return m;
     const hour = new Date().getHours();
     return hour >= 6 && hour < 18 ? 'paper' : 'astrolabe';
+  }
+
+  function getActiveStageMode() {
+    const chosen = getStagePref();
+    if (chosen !== 'auto') return chosen;
+    return THEME_DEFAULT_STAGE[getSkin()] || 'gallery';
   }
 
   function applySkin() {
@@ -2158,7 +2619,10 @@
   }
   applySkin();
   function syncTimedSkin() {
-    if (host.dataset.skin !== getSkin()) applySkin();
+    if (host.dataset.skin !== getSkin()) {
+      applySkin();
+      if (opened && tab === 'now' && getStagePref() === 'auto') renderView();
+    }
   }
   const skinTimer = setInterval(syncTimedSkin, 15000);
 
@@ -2252,7 +2716,7 @@
     applySkin();
     paintPlayer();
     if (moveBall && !drag) position(pref.ball?.x, pref.ball?.y, pref.ball?.dock);
-    if (opened && tab === 'settings') renderView();
+    if (opened && (tab === 'settings' || tab === 'now')) renderView();
   }
 
   function loadPreferences() {
@@ -2294,13 +2758,12 @@
     return settingsWrites;
   }
 
-  // Unified skin setter: instant apply + server sync + graceful local fallback if old server.cjs is running
   function selectSkin(val) {
     if (BUILTIN_SKINS.has(val)) {
       setLocalExtSkin('');
       pref = { ...pref, skinMode: val };
       applySkin();
-      if (opened && tab === 'settings') renderView();
+      if (opened && (tab === 'settings' || tab === 'now')) renderView();
       void savePreferences({ skinMode: val });
       return;
     }
@@ -2308,7 +2771,7 @@
     setLocalExtSkin(val);
     pref = { ...pref, skinMode: val };
     applySkin();
-    if (opened && tab === 'settings') renderView();
+    if (opened && (tab === 'settings' || tab === 'now')) renderView();
     const task = settingsWrites.then(async () => {
       try {
         await loadPreferences();
@@ -2317,9 +2780,7 @@
           setLocalExtSkin('');
           applyPreferences(settings, false);
         }
-      } catch {
-        // Older server.cjs only whitelists original 5 skins; local persistence already kept it safely.
-      }
+      } catch {}
     });
     settingsWrites = task.catch(() => {});
   }
@@ -2753,6 +3214,138 @@
     renderTracks(body, recommendations.tracks || []);
   }
 
+  // Build the active physical stage centerpiece (6 completely distinct visual forms)
+  function buildStage(stageMode, isPlaying, posNum) {
+    const stage = node('div', 'now-stage stage-' + stageMode + (isPlaying ? ' is-playing' : ''));
+    stage.title = '点击查看词页';
+    stage.addEventListener('click', () => switchTab('lyrics'));
+
+    if (stageMode === 'gallery') {
+      const crop = node('div', 'gallery-crop');
+      const img = node('img');
+      image(img, current.cover);
+      crop.append(img);
+      const cap = node('div', 'gallery-caption');
+      cap.innerHTML = '<span>PLATE <b>' + posNum + '*</b></span><span>ARCHIVE</span>';
+      const plumb = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      plumb.setAttribute('viewBox', '0 0 14 140');
+      plumb.setAttribute('class', 'gallery-plumb' + (isPlaying ? ' playing' : ''));
+      plumb.setAttribute('aria-hidden', 'true');
+      plumb.innerHTML = '<line x1="7" y1="0" x2="7" y2="128" stroke="var(--accent)" stroke-width="0.85" opacity="0.65"/><circle cx="7" cy="36" r="2.2" fill="var(--accent)"/><circle cx="7" cy="84" r="1.4" fill="var(--accent)" opacity="0.6"/><path d="M4.5 122 L7 130 L9.5 122" fill="none" stroke="var(--accent)" stroke-width="0.9"/>';
+      stage.append(crop, cap, plumb);
+      return stage;
+    }
+
+    if (stageMode === 'jewel') {
+      const jewel = node('div', 'jewel-case');
+      const spine = node('div', 'jewel-spine');
+      spine.append(node('span', '', 'ECHO · CD'));
+      const wrap = node('div', 'jewel-cover-wrap');
+      const img = node('img');
+      image(img, current.cover);
+      wrap.append(img);
+      jewel.append(spine, wrap);
+      const cd = node('div', 'cd-disc' + (isPlaying ? ' playing' : ''));
+      stage.append(jewel, cd);
+      return stage;
+    }
+
+    if (stageMode === 'film') {
+      const win = node('div', 'film-window');
+      const img = node('img');
+      image(img, current.cover);
+      const hud = node('div', 'film-hud');
+      const hudTop = node('div', 'film-hud-top');
+      const led = node('span', 'film-led' + (isPlaying ? ' playing' : ''));
+      led.innerHTML = '<i></i><span>' + (isPlaying ? 'PLAY' : 'HOLD') + '</span>';
+      hudTop.append(led, node('span', '', 'FRAME ' + posNum));
+      hud.append(hudTop);
+      win.append(img, hud);
+      const stripMeta = node('div', 'film-strip-meta');
+      stripMeta.innerHTML = '<span>35MM · ISO 400</span><span>F/1.4 · ECHO</span>';
+      stage.append(win, stripMeta);
+      return stage;
+    }
+
+    if (stageMode === 'scroll') {
+      const frame = node('div', 'fan-frame');
+      const face = node('div', 'fan-face');
+      const img = node('img');
+      image(img, current.cover);
+      face.append(img);
+      frame.append(face, node('span', 'fan-seal', '余音'));
+      const handle = node('div', 'fan-handle');
+      handle.append(node('div', 'fan-stem'));
+      const tassel = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      tassel.setAttribute('viewBox', '0 0 18 24');
+      tassel.setAttribute('class', 'fan-tassel' + (isPlaying ? ' playing' : ''));
+      tassel.setAttribute('aria-hidden', 'true');
+      tassel.innerHTML = '<circle cx="9" cy="3" r="2.2" fill="var(--accent)"/><path d="M9 5.2 L5.5 22 M9 5.2 L9 23.5 M9 5.2 L12.5 22" stroke="var(--accent)" stroke-width="0.95" stroke-linecap="round" opacity="0.82"/>';
+      handle.append(tassel);
+      stage.append(frame, handle);
+      return stage;
+    }
+
+    if (stageMode === 'orb') {
+      const rings = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      rings.setAttribute('viewBox', '0 0 240 240');
+      rings.setAttribute('class', 'orb-rings' + (isPlaying ? ' playing' : ''));
+      rings.setAttribute('aria-hidden', 'true');
+      rings.innerHTML = [
+        '<g class="orb-cw" fill="none">',
+          '<circle cx="120" cy="120" r="108" stroke="var(--line-strong)" stroke-width="0.7" stroke-dasharray="2 5.5"/>',
+          '<ellipse cx="120" cy="120" rx="112" ry="44" transform="rotate(-26 120 120)" stroke="var(--accent)" stroke-width="0.75" opacity="0.58"/>',
+          '<circle cx="218" cy="72" r="2.6" fill="var(--accent)"/>',
+        '</g>',
+        '<g class="orb-ccw" fill="none">',
+          '<ellipse cx="120" cy="120" rx="108" ry="40" transform="rotate(28 120 120)" stroke="var(--line-strong)" stroke-width="0.6" stroke-dasharray="3 4" opacity="0.7"/>',
+          '<circle cx="32" cy="172" r="1.9" fill="var(--fg)" opacity="0.7"/>',
+          '<path d="M120 10 L121.8 14.2 L126 16 L121.8 17.8 L120 22 L118.2 17.8 L114 16 L118.2 14.2 Z" fill="var(--accent)" opacity="0.85"/>',
+        '</g>'
+      ].join('');
+      const moon = node('div', 'orb-moon');
+      const img = node('img');
+      image(img, current.cover);
+      moon.append(img);
+      stage.append(rings, moon);
+      return stage;
+    }
+
+    // Default / 'vinyl': Refined Classic Astrolabe Vinyl Disc
+    const geo = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    geo.setAttribute('viewBox', '0 0 240 240');
+    geo.setAttribute('class', 'stage-geo' + (isPlaying ? ' playing' : ''));
+    geo.innerHTML = [
+      '<g class="astro-ring" fill="none">',
+        '<circle cx="120" cy="120" r="108" stroke="var(--line-strong)" stroke-width="0.7" stroke-dasharray="2.2 4.8"/>',
+        '<circle cx="120" cy="120" r="97" stroke="var(--line)" stroke-width="0.6"/>',
+        '<polygon points="120,23 204,168.5 36,168.5" stroke="var(--line)" stroke-width="0.5" opacity="0.62"/>',
+        '<path d="M120 8v7M120 225v7M8 120h7M225 120h7" stroke="var(--accent)" stroke-width="0.95"/>',
+        '<path d="M189 46 Q196 39 204 44 Q197 45 194 51 Q194 46 189 46 Z" fill="var(--accent)"/>',
+        '<path d="M51 194 Q44 201 36 196 Q43 195 46 189 Q46 194 51 194 Z" fill="var(--accent)" opacity="0.7"/>',
+        '<g fill="var(--faint)" font-family="Georgia,serif" font-size="7.2" text-anchor="middle">',
+          '<text x="120" y="21">XII</text><text x="219" y="122.5">III</text>',
+          '<text x="120" y="223">VI</text><text x="21" y="122.5">IX</text>',
+        '</g>',
+      '</g>'
+    ].join('');
+    const disc = node('div', 'record' + (isPlaying ? ' playing' : ''));
+    const cover = node('img');
+    image(cover, current.cover);
+    disc.append(cover);
+    const needle = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    needle.setAttribute('viewBox', '0 0 80 112');
+    needle.setAttribute('class', 'record-needle' + (isPlaying ? ' playing' : ''));
+    needle.innerHTML = [
+      '<circle cx="64" cy="12" r="6" fill="var(--bg)" stroke="var(--line-strong)" stroke-width="1.15"/>',
+      '<circle cx="64" cy="12" r="2.2" fill="var(--accent)"/>',
+      '<path d="M64 18 L47 75 L29 94" fill="none" stroke="var(--fg)" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>',
+      '<path d="M33 88 L24 98" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>'
+    ].join('');
+    stage.append(geo, disc, needle);
+    return stage;
+  }
+
   function renderNow() {
     if (!current) {
       const empty = node('div', 'login');
@@ -2765,58 +3358,34 @@
       return;
     }
 
+    const posNum = at >= 0 && queue.length ? pad2(at + 1) : '01';
+    const posStr = at >= 0 && queue.length ? posNum + ' / ' + pad2(queue.length) : '01 / 01';
     const idxLabel = node('div', 'now-index');
-    const posStr = at >= 0 && queue.length ? pad2(at + 1) + ' / ' + pad2(queue.length) : '01 / 01';
     idxLabel.innerHTML = '[ <b>' + posStr + '*</b> · CHRONICLE ]';
     body.append(idxLabel);
 
     const isPlaying = !audio.paused;
-    const stage = node('div', 'record-stage' + (isPlaying ? ' is-playing' : ''));
-    stage.title = '点击查看词页';
-    stage.addEventListener('click', () => switchTab('lyrics'));
-
-    const geo = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    geo.setAttribute('viewBox', '0 0 240 240');
-    geo.setAttribute('class', 'stage-geo' + (isPlaying ? ' playing' : ''));
-    geo.innerHTML = [
-      '<g class="astro-ring" fill="none">',
-        '<circle cx="120" cy="120" r="110" stroke="var(--line-strong)" stroke-width="0.7" stroke-dasharray="2.2 4.8"/>',
-        '<circle cx="120" cy="120" r="99" stroke="var(--line)" stroke-width="0.6"/>',
-        '<polygon points="120,21 205.7,169.5 34.3,169.5" stroke="var(--line)" stroke-width="0.5" opacity="0.65"/>',
-        '<path d="M120 6v8M120 226v8M6 120h8M226 120h8" stroke="var(--accent)" stroke-width="0.95"/>',
-        '<path d="M191 44 Q198 37 206 42 Q199 43 196 49 Q196 44 191 44 Z" fill="var(--accent)"/>',
-        '<path d="M49 196 Q42 203 34 198 Q41 197 44 191 Q44 196 49 196 Z" fill="var(--accent)" opacity="0.7"/>',
-        '<g fill="var(--faint)" font-family="Georgia,serif" font-size="7.2" text-anchor="middle">',
-          '<text x="120" y="19">XII</text><text x="221" y="122.5">III</text>',
-          '<text x="120" y="225">VI</text><text x="19" y="122.5">IX</text>',
-        '</g>',
-      '</g>'
-    ].join('');
-    stage.append(geo);
-
-    const disc = node('div', 'record' + (isPlaying ? ' playing' : ''));
-    const cover = node('img');
-    image(cover, current.cover);
-    disc.append(cover);
-    stage.append(disc);
-
-    const needle = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    needle.setAttribute('viewBox', '0 0 80 112');
-    needle.setAttribute('class', 'record-needle' + (isPlaying ? ' playing' : ''));
-    needle.innerHTML = [
-      '<circle cx="64" cy="12" r="6" fill="var(--bg)" stroke="var(--line-strong)" stroke-width="1.15"/>',
-      '<circle cx="64" cy="12" r="2.2" fill="var(--accent)"/>',
-      '<path d="M64 18 L47 75 L29 94" fill="none" stroke="var(--fg)" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>',
-      '<path d="M33 88 L24 98" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>'
-    ].join('');
-    stage.append(needle);
-
+    const stageMode = getActiveStageMode();
     body.append(
-      stage,
+      buildStage(stageMode, isPlaying, posNum),
       node('div', 'now-title', current.name),
-      node('div', 'now-artist', current.artist || 'Unknown Artist'),
-      button('词页 · Lyrics ↗', () => switchTab('lyrics'), 'now-switch')
+      node('div', 'now-artist', current.artist || 'Unknown Artist')
     );
+
+    // Quick action bar: Lyrics + Instant Stage Mode cycler
+    const actions = node('div', 'now-actions');
+    actions.append(button('词页 · Lyrics ↗', () => switchTab('lyrics'), 'now-switch'));
+    const modeBtn = node('button', 'now-switch');
+    modeBtn.type = 'button';
+    modeBtn.title = '点击切换播放载体形态（6种风格随心换）';
+    modeBtn.innerHTML = '形态 · <b>' + (STAGE_LABELS[stageMode] || stageMode) + '</b> ↻';
+    modeBtn.addEventListener('click', () => {
+      const nextMode = STAGE_MODES[(STAGE_MODES.indexOf(stageMode) + 1) % STAGE_MODES.length];
+      setStagePref(nextMode);
+      renderView();
+    });
+    actions.append(modeBtn);
+    body.append(actions);
   }
 
   function trackRow(t, collection, i) {
@@ -3152,17 +3721,18 @@
   function renderSettings() {
     const box = node('div', 'settings');
     const currentSkinMode = getSkinMode();
+    const currentStagePref = getStagePref();
     const currentLevel = pref.level || 'standard';
 
     const skinGrid = node('div', 'skin-grid');
     const skinOptions = [
       ['auto', '自动日夜', '06:00 纸本画廊 · 18:00 暗夜星穹', 'sw-auto', true, ''],
-      ['paper', '纸本画廊', '拱廊窗光 · 克莱因蓝', 'sw-paper', false, ''],
-      ['astrolabe', '暗夜星穹', '月雾天体仪 · 银白', 'sw-astrolabe', false, ''],
-      ['celadon', '冷玉青瓷', '天青轩窗 · 山水留白', 'sw-celadon', false, 'NEW'],
-      ['velvet', '暗红丝绒', '哥特尖拱 · 鎏金酒红', 'sw-velvet', false, 'NEW'],
-      ['peach', '盛夏白桃', '晴昼涟漪 · 玻璃温室', 'sw-peach', false, 'NEW'],
-      ['film', '银盐胶片', '取景裂像 · 暗房朱橙', 'sw-film', false, 'NEW'],
+      ['paper', '纸本画廊', '画册展框 · 克莱因蓝', 'sw-paper', false, ''],
+      ['astrolabe', '暗夜星穹', '悬浮星仪 · 月雾银白', 'sw-astrolabe', false, ''],
+      ['celadon', '冷玉青瓷', '宋韵团扇 · 山水留白', 'sw-celadon', false, ''],
+      ['velvet', '暗红丝绒', '典藏黑胶 · 鎏金酒红', 'sw-velvet', false, ''],
+      ['peach', '盛夏白桃', '透光 CD 盒 · 晴昼涟漪', 'sw-peach', false, ''],
+      ['film', '银盐胶片', '35mm 电影帧 · 暗房朱橙', 'sw-film', false, ''],
       ['tavern', '跟随酒馆', '自适应酒馆主题色', 'sw-tavern', false, ''],
       ['netease', '复古朱砂', '暖纸红印 · 书册风', 'sw-netease', false, '']
     ];
@@ -3177,6 +3747,18 @@
       card.append(sw, txt);
       card.addEventListener('click', () => selectSkin(val));
       skinGrid.append(card);
+    }
+
+    // Now Playing Physical Stage Mode selector (Follow Theme or mix & match!)
+    const stageGrid = node('div', 'stage-grid');
+    for (const val of ['auto', ...STAGE_MODES]) {
+      const isAuto = val === 'auto';
+      const label = isAuto ? '跟随当前主题自动匹配（推荐）' : STAGE_LABELS[val];
+      const pill = button(label, () => {
+        setStagePref(val);
+        renderView();
+      }, 'stage-pill' + (isAuto ? ' full-span' : '') + (currentStagePref === val ? ' active' : ''));
+      stageGrid.append(pill);
     }
 
     const wallpaper = node('input', 'wallpaper-file');
@@ -3222,6 +3804,8 @@
       node('p', 'meta-tag', '[ ACCOUNT · ' + profile.name + ' ]'),
       node('div', 'settings-group-label', '视觉主题典藏（顶栏日月图标可快速切换昼夜）'),
       skinGrid,
+      node('div', 'settings-group-label', '播放页载体形态（也可在播放页点「形态 ↻」随时换）'),
+      stageGrid,
       node('div', 'settings-group-label', '自定义背景图'),
       wallpaper,
       button('移除自定义背景', () => savePreferences({ wallpaper: null }, '已恢复主题底纹'), 'primary'),
@@ -3262,10 +3846,12 @@
     const playIcon = isPlaying ? ICONS.pause : ICONS.play;
     $('.play').innerHTML = playIcon;
     $('.mini-play').innerHTML = playIcon;
-    for (const el of root.querySelectorAll('.record,.record-needle,.stage-geo,.mini-disc,.eq')) {
+    for (const el of root.querySelectorAll('.record,.record-needle,.stage-geo,.mini-disc,.eq,.cd-disc,.fan-tassel,.orb-rings,.film-led,.gallery-plumb')) {
       el.classList.toggle('playing', isPlaying);
     }
-    const stage = root.querySelector('.record-stage');
+    const ledText = root.querySelector('.film-led span');
+    if (ledText) ledText.textContent = isPlaying ? 'PLAY' : 'HOLD';
+    const stage = root.querySelector('.now-stage');
     if (stage) stage.classList.toggle('is-playing', isPlaying);
     ball.classList.toggle('playing', isPlaying);
     $('.mode').textContent = { order: '顺序', list: '列表', one: '单曲', shuffle: '随机' }[mode] || '顺序';
@@ -3508,5 +4094,5 @@
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
   void loadPreferences().catch(() => {});
-  console.info('[桃桃 · 余音] v0.2.11 六大典藏主题皮肤已加载');
+  console.info('[桃桃 · 余音] v0.2.11 六大主题 × 六大载体形态已加载');
 })();
