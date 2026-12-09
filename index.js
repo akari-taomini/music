@@ -364,6 +364,8 @@
       scrollbar-color: var(--line-strong) transparent;
     }
     .body > * { min-width: 0; max-width: 100%; }
+    .official-frame { width: 100%; min-height: 0; flex: 1; border: 0; }
+    .official-play { align-self: flex-start; margin: 0 15px 8px; }
     .body::-webkit-scrollbar { width: 3px; }
     .body::-webkit-scrollbar-thumb { background: var(--line-strong); }
     .body::-webkit-scrollbar-track { background: transparent; }
@@ -1431,6 +1433,7 @@
       '</nav>',
       '<main part="body" class="body"></main>',
       '<div class="message" role="status" aria-live="polite"></div>',
+      '<button class="official-play primary" type="button" hidden>在余音内打开官网播放器</button>',
       '<footer part="player" class="player" hidden>',
         '<div class="mini">',
           '<div class="playing-info" role="button" tabindex="0">',
@@ -1507,7 +1510,12 @@
   function listen(el, event, fn) { el.addEventListener(event, fn); listeners.push(() => el.removeEventListener(event, fn)); }
   function node(tag, cls, txt) { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
   function button(txt, fn, cls = '') { const b = node('button', cls, txt); b.type = 'button'; b.addEventListener('click', fn); return b; }
-  function message(t = '', error = false) { const el = $('.message'); el.textContent = t; el.classList.toggle('error', error); }
+  function message(t = '', error = false) {
+    $('.official-play').hidden = true;
+    const el = $('.message');
+    el.textContent = t;
+    el.classList.toggle('error', error);
+  }
   function clock(s) { s = Number(s); if (!Number.isFinite(s) || s < 0) return '0:00'; return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); }
   function pad2(n) { return String(n).padStart(2, '0'); }
   function image(el, url) {
@@ -1844,6 +1852,12 @@
 
   listen($('.settings-entry'), 'click', () => switchTab('settings'));
   listen($('.back'), 'click', () => {
+    if (officialFrame) {
+      officialFrame.remove();
+      officialFrame = null;
+      renderView();
+      return;
+    }
     if (tab === 'lists' && selected) {
       selected = null;
       viewRev++;
@@ -1869,8 +1883,43 @@
     settings: ['PREF*', '外观与设置']
   };
 
+  let officialFrame = null;
+  listen($('.official-play'), 'click', () => {
+    const songId = current?.id;
+    if (!/^\d{1,20}$/.test(songId || '')) return;
+    playRev++;
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    message();
+    const frame = node('iframe', 'official-frame');
+    frame.title = '网易云音乐官方播放器';
+    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');
+    frame.setAttribute('allow', 'autoplay');
+    frame.src = 'https://music.163.com/m/song?id=' + songId;
+    officialFrame = frame;
+    body.after(frame);
+    renderView();
+  });
+
   function renderView() {
     if (!profile) return;
+    const official = Boolean(officialFrame);
+    const back = $('.back');
+    const backLabel = official ? '停止网页播放并返回' : '返回';
+    back.setAttribute('aria-label', backLabel);
+    back.title = backLabel;
+    body.hidden = official;
+    $('.nav').hidden = official;
+    $('.player').hidden = official;
+    if (official) {
+      panel.dataset.page = 'official';
+      $('.settings-entry').hidden = true;
+      back.hidden = false;
+      $('.head-vol').textContent = 'WEB*';
+      $('.head strong').textContent = '网易云网页播放';
+      return;
+    }
     panel.dataset.page = tab;
     $('.settings-entry').hidden = tab === 'settings' || tab === 'now' || tab === 'lyrics';
     $('.back').hidden = ['home', 'search'].includes(tab) || (tab === 'lists' && !selected);
@@ -2406,6 +2455,7 @@
     audio.load();
     paintPlayer();
     let detail = '音频加载失败，请点击播放重试';
+    let cdnRefused = false;
     if (source?.startsWith('/api/plugins/taomini-music/audio/')) {
       try {
         const res = await fetch(source, {
@@ -2415,12 +2465,16 @@
         });
         if (!res.ok && res.headers.get('content-type')?.includes('application/json')) {
           detail = (await res.json()).error || detail;
+          cdnRefused = res.status === 403 && detail.startsWith('网易云音频 CDN');
         } else {
           await res.body?.cancel();
         }
       } catch {}
     }
-    if (rev === playRev && !dead && !audio.getAttribute('src')) message(detail, true);
+    if (rev === playRev && !dead && !audio.getAttribute('src')) {
+      message(detail, true);
+      $('.official-play').hidden = !cdnRefused;
+    }
   }
 
   async function playAt(i) {
@@ -2582,5 +2636,5 @@
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
   void loadPreferences().catch(() => {});
-  console.info('[桃桃 · 余音] v0.2.7 构成美学 · 酒馆内播放已加载');
+  console.info('[桃桃 · 余音] v0.2.8 构成美学 · 酒馆内播放已加载');
 })();
