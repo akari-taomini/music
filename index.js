@@ -1420,7 +1420,6 @@
         '<button class="back icon-btn" hidden aria-label="返回" title="返回">', ICONS.back, '</button>',
         '<div class="head-brand"><span class="head-vol">VOL.01</span><strong>余音 · ECHO</strong></div>',
         '<span class="account">未登录</span>',
-        '<button class="official-web icon-btn" aria-label="打开网易云官网" title="打开网易云官网">↗</button>',
         '<button class="theme-toggle icon-btn" aria-label="切换纸本/暗夜主题" title="切换纸本 / 暗夜星盘">', ICONS.theme, '</button>',
         '<button class="settings-entry icon-btn" hidden aria-label="设置" title="设置">', ICONS.settings, '</button>',
         '<button class="close icon-btn" aria-label="收起" title="收起">', ICONS.close, '</button>',
@@ -1461,28 +1460,14 @@
   const ball = $('.ball'), panel = $('.panel'), body = $('.body'), audio = new Audio();
   audio.preload = 'metadata';
 
-  const local = 'taomini-music-v1';
   let pref = {};
-  try { pref = JSON.parse(localStorage.getItem(local) || '{}') || {}; } catch {}
-  function remember() { try { localStorage.setItem(local, JSON.stringify(pref)); } catch {} }
+  let settingsLoad = null, settingsWrites = Promise.resolve();
   audio.volume = 1;
-  delete pref.volume;
 
-  const VALID_SKINS = ['auto', 'paper', 'astrolabe', 'tavern', 'netease'];
-  const skinKey = local + '-skin-mode';
-  // Store the theme independently of wallpaper and other potentially large preferences.
-  let skinMode = 'auto';
-  try { const saved = localStorage.getItem(skinKey); if (VALID_SKINS.includes(saved)) skinMode = saved; } catch {}
   function getSkin() {
-    if (skinMode !== 'auto') return skinMode;
+    if (pref.skinMode && pref.skinMode !== 'auto') return pref.skinMode;
     const hour = new Date().getHours();
     return hour >= 6 && hour < 18 ? 'paper' : 'astrolabe';
-  }
-  function setSkinMode(value) {
-    if (!VALID_SKINS.includes(value)) return;
-    skinMode = value;
-    try { localStorage.setItem(skinKey, value); } catch { message('当前浏览器无法保存主题设置', true); }
-    applySkin();
   }
 
   function applySkin() {
@@ -1501,12 +1486,12 @@
     }
     const toggleBtn = $('.theme-toggle');
     if (toggleBtn) {
-      toggleBtn.title = '当前：' + (skin === 'astrolabe' ? '暗夜星盘' : skin === 'paper' ? '纸本克莱因蓝' : skin) + (skinMode === 'auto' ? '（自动日夜）' : '（手动）') + ' · 点击切换';
+      toggleBtn.title = '当前：' + (skin === 'astrolabe' ? '暗夜星盘' : skin === 'paper' ? '纸本克莱因蓝' : skin) + (!pref.skinMode || pref.skinMode === 'auto' ? '（自动日夜）' : '（手动）') + ' · 点击切换';
     }
   }
   applySkin();
   function syncTimedSkin() {
-    if (skinMode === 'auto' && host.dataset.skin !== getSkin()) applySkin();
+    if (host.dataset.skin !== getSkin()) applySkin();
   }
   const skinTimer = setInterval(syncTimedSkin, 15000);
 
@@ -1514,7 +1499,7 @@
   let recommendations = null, recommendLoading = false, recommendError = '', listLoading = false, listLoaded = false;
   let returnTab = 'home', listReturn = 'lists', accountRev = 0, playlistLoading = null, fullQueueLoading = false;
   let search = { query: '', tracks: [], total: 0 }, lists = { items: [], more: true }, selected = null;
-  let queue = [], at = -1, current = null, lyrics = [], activeLyric = -1, mode = pref.mode || 'order';
+  let queue = [], at = -1, current = null, lyrics = [], activeLyric = -1, mode = 'order';
   const listeners = [];
   let menuButton = null, settingsButton = null, menuObserver = null, openAnimTimer = null;
   const aborter = new AbortController();
@@ -1522,23 +1507,6 @@
   function listen(el, event, fn) { el.addEventListener(event, fn); listeners.push(() => el.removeEventListener(event, fn)); }
   function node(tag, cls, txt) { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
   function button(txt, fn, cls = '') { const b = node('button', cls, txt); b.type = 'button'; b.addEventListener('click', fn); return b; }
-  // Official web playback uses the browser's own NetEase session.
-  // Never forward our saved login cookie or try to control a cross-origin player.
-  function officialUrl(kind, value) {
-    const base = 'https://music.163.com/';
-    if (!['song', 'playlist'].includes(kind)) return base;
-    const id = String(value ?? '');
-    return /^\d{1,20}$/.test(id) ? base + '#/' + kind + '?id=' + encodeURIComponent(id) : base;
-  }
-  function openOfficial(kind, value) {
-    const link = document.createElement('a');
-    link.href = officialUrl(kind, value);
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    // Synchronous with the user's click, to avoid popup blockers.
-    link.click();
-  }
-  listen($('.official-web'), 'click', () => openOfficial('home'));
   function message(t = '', error = false) { const el = $('.message'); el.textContent = t; el.classList.toggle('error', error); }
   function clock(s) { s = Number(s); if (!Number.isFinite(s) || s < 0) return '0:00'; return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); }
   function pad2(n) { return String(n).padStart(2, '0'); }
@@ -1581,6 +1549,70 @@
     return result;
   }
 
+  function legacyPreferences() {
+    try {
+      const key = 'taomini-music-v1';
+      const old = JSON.parse(localStorage.getItem(key) || '{}') || {};
+      return {
+        skinMode: localStorage.getItem(key + '-skin-mode') || old.skin,
+        wallpaper: old.wallpaper,
+        ball: old.ball,
+        level: old.level,
+        mode: old.mode,
+      };
+    } catch {
+      return {};
+    }
+  }
+
+  function applyPreferences(settings, moveBall) {
+    pref = settings;
+    mode = pref.mode || 'order';
+    applySkin();
+    paintPlayer();
+    if (moveBall && !drag) position(pref.ball?.x, pref.ball?.y, pref.ball?.dock);
+    if (opened && tab === 'settings') renderView();
+  }
+
+  function loadPreferences() {
+    if (!settingsLoad) {
+      settingsLoad = (async () => {
+        let { settings } = await api('settings');
+        if (settings === null) {
+          const patch = legacyPreferences();
+          if (Object.values(patch).some(value => value !== undefined && value !== null)) {
+            ({ settings } = await api('settings/save', { patch, migrate: true }));
+          }
+        }
+        if (!dead) applyPreferences(settings || {}, true);
+      })().catch(error => {
+        settingsLoad = null;
+        throw error;
+      });
+    }
+    return settingsLoad;
+  }
+
+  function savePreferences(updates, success = '') {
+    const task = settingsWrites.then(async () => {
+      await loadPreferences();
+      const patch = typeof updates === 'function' ? updates() : updates;
+      const { settings } = await api('settings/save', { patch });
+      if (!dead) {
+        applyPreferences(settings, Object.hasOwn(patch, 'ball'));
+        if (success) message(success);
+      }
+    });
+    settingsWrites = task.catch(error => {
+      if (!dead) {
+        if (!drag) position(pref.ball?.x, pref.ball?.y, pref.ball?.dock);
+        if (opened && tab === 'settings') renderView();
+        message('保存设置失败：' + error.message, true);
+      }
+    });
+    return settingsWrites;
+  }
+
   // Ball positioning & dragging
   function position(x, y, dock = '') {
     const width = dock ? 18 : 36;
@@ -1592,7 +1624,7 @@
     ball.classList.toggle('dock-right', dock === 'right');
     ball.style.left = x + 'px';
     ball.style.top = y + 'px';
-    pref.ball = { x, y, dock };
+    return { x, y, dock };
   }
   position(pref.ball?.x, pref.ball?.y, pref.ball?.dock);
   listen(window, 'resize', () => position(pref.ball?.x, pref.ball?.y, pref.ball?.dock));
@@ -1603,14 +1635,12 @@
     e.stopPropagation();
     const r = ball.getBoundingClientRect();
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: r.left, top: r.top, moved: false };
+    try { ball.setPointerCapture(e.pointerId); } catch {}
   });
   listen(ball, 'pointermove', e => {
     if (!drag || e.pointerId !== drag.id) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (!drag.moved && Math.hypot(dx, dy) > 10) {
-      drag.moved = true;
-      try { ball.setPointerCapture(e.pointerId); } catch {}
-    }
+    if (!drag.moved && Math.hypot(dx, dy) > 10) drag.moved = true;
     if (drag.moved) { e.stopPropagation(); position(drag.left + dx, drag.top + dy); }
   });
   function release(e, cancel = false) {
@@ -1621,8 +1651,8 @@
     try { if (ball.hasPointerCapture(e.pointerId)) ball.releasePointerCapture(e.pointerId); } catch {}
     if (moved) {
       const r = ball.getBoundingClientRect();
-      position(r.left, r.top, r.left < 20 ? 'left' : window.innerWidth - r.right < 20 ? 'right' : '');
-      remember();
+      const ballPosition = position(r.left, r.top, r.left < 20 ? 'left' : window.innerWidth - r.right < 20 ? 'right' : '');
+      void savePreferences({ ball: ballPosition });
     } else if (!cancel) {
       lastPointerAction = performance.now();
       void toggle();
@@ -1656,6 +1686,9 @@
       panel.style.setProperty('display', 'none', 'important');
       return;
     }
+    void loadPreferences().catch(error => {
+      if (opened && !dead) message('读取设置失败：' + error.message, true);
+    });
     applySkin();
     panel.hidden = false;
     panel.style.setProperty('display', 'flex', 'important');
@@ -1694,8 +1727,7 @@
   listen(document, 'visibilitychange', syncTimedSkin);
   listen(window, 'focus', syncTimedSkin);
   listen($('.theme-toggle'), 'click', () => {
-    setSkinMode(getSkin() === 'astrolabe' ? 'paper' : 'astrolabe');
-    if (tab === 'settings') renderView();
+    void savePreferences(() => ({ skinMode: getSkin() === 'astrolabe' ? 'paper' : 'astrolabe' }));
   });
 
   listen($('.close'), 'click', () => toggle(false));
@@ -1798,8 +1830,7 @@
     if (!profile) { renderLogin(); return; }
     $('.account').textContent = profile.name;
     $('.nav').hidden = false;
-    // Official playback is controlled by the official tab, not the local Audio element.
-    $('.player').hidden = true;
+    $('.player').hidden = false;
     renderView();
   }
 
@@ -1898,13 +1929,16 @@
     bMeta.innerHTML = '<span>' + dateStr + '</span><br><b>[ 01 / ∞ ]</b>';
     banner.append(bMain, bMeta);
     body.append(banner);
-    body.append(button('打开网易云官方网页 ↗', () => openOfficial('home'), 'primary'),
-      node('p', 'small', '点击歌曲或歌单进入官方网页播放；在网页开始播放后切回酒馆。'));
 
     const tiles = node('div', 'home-tiles');
     const daily = button('', () => {
-      if (recommendations?.tracks?.length) openOfficial('song', recommendations.tracks[0].id);
-      else openOfficial('home');
+      if (recommendations?.tracks?.length) {
+        queue = recommendations.tracks.slice();
+        void playAt(0);
+        switchTab('now');
+      } else if (!recommendLoading) {
+        void loadRecommendations();
+      }
     }, 'tile');
     const dTop = node('div', 'tile-top');
     dTop.innerHTML = '<span>[ 01* ]</span><span class="arrow">↗</span>';
@@ -2035,8 +2069,11 @@
     const cover = node('img', 'song-art');
     image(cover, t.cover);
     b.append(idx, cover, words, node('span', 'duration', clock(t.duration / 1000)));
-    b.title = '在网易云官方网页播放 ' + t.name;
-    b.addEventListener('click', () => openOfficial('song', t.id));
+    b.addEventListener('click', () => {
+      queue = collection.slice();
+      at = i;
+      void playAt(i);
+    });
     return b;
   }
 
@@ -2097,7 +2134,11 @@
 
       const metaBar = node('div', 'playlist-meta-bar');
       metaBar.append(node('span', 'meta-tag', '[ ' + selected.tracks.length + ' / ' + selected.count + ' ]'));
-      metaBar.append(button('官网播放歌单 ↗', () => openOfficial('playlist', selected.id), 'primary'));
+      if (selected.tracks.length) {
+        const all = button(fullQueueLoading ? '正在读取完整歌单…' : '播放全部', () => playEntirePlaylist(), 'primary');
+        all.disabled = fullQueueLoading;
+        metaBar.append(all);
+      }
       body.append(metaBar);
 
       renderTracks(body, selected.tracks);
@@ -2112,7 +2153,7 @@
     ring.append(avatar);
     card.append(ring, node('strong', '', profile.name));
     const actions = node('div', 'profile-actions');
-    actions.append(button('外观与设置', () => switchTab('settings')), button('刷新歌单', () => loadLists(false)), button('网易云官网 ↗', () => openOfficial('home')));
+    actions.append(button('外观与设置', () => switchTab('settings')), button('刷新歌单', () => loadLists(false)));
     card.append(actions);
     body.append(card, sectionHeader('III.', '创建与收藏', 'ARCHIVE'));
 
@@ -2276,11 +2317,7 @@
         canvas.height = Math.max(1, Math.round(im.height * ratio));
         canvas.getContext('2d').drawImage(im, 0, 0, canvas.width, canvas.height);
         const data = canvas.toDataURL('image/jpeg', 0.82);
-        const next = { ...pref, wallpaper: data };
-        localStorage.setItem(local, JSON.stringify(next));
-        pref = next;
-        applySkin();
-        message('背景已保存到当前浏览器');
+        await savePreferences({ wallpaper: data }, '背景已保存');
       } catch (e) {
         message('无法保存背景：' + e.message, true);
       } finally {
@@ -2300,8 +2337,8 @@
       o.value = v;
       skin.append(o);
     }
-    skin.value = skinMode;
-    skin.addEventListener('change', () => setSkinMode(skin.value));
+    skin.value = pref.skinMode || 'auto';
+    skin.addEventListener('change', () => void savePreferences({ skinMode: skin.value }));
 
     const level = node('select');
     for (const [v, t] of [['standard', '标准'], ['higher', '较高'], ['exhigh', '极高'], ['lossless', '无损']]) {
@@ -2310,7 +2347,7 @@
       level.append(o);
     }
     level.value = pref.level || 'exhigh';
-    level.addEventListener('change', () => { pref.level = level.value; remember(); });
+    level.addEventListener('change', () => void savePreferences({ level: level.value }));
 
     box.append(
       node('p', 'meta-tag', '[ ACCOUNT · ' + profile.name + ' ]'),
@@ -2318,11 +2355,10 @@
       skin,
       node('label', '', '自定义背景图'),
       wallpaper,
-      button('移除自定义背景', () => { delete pref.wallpaper; remember(); applySkin(); message('已恢复主题底纹'); }, 'primary'),
+      button('移除自定义背景', () => savePreferences({ wallpaper: null }, '已恢复主题底纹'), 'primary'),
       node('div', 'settings-divider'),
-      node('label', '', '播放方式'),
-      node('p', 'small', '使用网易云官方网页播放。音质、播放队列和暂停等操作由官方网页控制。'),
-      button('打开官方网页 ↗', () => openOfficial('home'), 'primary'),
+      node('label', '', '播放音质（取决于账号权限）'),
+      level,
       button('退出网易云登录', async () => {
         try {
           await api('logout');
@@ -2415,10 +2451,7 @@
   listen($('.queue-button'), 'click', () => switchTab('queue'));
   listen($('.mode'), 'click', () => {
     const a = ['order', 'list', 'one', 'shuffle'];
-    mode = a[(a.indexOf(mode) + 1) % a.length];
-    pref.mode = mode;
-    remember();
-    paintPlayer();
+    void savePreferences(() => ({ mode: a[(a.indexOf(mode) + 1) % a.length] }));
   });
   listen($('.play'), 'click', () => {
     if (!current) { if (queue.length) void playAt(0); return; }
@@ -2508,5 +2541,6 @@
   addEntries();
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
-  console.info('[桃桃 · 余音] v0.2.3 构成美学 · 官网播放已加载');
+  void loadPreferences().catch(() => {});
+  console.info('[桃桃 · 余音] v0.2.4 构成美学 · 酒馆内播放已加载');
 })();

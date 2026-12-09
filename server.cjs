@@ -3,6 +3,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
+const { weapi } = require('@neteasecloudmusicapienhanced/api/util/crypto.js');
 const store = path.join(os.homedir(), '.taomini-music');
 const states = new Map();
 const info = { id: 'taomini-music', name: '桃桃 · 余音', description: 'Personal NetEase Cloud Music player' };
@@ -48,39 +49,85 @@ function upstreamError(name, error) {
   if (safeFrame.length) console.warn('[余音] 异常位置：'+safeFrame.join(' → '));
   return fail('网易云 '+name+' 请求失败'+(Number.isFinite(code)?'（'+code+'）':'')+(suffix?'：'+suffix:'（无异常描述）'), 502);
 }
-// v4.41.1 uses XEAPI for song_url_v1. The upstream standalone
-// app initializes its public key, but importing main.js does not.
-let xeapiReady = false;
-let xeapiInit = null;
-async function ensureXeapiKey() {
-  if (xeapiReady) return;
-  if (xeapiInit) return xeapiInit;
-  const task = (async () => {
-    const keyFile = path.join(os.tmpdir(), 'xeapi_public_key');
-    let existing = {};
-    try { existing = JSON.parse(await fs.readFile(keyFile, 'utf8')) || {}; } catch {}
-    if (existing.sk) { xeapiReady = true; return; }
-    const { getXeapiPublicKey } = require('@neteasecloudmusicapienhanced/api/util/xeapiKey.js');
-    if (typeof getXeapiPublicKey !== 'function') throw new Error('XEAPI public key initializer unavailable');
-    const key = await getXeapiPublicKey(existing, global.deviceId);
-    if (!key?.sk) throw new Error('XEAPI public key response missing sk');
-    const temp = keyFile + '.' + crypto.randomBytes(8).toString('hex') + '.tmp';
-    try {
-      await fs.writeFile(temp, JSON.stringify(key), { mode: 0o600, flag: 'wx' });
-      await fs.rename(temp, keyFile);
-    } finally { await fs.rm(temp, { force: true }).catch(() => {}); }
-    xeapiReady = true;
-    console.log('[余音] XEAPI 公钥初始化成功');
-  })();
-  xeapiInit = task;
-  try { await task; }
-  catch (e) {
-    const msg = String(e?.message || '');
-    const reason = /signature mismatch/i.test(msg) ? '公钥响应签名校验失败' : /missing sk/i.test(msg) ? '服务未返回公钥' : /MODULE_NOT_FOUND|Cannot find module|initializer unavailable/i.test(msg) ? '依赖初始化模块缺失' : /TLS|ECONN|timeout|ENOTFOUND/i.test(msg) ? '网络连接失败' : '公钥请求失败';
-    console.warn('[余音] XEAPI 初始化失败：'+reason);
-    throw fail('网易云 XEAPI 初始化失败：'+reason, 502);
-  } finally { if (xeapiInit === task) xeapiInit = null; }
+const playbackEndpoint = 'https://music.163.com/weapi/song/enhance/player/url/v1';
+const levels = ['standard', 'higher', 'exhigh', 'lossless'];
+const skins = ['auto', 'paper', 'astrolabe', 'tavern', 'netease'];
+const modes = ['order', 'list', 'one', 'shuffle'];
+const playbackName = '网页播放接口';
+
+function accountCookies(value) {
+  const cookies = {};
+  for (const part of cookieString(value).split(';')) {
+    const equals = part.indexOf('=');
+    if (equals < 1) continue;
+    const name = part.slice(0, equals).trim();
+    // Older sessions stored flattened Set-Cookie headers, including attributes.
+    if (!/^(MUSIC_[A-Za-z0-9_]+|__csrf|NMTID)$/.test(name)) continue;
+    const val = part.slice(equals + 1).trim();
+    if (/^[\x21-\x2b\x2d-\x3a\x3c-\x5b\x5d-\x7e]+$/.test(val)) cookies[name] = val;
+  }
+  return cookies;
 }
+
+async function playback(songId, level, savedCookie) {
+  const wait = (riskUntil.get(playbackName) || 0) - Date.now();
+  if (wait > 0) throw fail('网易云播放风控冷却中，请 ' + Math.ceil(wait / 1000) + ' 秒后再试', 429);
+
+  const cookies = accountCookies(savedCookie);
+  if (!cookies.MUSIC_U) throw fail('网易云登录凭证已失效，请重新扫码', 401);
+  const csrf = cookies.__csrf || '';
+  const url = new URL(playbackEndpoint);
+  url.searchParams.set('csrf_token', csrf);
+  const form = weapi({
+    ids: '[' + songId + ']',
+    level,
+    encodeType: level === 'lossless' ? 'flac' : 'aac',
+    csrf_token: csrf,
+  });
+
+  let response;
+  let data;
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      body: new URLSearchParams(form),
+      headers: {
+        Cookie: Object.entries(cookies).map(([name, value]) => name + '=' + value).join('; '),
+        Referer: 'https://music.163.com/',
+        Origin: 'https://music.163.com',
+      },
+      redirect: 'error',
+      signal: AbortSignal.timeout(15000),
+    });
+    data = await response.json();
+  } catch (error) {
+    if (error.name === 'TimeoutError') throw fail('网易云播放请求超时', 504);
+    if (!response) throw fail('无法连接网易云播放接口，请检查 Termux 的网络连接', 502);
+  }
+  const result = Array.isArray(data?.data) ? data.data.find(track => String(track?.id) === songId) : null;
+  if ([response.status, data?.code, result?.code].some(code => [-460, 460, 429].includes(Number(code)))) {
+    riskUntil.set(playbackName, Date.now() + 60000);
+    throw fail('网易云限制了播放请求，请 60 秒后再试', 429);
+  }
+  if (response.status === 401 || [301, 401].includes(Number(data?.code))) {
+    throw fail('网易云登录凭证已失效，请重新扫码', 401);
+  }
+  if (!response.ok || Number(data?.code) !== 200) throw fail('网易云网页播放接口返回异常（HTTP ' + response.status + '）', 502);
+  if (!result) throw fail('网易云未返回所选歌曲的播放资料', 502);
+  if (!result.url || Number(result.code ?? 200) !== 200) {
+    throw fail('网易云未向此账号提供该歌曲的完整播放地址', 403);
+  }
+  if (result.freeTrialInfo || [true, 'true'].includes(result.freeTrialPrivilege?.cannotListen) ||
+      Number(result.freeTrialPrivilege?.cannotListenReason || 0) !== 0) {
+    throw fail('网易云仅提供试听或限制了完整播放', 403);
+  }
+  let media;
+  try { media = new URL(result.url); } catch { throw fail('网易云返回了无效的音频地址', 502); }
+  if (media.protocol === 'http:' && /(^|\.)music\.126\.net$/i.test(media.hostname)) media.protocol = 'https:';
+  if (media.protocol !== 'https:' || media.username || media.password) throw fail('网易云返回了无效的音频地址', 502);
+  return { url: media.href, level: result.level || level, type: result.type || '' };
+}
+
 async function call(name, args = {}, cookie = '') {
   const wait = (riskUntil.get(name)||0)-Date.now();
   if(wait>0)throw fail('网易云 '+name+' 风控冷却中，请 '+Math.ceil(wait/1000)+' 秒后重试',429);
@@ -98,14 +145,14 @@ async function call(name, args = {}, cookie = '') {
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch { throw fail('网易云返回了非 JSON 数据', 502); } }
   if (!body || typeof body !== 'object') throw fail('网易云返回空数据', 502);
   if ([460,-460].includes(Number(body.code))) { const err=upstreamError(name,{body}); console.warn('[余音]',err.message); throw err; }
-  return { body, cookie: cookieString(body.cookie) || cookieString(r?.cookie) };
+  return { body, cookie: cookieString(r?.cookie) || cookieString(body.cookie) };
 }
 async function session(req) {
   const handle = req.user?.profile?.handle;
   if (typeof handle !== 'string' || !handle) throw fail('请先登录酒馆；此插件需要酒馆的用户会话', 401);
   const key = crypto.createHash('sha256').update(String(req.user?.directories?.root || '') + '\0' + handle).digest('hex');
   if (!states.has(key)) {
-    const state = { file: path.join(store, key + '.json'), cookie: '', qr: null, lastQr: 0, lastPoll: 0, busy: false, profile: null, profileAt: 0, profileRequest: null };
+    const state = { file: path.join(store, key + '.json'), settingsFile: path.join(store, key + '.settings.json'), settingsWrite: Promise.resolve(), cookie: '', qr: null, lastQr: 0, lastPoll: 0, busy: false, profile: null, profileAt: 0, profileRequest: null };
     states.set(key, state);
     state.ready = fs.readFile(state.file, 'utf8').then(x => { state.cookie = cookieString(JSON.parse(x).cookie); }).catch(() => {});
   }
@@ -113,14 +160,59 @@ async function session(req) {
   await state.ready;
   return state;
 }
-async function save(state, cookie) {
+async function writeJson(file, value) {
   await fs.mkdir(store, { recursive: true, mode: 0o700 });
-  const temp = state.file + '.' + crypto.randomBytes(8).toString('hex') + '.tmp';
+  const temp = file + '.' + crypto.randomBytes(8).toString('hex') + '.tmp';
   try {
-    await fs.writeFile(temp, JSON.stringify({ cookie }), { mode: 0o600, flag: 'wx' });
-    await fs.rename(temp, state.file);
-    state.cookie = cookie; state.profile = null; state.profileAt = 0;
+    await fs.writeFile(temp, JSON.stringify(value), { mode: 0o600, flag: 'wx' });
+    await fs.rename(temp, file);
   } finally { await fs.rm(temp, { force: true }).catch(() => {}); }
+}
+async function save(state, cookie) {
+  await writeJson(state.file, { cookie });
+  state.cookie = cookie; state.profile = null; state.profileAt = 0;
+}
+
+async function readSettings(state) {
+  try {
+    return JSON.parse(await fs.readFile(state.settingsFile, 'utf8'));
+  } catch (error) {
+    if (error.code === 'ENOENT') return null;
+    throw fail('无法读取服务端的播放器设置', 500);
+  }
+}
+
+function normalizeSettings(input) {
+  const settings = {};
+  if (skins.includes(input.skinMode)) settings.skinMode = input.skinMode;
+  if (modes.includes(input.mode)) settings.mode = input.mode;
+  if (levels.includes(input.level)) settings.level = input.level;
+  const ball = input.ball;
+  if (ball && [ball.x, ball.y].every(n => Number.isFinite(n) && n >= 0 && n <= 100000) &&
+      ['', 'left', 'right'].includes(ball.dock)) {
+    settings.ball = { x: ball.x, y: ball.y, dock: ball.dock };
+  }
+  if (input.wallpaper === null || (typeof input.wallpaper === 'string' && input.wallpaper.length <= 2 * 1024 * 1024 &&
+      /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(input.wallpaper))) {
+    settings.wallpaper = input.wallpaper;
+  }
+  return settings;
+}
+
+function saveSettings(state, patch, migrate) {
+  const task = state.settingsWrite.then(async () => {
+    const existing = await readSettings(state);
+    if (migrate && existing !== null) return existing;
+    const settings = { ...existing, ...patch };
+    try {
+      await writeJson(state.settingsFile, settings);
+    } catch {
+      throw fail('无法保存设置，请检查 Termux 存储空间和文件权限', 500);
+    }
+    return settings;
+  });
+  state.settingsWrite = task.catch(() => {});
+  return task;
 }
 function requireLogin(state) { if (!state.cookie) throw fail('请先扫码登录网易云', 401); return state.cookie; }
 function profile(body) {
@@ -161,6 +253,14 @@ async function init(router) {
       const result = await handler(state, req.body || {});
       res.json(result);
     } catch (e) { res.status(Number.isInteger(e.status) && e.status >= 400 && e.status < 600 ? e.status : 500).json({ error: e.status ? e.message : '本地音乐服务发生错误' }); }
+  });
+  route('settings', async s => ({ settings: await readSettings(s) }));
+  route('settings/save', async (s, b) => {
+    if (!b.patch || typeof b.patch !== 'object' || Array.isArray(b.patch)) throw fail('无效的播放器设置');
+    const migrate = b.migrate === true;
+    const patch = normalizeSettings(b.patch);
+    if (!migrate && Object.keys(patch).length !== Object.keys(b.patch).length) throw fail('无效的播放器设置或背景过大');
+    return { settings: await saveSettings(s, patch, migrate) };
   });
   route('status', async s => {
     if (!s.cookie) return { profile: null };
@@ -228,20 +328,7 @@ async function init(router) {
     const d = check((await call('playlist_track_all', { id: id(b.id), offset, limit }, requireLogin(s))).body);
     return { tracks: tracks(d.songs), offset, limit };
   });
-  route('play', async (s, b) => {
-    const songId = id(b.id), cookie = requireLogin(s);
-    const levels = ['standard','higher','exhigh','lossless'];
-    const level = levels.includes(b.level) ? b.level : 'exhigh';
-    await ensureXeapiKey();
-    const d = check((await call('song_url_v1', { id: songId, level }, cookie)).body);
-    const t = d.data?.find(x => String(x.id) === songId) ?? d.data?.[0];
-    if (!t?.url || (t.code != null && Number(t.code) !== 200)) throw fail('此账号当前没有该歌曲的可播放权限，或歌曲已下架', 403);
-    if (t.freeTrialInfo || t.freeTrialPrivilege?.cannotListenReason != null && Number(t.freeTrialPrivilege.cannotListenReason) !== 0) throw fail('该歌曲仅提供试听或不可完整播放', 403);
-    const u = new URL(t.url);
-    if (!['https:', 'http:'].includes(u.protocol) || u.username || u.password) throw fail('无效的音频地址', 502);
-    if (u.protocol === 'http:' && /(^|\.)music\.126\.net$/i.test(u.hostname)) u.protocol = 'https:';
-    return { url: u.href, level: t.level || level, type: t.type || '' };
-  });
+  route('play', (s, b) => playback(id(b.id), levels.includes(b.level) ? b.level : 'exhigh', requireLogin(s)));
   route('lyric', async (s, b) => {
     const d = check((await call('lyric', { id: id(b.id) }, requireLogin(s))).body);
     return { lyric: d.lrc?.lyric || '', translation: d.tlyric?.lyric || '' };
