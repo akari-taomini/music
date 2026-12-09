@@ -77,14 +77,16 @@ async function playback(songId, level, savedCookie) {
 
   const cookies = accountCookies(savedCookie);
   if (!cookies.MUSIC_U) throw fail('网易云登录凭证已失效，请重新扫码', 401);
-  const csrf = cookies.__csrf || '';
+  const csrf = cookies.__csrf;
   const url = new URL(playbackEndpoint);
-  url.searchParams.set('csrf_token', csrf);
+  if (csrf) url.searchParams.set('csrf_token', csrf);
+  const numericId = Number(songId);
+  // Match the mobile web player's request shape for regular streaming.
   const form = weapi({
-    ids: '[' + songId + ']',
+    ids: [Number.isSafeInteger(numericId) ? numericId : songId],
     level,
-    encodeType: level === 'lossless' ? 'flac' : 'mp3',
-    csrf_token: csrf,
+    encodeType: level === 'lossless' ? 'flac' : 'aac',
+    ...(csrf ? { csrf_token: csrf } : {}),
   });
 
   let response;
@@ -95,7 +97,7 @@ async function playback(songId, level, savedCookie) {
       body: new URLSearchParams(form),
       headers: {
         Cookie: Object.entries(cookies).map(([name, value]) => name + '=' + value).join('; '),
-        Referer: 'https://music.163.com/',
+        Referer: 'https://music.163.com/m/song?id=' + songId,
         Origin: 'https://music.163.com',
       },
       redirect: 'error',
@@ -445,7 +447,8 @@ async function init(router) {
   route('play', async (s, b) => {
     const songId = id(b.id);
     const cookie = requireLogin(s);
-    const media = await playback(songId, levels.includes(b.level) ? b.level : 'exhigh', cookie);
+    const { level } = await readSettings(s) || {};
+    const media = await playback(songId, levels.includes(level) ? level : 'standard', cookie);
     if (s.cookie !== cookie) throw fail('网易云登录状态已改变，请重新点播', 401);
     const ticket = crypto.randomBytes(24).toString('hex');
     for (const [key, item] of s.audio) if (item.expires <= Date.now()) s.audio.delete(key);

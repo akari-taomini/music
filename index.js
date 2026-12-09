@@ -2346,7 +2346,7 @@
       o.value = v;
       level.append(o);
     }
-    level.value = pref.level || 'exhigh';
+    level.value = pref.level || 'standard';
     level.addEventListener('change', () => void savePreferences({ level: level.value }));
 
     box.append(
@@ -2438,7 +2438,7 @@
     if (opened && (tab === 'lyrics' || tab === 'now' || tab === 'queue')) renderView();
     message('正在获取播放地址…');
     try {
-      const d = await api('play', { id: current.id, level: pref.level || 'exhigh' });
+      const d = await api('play', { id: current.id });
       if (rev !== playRev || dead) return;
       audio.src = d.url;
       await audio.play();
@@ -2582,5 +2582,5 @@
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
   void loadPreferences().catch(() => {});
-  console.info('[桃桃 · 余音] v0.2.6 构成美学 · 酒馆内播放已加载');
+  console.info('[桃桃 · 余音] v0.2.7 构成美学 · 酒馆内播放已加载');
 })();
