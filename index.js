@@ -1467,8 +1467,22 @@
   audio.volume = 1;
   delete pref.volume;
 
-  const VALID_SKINS = ['paper', 'astrolabe', 'tavern', 'netease'];
-  function getSkin() { return VALID_SKINS.includes(pref.skin) ? pref.skin : 'paper'; }
+  const VALID_SKINS = ['auto', 'paper', 'astrolabe', 'tavern', 'netease'];
+  const skinKey = local + '-skin-mode';
+  // Store the theme independently of wallpaper and other potentially large preferences.
+  let skinMode = 'auto';
+  try { const saved = localStorage.getItem(skinKey); if (VALID_SKINS.includes(saved)) skinMode = saved; } catch {}
+  function getSkin() {
+    if (skinMode !== 'auto') return skinMode;
+    const hour = new Date().getHours();
+    return hour >= 6 && hour < 18 ? 'paper' : 'astrolabe';
+  }
+  function setSkinMode(value) {
+    if (!VALID_SKINS.includes(value)) return;
+    skinMode = value;
+    try { localStorage.setItem(skinKey, value); } catch { message('当前浏览器无法保存主题设置', true); }
+    applySkin();
+  }
 
   function applySkin() {
     const skin = getSkin();
@@ -1486,10 +1500,14 @@
     }
     const toggleBtn = $('.theme-toggle');
     if (toggleBtn) {
-      toggleBtn.title = skin === 'astrolabe' ? '当前：暗夜星盘（点击切至纸本克莱因蓝）' : '当前：纸本（点击切至暗夜雾面星盘）';
+      toggleBtn.title = '当前：' + (skin === 'astrolabe' ? '暗夜星盘' : skin === 'paper' ? '纸本克莱因蓝' : skin) + (skinMode === 'auto' ? '（自动日夜）' : '（手动）') + ' · 点击切换';
     }
   }
   applySkin();
+  function syncTimedSkin() {
+    if (skinMode === 'auto' && host.dataset.skin !== getSkin()) applySkin();
+  }
+  const skinTimer = setInterval(syncTimedSkin, 15000);
 
   let dead = false, opened = false, profile = null, tab = 'home', viewRev = 0, playRev = 0, qrRev = 0, qrTimer, csrf = null;
   let recommendations = null, recommendLoading = false, recommendError = '', listLoading = false, listLoaded = false;
@@ -1654,11 +1672,11 @@
     });
   }
 
-  // Instant Paper <-> Astrolabe theme switcher in header
+  // Header switch explicitly chooses a persistent manual theme.
+  listen(document, 'visibilitychange', syncTimedSkin);
+  listen(window, 'focus', syncTimedSkin);
   listen($('.theme-toggle'), 'click', () => {
-    pref.skin = getSkin() === 'astrolabe' ? 'paper' : 'astrolabe';
-    remember();
-    applySkin();
+    setSkinMode(getSkin() === 'astrolabe' ? 'paper' : 'astrolabe');
     if (tab === 'settings') renderView();
   });
 
@@ -2263,8 +2281,9 @@
 
     const skin = node('select');
     for (const [v, t] of [
-      ['paper', '纸本 · 克莱因蓝（推荐）'],
-      ['astrolabe', '暗夜 · 雾面星盘（推荐）'],
+      ['auto', '自动日夜 · 06:00–18:00 白天'],
+      ['paper', '纸本 · 克莱因蓝（固定白天）'],
+      ['astrolabe', '暗夜 · 雾面星盘（固定夜间）'],
       ['tavern', '跟随酒馆主题（构成版）'],
       ['netease', '复古红纸（构成版）']
     ]) {
@@ -2272,8 +2291,8 @@
       o.value = v;
       skin.append(o);
     }
-    skin.value = getSkin();
-    skin.addEventListener('change', () => { pref.skin = skin.value; remember(); applySkin(); });
+    skin.value = skinMode;
+    skin.addEventListener('change', () => setSkinMode(skin.value));
 
     const level = node('select');
     for (const [v, t] of [['standard', '标准'], ['higher', '较高'], ['exhigh', '极高'], ['lossless', '无损']]) {
@@ -2286,7 +2305,7 @@
 
     box.append(
       node('p', 'meta-tag', '[ ACCOUNT · ' + profile.name + ' ]'),
-      node('label', '', '播放器主题皮肤（顶栏 ◐ 可快速切换纸本/暗夜）'),
+      node('label', '', '播放器主题（顶栏 ◐ 手动切换；在此恢复自动日夜）'),
       skin,
       node('label', '', '自定义背景图'),
       wallpaper,
@@ -2460,6 +2479,7 @@
     open: () => toggle(true),
     destroy() {
       clearTimeout(openAnimTimer);
+      clearInterval(skinTimer);
       menuObserver?.disconnect();
       menuButton?.remove();
       settingsButton?.remove();
@@ -2478,5 +2498,5 @@
   addEntries();
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
-  console.info('[桃桃 · 余音] v0.2.1 构成美学皮肤已加载');
+  console.info('[桃桃 · 余音] v0.2.2 构成美学 · 自动日夜已加载');
 })();
