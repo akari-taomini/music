@@ -142,6 +142,7 @@ async function playback(songId, level, savedCookie) {
     source: media.href,
     level: result.level || level,
     type: String(result.type || '').toLowerCase(),
+    duration: Number(result.time) / 1000,
     expires: Date.now() + (seconds > 0 ? Math.min(seconds, 7200) : 1200) * 1000,
   };
 }
@@ -228,6 +229,9 @@ async function streamAudio(req, res) {
     if (response.status === 206 && !/^bytes \d+-\d+\/(?:\d+|\*)$/.test(contentRange || '')) {
       throw fail('网易云 CDN 返回了无效的音频范围', 502);
     }
+    if (req.method === 'GET' && ticket.trackListening && !ticket.streamStartedAt) {
+      ticket.streamStartedAt = Date.now();
+    }
     res.status(response.status);
     res.set('Content-Type', mime);
     if (contentRange) res.set('Content-Range', contentRange);
@@ -250,6 +254,39 @@ async function streamAudio(req, res) {
     if (response?.body && !response.body.locked) await response.body.cancel().catch(() => {});
     res.off('close', onClose);
   }
+}
+
+async function reportListening(songId, seconds, ended, savedCookie) {
+  const cookies = accountCookies(savedCookie);
+  if (!cookies.MUSIC_U) throw fail('网易云登录已失效', 401);
+  const csrf = cookies.__csrf;
+  const url = new URL('https://music.163.com/weapi/feedback/weblog');
+  if (csrf) url.searchParams.set('csrf_token', csrf);
+  const logs = JSON.stringify([{
+    action: 'play',
+    json: {
+      id: songId, time: seconds, end: ended ? 'playend' : 'interrupt',
+      type: 'song', download: 0, wifi: 0, mainsite: '1', mainsiteWeb: '1',
+    },
+  }]);
+  let response, data;
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      body: new URLSearchParams(weapi({ logs, ...(csrf ? { csrf_token: csrf } : {}) })),
+      headers: {
+        Cookie: Object.entries(cookies).map(([name, value]) => name + '=' + value).join('; '),
+        Referer: 'https://music.163.com/',
+        Origin: 'https://music.163.com',
+      },
+      redirect: 'error',
+      signal: AbortSignal.timeout(12000),
+    });
+    data = await response.json();
+  } catch {
+    throw fail('网易云听歌记录请求失败', 502);
+  }
+  if (!response.ok || Number(data?.code) !== 200) throw fail('网易云未确认听歌记录', 502);
 }
 
 async function call(name, args = {}, cookie = '') {
@@ -312,6 +349,7 @@ function normalizeSettings(input) {
   if (skins.includes(input.skinMode)) settings.skinMode = input.skinMode;
   if (modes.includes(input.mode)) settings.mode = input.mode;
   if (levels.includes(input.level)) settings.level = input.level;
+  if (typeof input.syncListening === 'boolean') settings.syncListening = input.syncListening;
   const ball = input.ball;
   if (ball && [ball.x, ball.y].every(n => Number.isFinite(n) && n >= 0 && n <= 100000) &&
       ['', 'left', 'right'].includes(ball.dock)) {
@@ -333,6 +371,9 @@ function saveSettings(state, patch, migrate) {
       await writeJson(state.settingsFile, settings);
     } catch {
       throw fail('无法保存设置，请检查 Termux 存储空间和文件权限', 500);
+    }
+    if (settings.syncListening !== true) {
+      for (const ticket of state.audio.values()) ticket.trackListening = false;
     }
     return settings;
   });
@@ -456,16 +497,35 @@ async function init(router) {
   route('play', async (s, b) => {
     const songId = id(b.id);
     const cookie = requireLogin(s);
-    const { level } = await readSettings(s) || {};
+    const { level, syncListening } = await readSettings(s) || {};
     const media = await playback(songId, levels.includes(level) ? level : 'standard', cookie);
     if (s.cookie !== cookie) throw fail('网易云登录状态已改变，请重新点播', 401);
     const ticket = crypto.randomBytes(24).toString('hex');
     for (const [key, item] of s.audio) if (item.expires <= Date.now()) s.audio.delete(key);
     if (s.audio.size >= 32) s.audio.delete(s.audio.keys().next().value);
-    s.audio.set(ticket, media);
-    return { url: '/api/plugins/' + info.id + '/audio/' + ticket, level: media.level, type: media.type };
+    s.audio.set(ticket, { ...media, songId, trackListening: syncListening === true });
+    return {
+      url: '/api/plugins/' + info.id + '/audio/' + ticket, level: media.level, type: media.type,
+      ...(syncListening === true ? { listenId: ticket } : {}),
+    };
   });
   router.get('/audio/:ticket', streamAudio);
+  route('listening', async (s, b) => {
+    const cookie = requireLogin(s);
+    const settings = await readSettings(s);
+    const ticket = s.audio.get(b.ticket);
+    if (settings?.syncListening !== true || s.cookie !== cookie || !ticket?.trackListening || !ticket.streamStartedAt ||
+        ticket.reported || ticket.refusal) return { recorded: false };
+    const requested = Number(b.seconds);
+    if (!Number.isFinite(requested) || requested < 1) return { recorded: false };
+    const elapsed = (Date.now() - ticket.streamStartedAt) / 1000;
+    const duration = ticket.duration > 0 ? ticket.duration : Infinity;
+    const seconds = Math.floor(Math.min(requested, Math.max(0, elapsed), duration));
+    if (seconds < 1) return { recorded: false };
+    ticket.reported = true;
+    await reportListening(ticket.songId, seconds, b.ended === true, cookie);
+    return { recorded: true };
+  });
   route('lyric', async (s, b) => {
     const d = check((await call('lyric', { id: id(b.id) }, requireLogin(s))).body);
     return { lyric: d.lrc?.lyric || '', translation: d.tlyric?.lyric || '' };

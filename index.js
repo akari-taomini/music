@@ -1544,7 +1544,7 @@
     }
     const res = await fetch('/api/plugins/taomini-music/' + path, {
       method: 'POST', headers, body: JSON.stringify(data),
-      credentials: 'same-origin', signal: aborter.signal, cache: 'no-store'
+      credentials: 'same-origin', signal: aborter.signal, cache: 'no-store', keepalive: path === 'listening'
     });
     if (res.status === 403 && retry) {
       csrf = null;
@@ -1575,6 +1575,7 @@
 
   function applyPreferences(settings, moveBall) {
     pref = settings;
+    if (!pref.syncListening) listenId = null;
     mode = pref.mode || 'order';
     applySkin();
     paintPlayer();
@@ -2389,6 +2390,12 @@
     skin.value = pref.skinMode || 'auto';
     skin.addEventListener('change', () => void savePreferences({ skinMode: skin.value }));
 
+    const sync = node('input');
+    sync.type = 'checkbox';
+    sync.checked = pref.syncListening === true;
+    sync.addEventListener('change', () => void savePreferences({ syncListening: sync.checked }));
+    const syncLabel = node('label');
+    syncLabel.append(sync, document.createTextNode(' 同步听歌记录到网易云'));
     const level = node('select');
     for (const [v, t] of [['standard', '标准'], ['higher', '较高'], ['exhigh', '极高'], ['lossless', '无损']]) {
       const o = node('option', '', t);
@@ -2408,8 +2415,11 @@
       node('div', 'settings-divider'),
       node('label', '', '播放音质（取决于账号权限）'),
       level,
+      syncLabel,
+      node('p', 'small', '开启后从下一首开始，按实际播放时长同步。'),
       button('退出网易云登录', async () => {
         try {
+          await finishListening(false);
           await api('logout');
           accountRev++; playRev++; viewRev++;
           audio.pause(); audio.removeAttribute('src'); audio.load();
@@ -2446,7 +2456,25 @@
     $('.mode').textContent = { order: '顺序', list: '列表', one: '单曲', shuffle: '随机' }[mode] || '顺序';
   }
 
-  let startingAudio = 0;
+  let startingAudio = 0, listenId = null;
+
+  function finishListening(ended) {
+    const ticket = listenId;
+    listenId = null;
+    if (!ticket || !pref.syncListening) return;
+    let elapsed = 0;
+    const ranges = audio.played;
+    for (let i = 0; i < ranges.length; i++) elapsed += ranges.end(i) - ranges.start(i);
+    const seconds = Math.floor(elapsed);
+    if (seconds < 1) return;
+    return api('listening', { ticket, seconds, ended }).catch(error => {
+      console.warn('[余音] 听歌记录未同步：' + error.message);
+    });
+  }
+
+  listen(window, 'pagehide', event => {
+    if (!event.persisted) void finishListening(false);
+  });
 
   async function reportMediaError(rev) {
     const source = audio.getAttribute('src');
@@ -2479,6 +2507,7 @@
 
   async function playAt(i) {
     if (i < 0 || i >= queue.length) return;
+    void finishListening(false);
     const rev = ++playRev;
     startingAudio = rev;
     at = i;
@@ -2494,6 +2523,7 @@
     try {
       const d = await api('play', { id: current.id });
       if (rev !== playRev || dead) return;
+      listenId = d.listenId || null;
       audio.src = d.url;
       await audio.play();
       if (rev !== playRev) return;
@@ -2556,12 +2586,16 @@
 
   listen(audio, 'play', paintPlayer);
   listen(audio, 'pause', paintPlayer);
-  listen(audio, 'ended', () => step(1, true));
+  listen(audio, 'ended', () => {
+    void finishListening(true);
+    step(1, true);
+  });
   listen(audio, 'error', () => {
     if (audio.getAttribute('src') && startingAudio !== playRev) void reportMediaError(playRev);
   });
   listen(audio, 'loadedmetadata', () => {
     if (current?.duration > 60000 && Number.isFinite(audio.duration) && audio.duration * 1000 < current.duration - 15000) {
+      listenId = null;
       audio.pause();
       audio.removeAttribute('src');
       audio.load();
@@ -2636,5 +2670,5 @@
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
   void loadPreferences().catch(() => {});
-  console.info('[桃桃 · 余音] v0.2.8 构成美学 · 酒馆内播放已加载');
+  console.info('[桃桃 · 余音] v0.2.9 构成美学 · 酒馆内播放已加载');
 })();
