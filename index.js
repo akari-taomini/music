@@ -2582,5 +2582,5 @@
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
   void loadPreferences().catch(() => {});
-  console.info('[桃桃 · 余音] v0.2.5 构成美学 · 酒馆内播放已加载');
+  console.info('[桃桃 · 余音] v0.2.6 构成美学 · 酒馆内播放已加载');
 })();

@@ -140,7 +140,8 @@ function audioUrl(value, base) {
       !['https:', 'http:'].includes(media.protocol)) {
     throw fail('网易云返回的音频地址不属于受支持的 CDN', 502);
   }
-  media.protocol = 'https:';
+  // The browser only sees the local ticket URL. Use the CDN protocol that
+  // NetEase issued so the server does not rewrite a signed source.
   return media;
 }
 
@@ -153,11 +154,15 @@ async function fetchAudio(source, headers, signal) {
   let url = audioUrl(source);
   for (let hop = 0; hop < 4; hop++) {
     const response = await fetch(url, { headers, signal, redirect: 'manual' });
-    if (![301, 302, 303, 307, 308].includes(response.status)) return response;
+    if (![301, 302, 303, 307, 308].includes(response.status)) return { response, url };
     await response.body?.cancel();
     const location = response.headers.get('location');
     if (!location) break;
-    url = audioUrl(location, url);
+    const next = audioUrl(location, url);
+    if (url.protocol === 'https:' && next.protocol === 'http:') {
+      throw fail('网易云音频 CDN 重定向到了非加密地址', 502);
+    }
+    url = next;
   }
   throw fail('网易云音频 CDN 重定向异常', 502);
 }
@@ -174,6 +179,7 @@ async function streamAudio(req, res) {
     requireLogin(state);
     const ticket = state.audio.get(req.params.ticket);
     if (!ticket || Date.now() >= ticket.expires) throw fail('播放地址已过期，请重新点播', 404);
+    if (ticket.refusal) throw fail(ticket.refusal, 403);
 
     const range = req.get('range');
     if (range && !/^bytes=(?:\d{1,15}-\d{0,15}|-\d{1,15})$/.test(range)) throw fail('无效的音频范围', 416);
@@ -183,10 +189,16 @@ async function streamAudio(req, res) {
       ...(range ? { Range: range } : {}),
     };
     const timer = setTimeout(onClose, 15000);
+    let finalUrl;
     try {
-      response = await fetchAudio(ticket.source, headers, controller.signal);
+      ({ response, url: finalUrl } = await fetchAudio(ticket.source, headers, controller.signal));
     } finally {
       clearTimeout(timer);
+    }
+    if (response.status === 403) {
+      ticket.refusal = '网易云音频 CDN 拒绝播放（HTTP 403 · ' + finalUrl.protocol.slice(0, -1).toUpperCase() +
+        ' · ' + finalUrl.hostname + '）';
+      throw fail(ticket.refusal, 403);
     }
     if (response.status === 416) {
       const size = response.headers.get('content-range');
