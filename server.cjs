@@ -33,7 +33,20 @@ function upstreamError(name, error) {
   if (/xeapi public key is missing/i.test(msg)) return fail('网易云 XEAPI 公钥未加载', 502);
   if (/TLS|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN/i.test(msg)) return fail('网易云 '+name+' 网络连接失败（TLS/网络错误）', 502);
   if (error?.status === 504) return fail('网易云 '+name+' 请求超时', 504);
-  return fail('网易云 '+name+' 请求失败'+(Number.isFinite(code)?'（'+code+'）':''), 502);
+  // Report local exceptions without leaking request headers, URLs, cookies or keys.
+  const raw = typeof error === 'string' ? error : typeof b === 'string' ? b : msg;
+  const detail = String(raw || '')
+    .replace(/https?:\/\/[^\s"'<>]+/gi, '[URL]')
+    .replace(/(?:MUSIC_U|MUSIC_A|NMTID|Cookie|Authorization|token|secret|sessionKey|publicKey|deviceId)\s*[:=]\s*[^\s,;]+/gi, '[凭证已隐藏]')
+    .replace(/[A-Za-z0-9_+\/=-]{32,}/g, '[长值已隐藏]')
+    .replace(/[\r\n\t]+/g, ' ')
+    .slice(0, 160);
+  const type = ['TypeError','ReferenceError','RangeError','SyntaxError','Error'].includes(error?.name) ? error.name : '';
+  const errCode = typeof error?.code === 'string' && /^[A-Z_0-9]{2,32}$/.test(error.code) ? error.code : '';
+  const suffix = [type,errCode,detail].filter(Boolean).join('：');
+  const safeFrame = typeof error?.stack === 'string' ? error.stack.split('\n').slice(1).map(line=>line.match(/(?:^|[\\/])((?:request|crypto|song_url_v1|xeapiKey|server)\.(?:js|cjs):\d+:\d+)\)?\s*$/)?.[1]).filter(Boolean).slice(0,3) : [];
+  if (safeFrame.length) console.warn('[余音] 异常位置：'+safeFrame.join(' → '));
+  return fail('网易云 '+name+' 请求失败'+(Number.isFinite(code)?'（'+code+'）':'')+(suffix?'：'+suffix:'（无异常描述）'), 502);
 }
 // v4.41.1 uses XEAPI for song_url_v1. The upstream standalone
 // app initializes its public key, but importing main.js does not.
