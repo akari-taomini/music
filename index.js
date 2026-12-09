@@ -80,7 +80,7 @@
             '<path d="M79-136.8l-3.5 6.1M136.8-79l-6.1 3.5M136.8 79l-6.1-3.5M79 136.8l-3.5-6.1M-79 136.8l3.5-6.1M-136.8 79l6.1-3.5M-136.8-79l6.1 3.5M-79-136.8l3.5 6.1"/>',
           '</g>',
         '</g>',
-        '<g transform="translate(188 538)" opacity="0.52">',
+        '<g class="astro-lunar" transform="translate(188 518)" opacity="0.46">',
           '<line x1="-116" y1="0" x2="116" y2="0" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
           '<circle cx="-84" cy="0" r="5" stroke="var(--art-stroke)" stroke-width="0.75"/>',
           '<path d="M-42-5a5 5 0 0 1 0 10a3.4 5 0 0 0 0-10z" fill="var(--art-accent)" opacity="0.55"/>',
@@ -89,11 +89,11 @@
           '<path d="M42-5a5 5 0 0 0 0 10a3.4 5 0 0 1 0-10z" fill="var(--art-accent)" opacity="0.55"/>',
           '<circle cx="84" cy="0" r="5" stroke="var(--art-stroke)" stroke-width="0.75"/>',
         '</g>',
-        '<g fill="var(--art-accent)" opacity="0.55">',
-          '<circle cx="48" cy="92" r="1.4"/><circle cx="74" cy="114" r="1"/><circle cx="104" cy="102" r="1.3"/>',
-          '<path d="M48 92L74 114L104 102" stroke="var(--art-stroke-soft)" stroke-width="0.5"/>',
-          '<circle cx="322" cy="104" r="1.4"/><circle cx="298" cy="126" r="0.9"/><circle cx="332" cy="144" r="1.1"/>',
-          '<path d="M322 104L298 126L332 144" stroke="var(--art-stroke-soft)" stroke-width="0.5"/>',
+        '<g opacity="0.55">',
+          '<path d="M48 92L74 114L104 102" fill="none" stroke="var(--art-stroke-soft)" stroke-width="0.6"/>',
+          '<path d="M322 104L298 126L332 144" fill="none" stroke="var(--art-stroke-soft)" stroke-width="0.6"/>',
+          '<circle cx="48" cy="92" r="1.4" fill="var(--art-accent)"/><circle cx="74" cy="114" r="1" fill="var(--art-accent)"/><circle cx="104" cy="102" r="1.3" fill="var(--art-accent)"/>',
+          '<circle cx="322" cy="104" r="1.4" fill="var(--art-accent)"/><circle cx="298" cy="126" r="0.9" fill="var(--art-accent)"/><circle cx="332" cy="144" r="1.1" fill="var(--art-accent)"/>',
         '</g>',
       '</g>',
 
@@ -621,6 +621,7 @@
     .panel[data-page="lists"] .art-layer,
     .panel[data-page="queue"] .art-layer { opacity: 0.65; }
     .panel[data-page="now"] .velvet-apex { opacity: 0.28; }
+    .panel[data-page="now"] .astro-lunar { opacity: 0.22; }
     .panel[data-page="lyrics"] .art-layer { opacity: 0.34; }
     .panel.custom-wallpaper .art-layer { opacity: 0.22; }
     .panel[data-page="official"] .art-backdrop { opacity: 0; }
@@ -1643,7 +1644,9 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: radial-gradient(circle, transparent 58%, rgba(0, 0, 0, 0.34) 100%);
+      background:
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.42) 0%, transparent 30%),
+        radial-gradient(circle, transparent 58%, rgba(0, 0, 0, 0.32) 100%);
     }
     .film-hud-top {
       position: absolute;
@@ -1861,18 +1864,29 @@
       flex-wrap: wrap;
       gap: 8px;
     }
+    .now-stage.stage-swap {
+      animation: stage-fade-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes stage-fade-in {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
     .now-switch {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
+      min-height: 32px;
       border: 1px solid var(--line-strong);
       border-radius: 999px;
-      padding: 4px 13px;
+      padding: 5px 14px;
       color: var(--muted);
       background: var(--bg-card);
       font-family: var(--font-serif);
       font-size: 11px;
       letter-spacing: 0.06em;
+      touch-action: manipulation;
+      user-select: none;
     }
     .now-switch:hover { border-color: var(--accent); color: var(--fg); background: var(--accent-soft); }
     .now-switch b { color: var(--accent); font-weight: 600; }
@@ -2545,29 +2559,42 @@
     netease: 'vinyl'
   };
 
-  function getLocalExtSkin() {
-    try {
-      const v = localStorage.getItem(EXT_SKIN_KEY);
-      return EXTENDED_SKINS.has(v) ? v : '';
-    } catch { return ''; }
+  function readStorage(key) {
+    for (const store of [localStorage, sessionStorage]) {
+      try {
+        const v = store.getItem(key);
+        if (v) return v;
+      } catch {}
+    }
+    return '';
   }
+  function writeStorage(key, val) {
+    for (const store of [localStorage, sessionStorage]) {
+      try {
+        if (val) store.setItem(key, val);
+        else store.removeItem(key);
+      } catch {}
+    }
+  }
+  let memExtSkin = (() => {
+    const v = readStorage(EXT_SKIN_KEY);
+    return EXTENDED_SKINS.has(v) ? v : '';
+  })();
+  let memStagePref = (() => {
+    const v = readStorage(STAGE_MODE_KEY);
+    return STAGE_MODES.includes(v) ? v : 'auto';
+  })();
+  let stageJustSwapped = false;
+
+  function getLocalExtSkin() { return memExtSkin; }
   function setLocalExtSkin(v) {
-    try {
-      if (EXTENDED_SKINS.has(v)) localStorage.setItem(EXT_SKIN_KEY, v);
-      else localStorage.removeItem(EXT_SKIN_KEY);
-    } catch {}
+    memExtSkin = EXTENDED_SKINS.has(v) ? v : '';
+    writeStorage(EXT_SKIN_KEY, memExtSkin);
   }
-  function getStagePref() {
-    try {
-      const v = localStorage.getItem(STAGE_MODE_KEY);
-      return STAGE_MODES.includes(v) ? v : 'auto';
-    } catch { return 'auto'; }
-  }
+  function getStagePref() { return memStagePref; }
   function setStagePref(v) {
-    try {
-      if (STAGE_MODES.includes(v)) localStorage.setItem(STAGE_MODE_KEY, v);
-      else localStorage.removeItem(STAGE_MODE_KEY);
-    } catch {}
+    memStagePref = STAGE_MODES.includes(v) ? v : 'auto';
+    writeStorage(STAGE_MODE_KEY, memStagePref === 'auto' ? '' : memStagePref);
   }
 
   let pref = {};
@@ -3366,8 +3393,13 @@
 
     const isPlaying = !audio.paused;
     const stageMode = getActiveStageMode();
+    const stageEl = buildStage(stageMode, isPlaying, posNum);
+    if (stageJustSwapped) {
+      stageEl.classList.add('stage-swap');
+      stageJustSwapped = false;
+    }
     body.append(
-      buildStage(stageMode, isPlaying, posNum),
+      stageEl,
       node('div', 'now-title', current.name),
       node('div', 'now-artist', current.artist || 'Unknown Artist')
     );
@@ -3377,11 +3409,14 @@
     actions.append(button('词页 · Lyrics ↗', () => switchTab('lyrics'), 'now-switch'));
     const modeBtn = node('button', 'now-switch');
     modeBtn.type = 'button';
-    modeBtn.title = '点击切换播放载体形态（6种风格随心换）';
+    modeBtn.title = '点一下切换播放载体形态（6种风格循环）';
     modeBtn.innerHTML = '形态 · <b>' + (STAGE_LABELS[stageMode] || stageMode) + '</b> ↻';
-    modeBtn.addEventListener('click', () => {
-      const nextMode = STAGE_MODES[(STAGE_MODES.indexOf(stageMode) + 1) % STAGE_MODES.length];
+    modeBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const idx = STAGE_MODES.indexOf(stageMode);
+      const nextMode = STAGE_MODES[(idx >= 0 ? idx + 1 : 0) % STAGE_MODES.length];
       setStagePref(nextMode);
+      stageJustSwapped = true;
       renderView();
     });
     actions.append(modeBtn);
@@ -4094,5 +4129,5 @@
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
   void loadPreferences().catch(() => {});
-  console.info('[桃桃 · 余音] v0.2.11 六大主题 × 六大载体形态已加载');
+  console.info('[桃桃 · 余音] v0.2.11 六大主题 × 六大载体形态（精修版）已加载');
 })();
