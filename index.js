@@ -8,7 +8,7 @@
   host.style.cssText = 'position:fixed!important;inset:0!important;width:auto!important;height:auto!important;display:block!important;z-index:2147483647!important;pointer-events:none!important;isolation:isolate!important;transform:none!important;overflow:visible!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;max-width:none!important;max-height:none!important';
   const root = host.attachShadow({ mode: 'open' });
 
-  // Ultra-lightweight static SVG paper grain (rendered once, zero runtime blur/filter cost)
+  // Ultra-lightweight static SVG grain texture (cached once, zero runtime blur/filter cost)
   const GRAIN_SVG = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.048'/%3E%3C/svg%3E\")";
 
   // Unified editorial hairline SVG icon set
@@ -26,72 +26,60 @@
     ball: '<svg class="ball-svg" viewBox="0 0 38 38" fill="none" aria-hidden="true"><circle class="ball-halo" cx="19" cy="19" r="16.2" stroke="var(--accent)" stroke-width="0.65" opacity="0.35"/><circle class="ball-orbit" cx="19" cy="19" r="13.5" stroke="currentColor" stroke-width="0.85" stroke-dasharray="2.4 3.6"/><circle class="ball-inner" cx="19" cy="19" r="9.2" stroke="var(--line-strong)" stroke-width="0.65"/><circle class="ball-iris" cx="19" cy="19" r="4.1" fill="var(--accent)"/><circle cx="19" cy="19" r="1.45" fill="var(--bg)"/><circle class="ball-sat" cx="28.6" cy="9.4" r="1.45" fill="var(--accent)"/></svg>'
   };
 
-  // Cohesive, intentional architectural & celestial SVG backgrounds (no stray lines)
+  // Dedicated, cohesive architectural & artistic SVG backdrops for every theme
+  // Inactive theme layers are display:none so the browser only paints the active artwork.
   const BACKDROP_SVG = [
     '<svg class="art-backdrop" viewBox="0 0 376 632" preserveAspectRatio="xMidYMid slice" aria-hidden="true">',
-      // Layer 1: Bookplate Frame + Corner Crop Marks (shared across themes, ultra-clean order)
+      // Shared Bookplate Frame + Corner Registration Marks
       '<g class="art-frame" fill="none">',
         '<rect x="9" y="9" width="358" height="614" stroke="var(--frame-line)" stroke-width="0.7"/>',
-        // Four editorial corner registration brackets
         '<path d="M9 22V9h13M354 9h13v13M9 610v13h13M354 623h13v-13" stroke="var(--frame-mark)" stroke-width="1.05"/>',
-        // Tiny top/bottom center diamonds
         '<polygon points="188,6.5 190.5,9 188,11.5 185.5,9" fill="var(--accent)" opacity="0.55"/>',
         '<polygon points="188,620.5 190.5,623 188,625.5 185.5,623" fill="var(--accent)" opacity="0.45"/>',
       '</g>',
 
-      // Layer 2: Daytime Paper Theme — Gallery Cloister Arches & Rose Window Silhouette
-      '<g class="art-paper" fill="none">',
-        // Soft geometric Rose Window tucked harmoniously in top-right behind header/banner
+      // 1. Paper Gallery (纸本画廊 — Cloister Arches & Rose Window)
+      '<g class="art-layer art-paper" fill="none">',
         '<g transform="translate(324 104)" opacity="0.62">',
           '<circle r="76" stroke="var(--art-stroke)" stroke-width="0.75"/>',
           '<circle r="66" stroke="var(--art-stroke)" stroke-width="0.5" stroke-dasharray="1.8 4.2"/>',
           '<circle r="44" stroke="var(--art-stroke)" stroke-width="0.6"/>',
           '<circle r="18" stroke="var(--art-accent)" stroke-width="0.75" opacity="0.45"/>',
-          // 8-fold architectural rosette petals
           '<path d="M0-66V66M-66 0H66M-46.7-46.7L46.7 46.7M46.7-46.7L-46.7 46.7" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
           '<circle cx="-46.7" cy="46.7" r="2.2" fill="var(--art-accent)" opacity="0.45"/>',
-          // Two delicate Klein-blue swallows gliding along the rose-window rim
           '<path d="M-54 32 Q-46 25 -38 30 Q-45 31 -48 37 Q-48 32 -54 32 Z" fill="var(--art-accent)" opacity="0.55"/>',
           '<path d="M-36 46 Q-30 41 -24 44 Q-29 45 -31 49 Q-31 46 -36 46 Z" fill="var(--art-accent)" opacity="0.38"/>',
         '</g>',
-        // Subtle Classical Gallery Colonnade Arches anchored cleanly at the lower margin
         '<g opacity="0.58">',
           '<path d="M18 623V462A64 64 0 0 1 146 462V623" stroke="var(--art-stroke)" stroke-width="0.75"/>',
           '<path d="M30 623V465A52 52 0 0 1 134 465V623" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
           '<path d="M124 623V486A64 64 0 0 1 252 486V623" stroke="var(--art-stroke-soft)" stroke-width="0.65"/>',
           '<path d="M230 623V462A64 64 0 0 1 358 462V623" stroke="var(--art-stroke)" stroke-width="0.75"/>',
           '<path d="M242 623V465A52 52 0 0 1 346 465V623" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          // Horizon baseline & tiny architectural keystone dots
           '<line x1="18" y1="462" x2="358" y2="462" stroke="var(--art-stroke-soft)" stroke-width="0.5" stroke-dasharray="2 4"/>',
           '<circle cx="82" cy="398" r="1.8" fill="var(--art-accent)" opacity="0.45"/>',
           '<circle cx="294" cy="398" r="1.8" fill="var(--art-accent)" opacity="0.45"/>',
         '</g>',
-        // Delicate right-edge vernier scale (orderly, architectural, stays in margin)
         '<g stroke="var(--art-stroke)" stroke-width="0.6" opacity="0.45">',
           '<path d="M361 196h6M363 212h4M363 228h4M363 244h4M361 260h6M363 276h4M363 292h4M363 308h4M361 324h6"/>',
         '</g>',
       '</g>',
 
-      // Layer 3: Nocturne Astrolabe Theme — Moonlit Celestial Sphere & Lunar Phases
-      '<g class="art-astrolabe" fill="none">',
-        // Centered celestial astrolabe ring (aligns harmoniously with Now Playing stage)
+      // 2. Nocturne Astrolabe (暗夜星穹 — Celestial Sphere & Lunar Phases)
+      '<g class="art-layer art-astrolabe" fill="none">',
         '<g transform="translate(188 264)" opacity="0.72">',
           '<circle r="158" stroke="var(--art-stroke)" stroke-width="0.75" stroke-dasharray="1.8 5.2"/>',
           '<circle r="144" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
           '<circle r="112" stroke="var(--art-stroke)" stroke-width="0.65"/>',
-          // Ecliptic tilted orbit ellipse
           '<ellipse rx="152" ry="54" transform="rotate(-24)" stroke="var(--art-stroke-soft)" stroke-width="0.65"/>',
           '<ellipse rx="152" ry="54" transform="rotate(24)" stroke="var(--art-stroke-soft)" stroke-width="0.45" stroke-dasharray="2 4"/>',
-          // Sacred geometry inscribed hexagram / double triangle
           '<polygon points="0,-112 97,56 -97,56" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
           '<polygon points="0,112 97,-56 -97,-56" stroke="var(--art-stroke-soft)" stroke-width="0.4" opacity="0.7"/>',
-          // 12 zodiacal hairline ticks around outer circle
           '<g stroke="var(--art-accent)" stroke-width="0.75" opacity="0.48">',
             '<path d="M0-158v7M0 151v7M-158 0h7M151 0h7"/>',
             '<path d="M79-136.8l-3.5 6.1M136.8-79l-6.1 3.5M136.8 79l-6.1-3.5M79 136.8l-3.5-6.1M-79 136.8l3.5-6.1M-136.8 79l6.1-3.5M-136.8-79l6.1 3.5M-79-136.8l3.5 6.1"/>',
           '</g>',
         '</g>',
-        // Subtle 5-phase lunar sequence anchored cleanly near bottom border
         '<g transform="translate(188 532)" opacity="0.52">',
           '<line x1="-116" y1="0" x2="116" y2="0" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
           '<circle cx="-84" cy="0" r="5" stroke="var(--art-stroke)" stroke-width="0.75"/>',
@@ -101,12 +89,124 @@
           '<path d="M42-5a5 5 0 0 0 0 10a3.4 5 0 0 1 0-10z" fill="var(--art-accent)" opacity="0.55"/>',
           '<circle cx="84" cy="0" r="5" stroke="var(--art-stroke)" stroke-width="0.75"/>',
         '</g>',
-        // Subtle constellation stars in upper sky corners
         '<g fill="var(--art-accent)" opacity="0.55">',
           '<circle cx="48" cy="96" r="1.4"/><circle cx="74" cy="118" r="1"/><circle cx="104" cy="106" r="1.3"/>',
           '<path d="M48 96L74 118L104 106" stroke="var(--art-stroke-soft)" stroke-width="0.5"/>',
           '<circle cx="322" cy="108" r="1.4"/><circle cx="298" cy="130" r="0.9"/><circle cx="332" cy="148" r="1.1"/>',
           '<path d="M322 108L298 130L332 148" stroke="var(--art-stroke-soft)" stroke-width="0.5"/>',
+        '</g>',
+      '</g>',
+
+      // 3. Celadon Song Pavilion (冷玉青瓷 — Moon Gate, Distant Ink Peaks & Water Ripples)
+      '<g class="art-layer art-celadon" fill="none">',
+        // Song-dynasty moon-gate lattice tucked in upper right
+        '<g transform="translate(306 122)" opacity="0.62">',
+          '<circle r="74" stroke="var(--art-stroke)" stroke-width="0.8"/>',
+          '<circle r="64" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          // Minimalist wooden lattice mullions inside moon gate
+          '<line x1="-64" y1="-18" x2="64" y2="-18" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          '<line x1="-64" y1="22" x2="64" y2="22" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          '<line x1="-22" y1="-60" x2="-22" y2="60" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          '<line x1="22" y1="-60" x2="22" y2="60" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          // Tiny vermilion-jade seal square accent
+          '<rect x="-54" y="42" width="11" height="16" stroke="var(--art-accent)" stroke-width="0.8" opacity="0.65"/>',
+          '<line x1="-48.5" y1="45" x2="-48.5" y2="55" stroke="var(--art-accent)" stroke-width="0.7" opacity="0.55"/>',
+        '</g>',
+        // Layered distant ink-wash mountain contours & tranquil water ripples at bottom
+        '<g opacity="0.66">',
+          '<path d="M10 536 Q 88 474 166 516 T 366 492" stroke="var(--art-stroke)" stroke-width="0.85"/>',
+          '<path d="M10 558 Q 112 512 204 544 T 366 528" stroke="var(--art-stroke-soft)" stroke-width="0.7"/>',
+          '<path d="M10 582 Q 146 548 258 574 T 366 562" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          // Gentle concentric water ripples on lower left
+          '<ellipse cx="96" cy="596" rx="54" ry="8" stroke="var(--art-accent)" stroke-width="0.6" opacity="0.38"/>',
+          '<ellipse cx="96" cy="596" rx="30" ry="4.5" stroke="var(--art-accent)" stroke-width="0.5" opacity="0.28"/>',
+        '</g>',
+        // Delicate ice-crackle celadon glaze hint on top-left margin
+        '<path d="M10 176 L38 194 L26 226 M38 194 L62 186" stroke="var(--art-stroke-soft)" stroke-width="0.55" opacity="0.55"/>',
+      '</g>',
+
+      // 4. Velvet Baroque Gothic (暗红丝绒 — Pointed Cathedral Lancet Arch, Filigree & Starburst)
+      '<g class="art-layer art-velvet" fill="none">',
+        // Tall symmetrical Gothic lancet arch framing the entire panel gracefully
+        '<g opacity="0.68">',
+          '<path d="M24 622 V236 Q24 88 188 30 Q352 88 352 236 V622" stroke="var(--art-stroke)" stroke-width="0.8"/>',
+          '<path d="M36 622 V240 Q36 104 188 48 Q340 104 340 240 V622" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          // Top trefoil & four-point baroque star at apex
+          '<circle cx="188" cy="108" r="24" stroke="var(--art-stroke)" stroke-width="0.65"/>',
+          '<path d="M188 76 L191.5 104.5 L220 108 L191.5 111.5 L188 140 L184.5 111.5 L156 108 L184.5 104.5 Z" stroke="var(--art-accent)" stroke-width="0.65" opacity="0.55"/>',
+          '<circle cx="188" cy="108" r="2.2" fill="var(--art-accent)" opacity="0.7"/>',
+        '</g>',
+        // Symmetrical thorn-and-diamond baroque crest near lower margin
+        '<g transform="translate(188 548)" opacity="0.58">',
+          '<path d="M-112 0 Q-56 -22 0 0 Q56 -22 112 0" stroke="var(--art-stroke)" stroke-width="0.7"/>',
+          '<path d="M-112 0 Q-56 22 0 0 Q56 22 112 0" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          '<polygon points="0,-14 9,0 0,14 -9,0" stroke="var(--art-accent)" stroke-width="0.75" opacity="0.7"/>',
+          '<circle cx="0" cy="0" r="2.2" fill="var(--art-accent)" opacity="0.75"/>',
+          '<circle cx="-56" cy="0" r="1.5" fill="var(--art-accent)" opacity="0.5"/>',
+          '<circle cx="56" cy="0" r="1.5" fill="var(--art-accent)" opacity="0.5"/>',
+        '</g>',
+      '</g>',
+
+      // 5. Summer Peach Glasshouse (盛夏白桃 — Sunlit Water Ripples & Conservatory Arch)
+      '<g class="art-layer art-peach" fill="none">',
+        // Concentric sunlit pool ripples & sparkling water-light stars in upper right
+        '<g transform="translate(314 114)" opacity="0.68">',
+          '<circle r="86" stroke="var(--art-stroke-soft)" stroke-width="0.7"/>',
+          '<circle r="64" stroke="var(--art-stroke)" stroke-width="0.75"/>',
+          '<circle r="42" stroke="var(--art-accent)" stroke-width="0.65" stroke-dasharray="2.4 4.2" opacity="0.55"/>',
+          '<circle r="20" stroke="var(--art-accent)" stroke-width="0.75" opacity="0.45"/>',
+          // Four-point sunlight glints on water
+          '<path d="M-56 38 L-54 44 L-48 46 L-54 48 L-56 54 L-58 48 L-64 46 L-58 44 Z" fill="var(--art-accent)" opacity="0.45"/>',
+          '<path d="M-24 66 L-23 69.5 L-19.5 70.5 L-23 71.5 L-24 75 L-25 71.5 L-28.5 70.5 L-25 69.5 Z" fill="var(--art-accent)" opacity="0.35"/>',
+        '</g>',
+        // Airy glass conservatory botanical fan arch + gentle peach leaf silhouettes at bottom
+        '<g opacity="0.62">',
+          '<path d="M22 622 A166 144 0 0 1 354 622" stroke="var(--art-stroke)" stroke-width="0.75"/>',
+          '<path d="M52 622 A136 116 0 0 1 324 622" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          '<line x1="188" y1="478" x2="188" y2="622" stroke="var(--art-stroke-soft)" stroke-width="0.5"/>',
+          '<line x1="106" y1="504" x2="188" y2="622" stroke="var(--art-stroke-soft)" stroke-width="0.45"/>',
+          '<line x1="270" y1="504" x2="188" y2="622" stroke="var(--art-stroke-soft)" stroke-width="0.45"/>',
+          // Delicate paired peach leaf contour on lower left
+          '<path d="M44 574 Q64 552 92 560 Q76 582 44 574 Z" stroke="var(--art-accent)" stroke-width="0.7" opacity="0.5"/>',
+          '<path d="M44 574 Q68 566 86 562" stroke="var(--art-accent)" stroke-width="0.45" opacity="0.4"/>',
+          '<circle cx="188" cy="478" r="2.2" fill="var(--art-accent)" opacity="0.5"/>',
+        '</g>',
+      '</g>',
+
+      // 6. Silver Halide 35mm Film (银盐胶片 — Viewfinder Split-Prism, Rule of Thirds & Sprockets)
+      '<g class="art-layer art-film" fill="none">',
+        // Subtle 35mm sprocket perforations tucked inside left & right margins
+        '<g stroke="var(--art-stroke)" stroke-width="0.6" opacity="0.42">',
+          '<rect x="13" y="88" width="5" height="9" rx="1"/><rect x="13" y="138" width="5" height="9" rx="1"/>',
+          '<rect x="13" y="188" width="5" height="9" rx="1"/><rect x="13" y="238" width="5" height="9" rx="1"/>',
+          '<rect x="13" y="288" width="5" height="9" rx="1"/><rect x="13" y="338" width="5" height="9" rx="1"/>',
+          '<rect x="13" y="388" width="5" height="9" rx="1"/><rect x="13" y="438" width="5" height="9" rx="1"/>',
+          '<rect x="13" y="488" width="5" height="9" rx="1"/><rect x="13" y="538" width="5" height="9" rx="1"/>',
+          '<rect x="358" y="88" width="5" height="9" rx="1"/><rect x="358" y="138" width="5" height="9" rx="1"/>',
+          '<rect x="358" y="188" width="5" height="9" rx="1"/><rect x="358" y="238" width="5" height="9" rx="1"/>',
+          '<rect x="358" y="288" width="5" height="9" rx="1"/><rect x="358" y="338" width="5" height="9" rx="1"/>',
+          '<rect x="358" y="388" width="5" height="9" rx="1"/><rect x="358" y="438" width="5" height="9" rx="1"/>',
+          '<rect x="358" y="488" width="5" height="9" rx="1"/><rect x="358" y="538" width="5" height="9" rx="1"/>',
+        '</g>',
+        // Ultra-faint rule-of-thirds photography grid
+        '<g stroke="var(--art-stroke-soft)" stroke-width="0.5" stroke-dasharray="2 6" opacity="0.65">',
+          '<line x1="130" y1="54" x2="130" y2="578"/><line x1="246" y1="54" x2="246" y2="578"/>',
+          '<line x1="26" y1="224" x2="350" y2="224"/><line x1="26" y1="408" x2="350" y2="408"/>',
+        '</g>',
+        // Central Rangefinder Split-Prism & Exposure Scale
+        '<g transform="translate(188 264)" opacity="0.62">',
+          '<circle r="134" stroke="var(--art-stroke-soft)" stroke-width="0.6"/>',
+          '<circle r="44" stroke="var(--art-stroke)" stroke-width="0.7"/>',
+          '<line x1="-44" y1="0" x2="44" y2="0" stroke="var(--art-stroke)" stroke-width="0.55" stroke-dasharray="2 3"/>',
+          // Viewfinder crop brackets
+          '<path d="M-86-68v-14h14M72-82h14v14M-86 68v14h14M72 82h14v-14" stroke="var(--art-stroke)" stroke-width="0.8"/>',
+          '<circle cx="86" cy="-82" r="2.2" fill="var(--art-accent)" opacity="0.85"/>',
+        '</g>',
+        // Bottom exposure meter scale ( -2 · -1 · 0 · +1 · +2 )
+        '<g transform="translate(188 542)" opacity="0.55">',
+          '<line x1="-76" y1="0" x2="76" y2="0" stroke="var(--art-stroke-soft)" stroke-width="0.6"/>',
+          '<path d="M-76-4v8M-38-3v6M0-5v10M38-3v6M76-4v8" stroke="var(--art-stroke)" stroke-width="0.75"/>',
+          '<polygon points="0,-9 3,-5 -3,-5" fill="var(--art-accent)" opacity="0.85"/>',
         '</g>',
       '</g>',
     '</svg>'
@@ -125,7 +225,7 @@
       --bg: #f3f0e8;
       --bg-elevated: rgba(243, 240, 232, 0.92);
       --bg-surface: rgba(27, 29, 34, 0.028);
-      --bg-card: rgba(255, 254, 250, 0.56);
+      --bg-card: rgba(255, 254, 250, 0.58);
       --fg: #1a1c22;
       --muted: #696b73;
       --faint: rgba(26, 28, 34, 0.42);
@@ -137,7 +237,6 @@
       --accent-fg: #f6f4ee;
       --soft: rgba(26, 28, 34, 0.048);
       --error: #b8332a;
-      /* Soft afternoon window-light wash + gentle ivory vignette */
       --veil:
         linear-gradient(128deg, rgba(255, 253, 247, 0.72) 0%, rgba(255, 253, 247, 0) 42%),
         radial-gradient(ellipse 75% 48% at 88% 8%, rgba(26, 63, 216, 0.065), transparent 65%),
@@ -169,7 +268,6 @@
       --accent-fg: #111219;
       --soft: rgba(237, 234, 244, 0.06);
       --error: #e89090;
-      /* Atmospheric moonlit violet-slate fog (inspired by Saudade & obsidian depth) */
       --veil:
         radial-gradient(ellipse 80% 54% at 20% 14%, rgba(132, 124, 176, 0.22), transparent 62%),
         radial-gradient(ellipse 74% 58% at 86% 78%, rgba(82, 92, 134, 0.19), transparent 64%),
@@ -184,7 +282,128 @@
       --panel-shadow: 0 26px 64px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(237, 234, 244, 0.14);
     }
 
-    /* ========== Theme 3: Tavern Editorial (跟随酒馆构成) ========== */
+    /* ========== Theme 3: Celadon Song Pavilion (冷玉青瓷 · 雨过天青) ========== */
+    :host([data-skin="celadon"]) {
+      --bg: #eaf0ed;
+      --bg-elevated: rgba(234, 240, 237, 0.93);
+      --bg-surface: rgba(25, 44, 42, 0.032);
+      --bg-card: rgba(249, 253, 251, 0.6);
+      --fg: #1b2b29;
+      --muted: #607470;
+      --faint: rgba(27, 43, 41, 0.42);
+      --line: rgba(27, 43, 41, 0.12);
+      --line-strong: rgba(27, 43, 41, 0.28);
+      --accent: #246a68;
+      --accent-soft: rgba(36, 106, 104, 0.09);
+      --accent-glow: rgba(36, 106, 104, 0.18);
+      --accent-fg: #f3f8f6;
+      --soft: rgba(27, 43, 41, 0.05);
+      --error: #b34238;
+      --veil:
+        linear-gradient(138deg, rgba(252, 255, 253, 0.74) 0%, rgba(252, 255, 253, 0) 45%),
+        radial-gradient(ellipse 76% 52% at 85% 12%, rgba(82, 152, 146, 0.11), transparent 64%),
+        radial-gradient(ellipse 84% 50% at 18% 92%, rgba(126, 160, 150, 0.16), transparent 68%);
+      --frame-line: rgba(27, 43, 41, 0.095);
+      --frame-mark: rgba(36, 106, 104, 0.42);
+      --art-stroke: rgba(27, 43, 41, 0.155);
+      --art-stroke-soft: rgba(27, 43, 41, 0.085);
+      --art-accent: #246a68;
+      --ball-bg: rgba(235, 241, 238, 0.96);
+      --panel-shadow: 0 22px 58px rgba(18, 36, 34, 0.16), 0 2px 10px rgba(18, 36, 34, 0.06);
+    }
+
+    /* ========== Theme 4: Velvet Baroque Gothic (暗红丝绒 · 哥特鎏金) ========== */
+    :host([data-skin="velvet"]) {
+      --bg: #130c0f;
+      --bg-elevated: rgba(19, 12, 15, 0.94);
+      --bg-surface: rgba(240, 228, 218, 0.036);
+      --bg-card: rgba(34, 19, 24, 0.56);
+      --fg: #f2e8df;
+      --muted: #9e8a87;
+      --faint: rgba(242, 232, 223, 0.38);
+      --line: rgba(212, 175, 122, 0.15);
+      --line-strong: rgba(212, 175, 122, 0.34);
+      --accent: #d4af7a;
+      --accent-soft: rgba(212, 175, 122, 0.12);
+      --accent-glow: rgba(176, 48, 66, 0.28);
+      --accent-fg: #170d10;
+      --soft: rgba(242, 232, 223, 0.06);
+      --error: #e87a7a;
+      --veil:
+        radial-gradient(ellipse 76% 52% at 50% 10%, rgba(146, 34, 52, 0.26), transparent 64%),
+        radial-gradient(ellipse 72% 54% at 85% 84%, rgba(112, 24, 42, 0.22), transparent 66%),
+        radial-gradient(ellipse 56% 42% at 18% 72%, rgba(212, 175, 122, 0.075), transparent 64%),
+        linear-gradient(180deg, rgba(28, 14, 19, 0.5) 0%, rgba(13, 8, 10, 0.88) 100%);
+      --frame-line: rgba(212, 175, 122, 0.12);
+      --frame-mark: rgba(212, 175, 122, 0.5);
+      --art-stroke: rgba(212, 175, 122, 0.19);
+      --art-stroke-soft: rgba(212, 175, 122, 0.095);
+      --art-accent: #d4af7a;
+      --ball-bg: rgba(21, 13, 16, 0.95);
+      --panel-shadow: 0 28px 66px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(212, 175, 122, 0.18);
+    }
+
+    /* ========== Theme 5: Summer Peach Glasshouse (盛夏白桃 · 晴昼涟漪) ========== */
+    :host([data-skin="peach"]) {
+      --bg: #faf2f0;
+      --bg-elevated: rgba(250, 242, 240, 0.93);
+      --bg-surface: rgba(58, 34, 38, 0.028);
+      --bg-card: rgba(255, 251, 250, 0.68);
+      --fg: #2f2023;
+      --muted: #8a7074;
+      --faint: rgba(47, 32, 35, 0.4);
+      --line: rgba(168, 96, 106, 0.14);
+      --line-strong: rgba(168, 96, 106, 0.3);
+      --accent: #d45d6e;
+      --accent-soft: rgba(212, 93, 110, 0.095);
+      --accent-glow: rgba(212, 93, 110, 0.18);
+      --accent-fg: #fff8f7;
+      --soft: rgba(212, 93, 110, 0.055);
+      --error: #c73848;
+      --veil:
+        linear-gradient(132deg, rgba(255, 252, 251, 0.78) 0%, rgba(255, 252, 251, 0) 46%),
+        radial-gradient(ellipse 76% 52% at 88% 12%, rgba(244, 152, 162, 0.18), transparent 64%),
+        radial-gradient(ellipse 84% 52% at 14% 90%, rgba(248, 198, 174, 0.22), transparent 68%);
+      --frame-line: rgba(168, 96, 106, 0.11);
+      --frame-mark: rgba(212, 93, 110, 0.46);
+      --art-stroke: rgba(168, 96, 106, 0.18);
+      --art-stroke-soft: rgba(168, 96, 106, 0.095);
+      --art-accent: #d45d6e;
+      --ball-bg: rgba(252, 245, 243, 0.96);
+      --panel-shadow: 0 22px 58px rgba(84, 38, 46, 0.14), 0 2px 10px rgba(84, 38, 46, 0.05);
+    }
+
+    /* ========== Theme 6: Silver Halide 35mm Film (银盐胶片 · 暗房取景) ========== */
+    :host([data-skin="film"]) {
+      --bg: #141517;
+      --bg-elevated: rgba(20, 21, 23, 0.94);
+      --bg-surface: rgba(240, 242, 245, 0.035);
+      --bg-card: rgba(30, 32, 36, 0.58);
+      --fg: #edf0f2;
+      --muted: #8b9098;
+      --faint: rgba(237, 240, 242, 0.36);
+      --line: rgba(237, 240, 242, 0.12);
+      --line-strong: rgba(237, 240, 242, 0.28);
+      --accent: #e05a3a;
+      --accent-soft: rgba(224, 90, 58, 0.13);
+      --accent-glow: rgba(224, 90, 58, 0.24);
+      --accent-fg: #fdf9f7;
+      --soft: rgba(237, 240, 242, 0.06);
+      --error: #f0745a;
+      --veil:
+        radial-gradient(ellipse 76% 52% at 50% 42%, rgba(255, 255, 255, 0.05), transparent 66%),
+        radial-gradient(ellipse 68% 48% at 88% 10%, rgba(224, 90, 58, 0.08), transparent 60%),
+        linear-gradient(180deg, rgba(26, 28, 31, 0.5) 0%, rgba(14, 15, 17, 0.88) 100%);
+      --frame-line: rgba(237, 240, 242, 0.1);
+      --frame-mark: rgba(237, 240, 242, 0.42);
+      --art-stroke: rgba(237, 240, 242, 0.16);
+      --art-stroke-soft: rgba(237, 240, 242, 0.08);
+      --art-accent: #e05a3a;
+      --ball-bg: rgba(20, 21, 23, 0.95);
+      --panel-shadow: 0 26px 64px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(237, 240, 242, 0.12);
+    }
+
+    /* ========== Theme 7: Tavern Editorial (跟随酒馆构成) ========== */
     :host([data-skin="tavern"]) {
       --bg: var(--SmartThemeBlurTintColor, #1e1f26);
       --bg-elevated: var(--SmartThemeBlurTintColor, #1e1f26);
@@ -211,7 +430,7 @@
       --panel-shadow: 0 22px 54px rgba(0, 0, 0, 0.36);
     }
 
-    /* ========== Theme 4: Crimson Editorial Paper (复古朱砂纸本) ========== */
+    /* ========== Theme 8: Crimson Editorial Paper (复古朱砂纸本) ========== */
     :host([data-skin="netease"]) {
       --bg: #f6f2eb;
       --bg-elevated: rgba(246, 242, 235, 0.93);
@@ -329,7 +548,7 @@
       50% { opacity: 0.65; transform: scale(1.03); }
     }
 
-    /* ========== Dialog Panel & Contextual Architectural Backdrop ========== */
+    /* ========== Dialog Panel & Theme-Specific Art Backdrops ========== */
     .panel::backdrop { background: rgba(10, 11, 18, 0.34); }
     .panel {
       pointer-events: auto !important;
@@ -399,7 +618,7 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* Intentional Architectural & Celestial Backdrop */
+    /* Exclusive active-layer rendering (zero wasted rasterization for inactive themes) */
     .art-backdrop {
       position: absolute !important;
       inset: 0;
@@ -408,26 +627,26 @@
       z-index: 0 !important;
       pointer-events: none;
       overflow: hidden;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.3s ease;
     }
-    .art-paper { opacity: 1; transition: opacity 0.35s ease; }
-    .art-astrolabe { opacity: 0; transition: opacity 0.35s ease; }
-    :host([data-skin="astrolabe"]) .art-paper { opacity: 0; }
-    :host([data-skin="astrolabe"]) .art-astrolabe { opacity: 1; }
-    .panel.custom-wallpaper .art-paper,
-    .panel.custom-wallpaper .art-astrolabe { opacity: 0.22; }
+    .art-layer { display: none; }
+    :host([data-skin="paper"]) .art-paper,
+    :host([data-skin="tavern"]) .art-paper,
+    :host([data-skin="netease"]) .art-paper,
+    :host(:not([data-skin])) .art-paper { display: inline; }
+    :host([data-skin="astrolabe"]) .art-astrolabe { display: inline; }
+    :host([data-skin="celadon"]) .art-celadon { display: inline; }
+    :host([data-skin="velvet"]) .art-velvet { display: inline; }
+    :host([data-skin="peach"]) .art-peach { display: inline; }
+    :host([data-skin="film"]) .art-film { display: inline; }
 
-    /* Context-aware backdrop breathing: quieter on list views, richer on stage */
-    .panel[data-page="home"] .art-paper,
-    .panel[data-page="search"] .art-paper,
-    .panel[data-page="lists"] .art-paper,
-    .panel[data-page="queue"] .art-paper { opacity: 0.68; }
-    :host([data-skin="astrolabe"]) .panel[data-page="home"] .art-astrolabe,
-    :host([data-skin="astrolabe"]) .panel[data-page="search"] .art-astrolabe,
-    :host([data-skin="astrolabe"]) .panel[data-page="lists"] .art-astrolabe,
-    :host([data-skin="astrolabe"]) .panel[data-page="queue"] .art-astrolabe { opacity: 0.52; }
-    .panel[data-page="lyrics"] .art-paper,
-    :host([data-skin="astrolabe"]) .panel[data-page="lyrics"] .art-astrolabe { opacity: 0.35; }
+    /* Context-aware backdrop breathing: quieter on lists, richer on Now Playing stage */
+    .panel[data-page="home"] .art-layer,
+    .panel[data-page="search"] .art-layer,
+    .panel[data-page="lists"] .art-layer,
+    .panel[data-page="queue"] .art-layer { opacity: 0.65; }
+    .panel[data-page="lyrics"] .art-layer { opacity: 0.34; }
+    .panel.custom-wallpaper .art-layer { opacity: 0.22; }
     .panel[data-page="official"] .art-backdrop { opacity: 0; }
 
     /* ========== Editorial Masthead Header ========== */
@@ -560,7 +779,6 @@
       text-transform: uppercase;
     }
 
-    /* Pill button with subtle editorial dot */
     .primary {
       display: inline-flex;
       align-items: center;
@@ -910,7 +1128,6 @@
       display: grid;
       place-items: center;
     }
-    /* Minimalist 3-bar equalizer for active track (pure GPU transform) */
     .eq {
       display: inline-flex;
       align-items: flex-end;
@@ -1148,7 +1365,6 @@
       place-items: center;
       cursor: pointer;
     }
-    /* Subtle ambient radial stage halo behind vinyl */
     .record-stage::before {
       content: '';
       position: absolute;
@@ -1161,7 +1377,6 @@
     }
     .record-stage.is-playing::before { opacity: 0.9; }
 
-    /* Precision Concentric Astrolabe & Plumb Overlay */
     .stage-geo {
       position: absolute;
       inset: -5%;
@@ -1180,7 +1395,6 @@
       will-change: transform;
     }
 
-    /* Editorial Vinyl Disc with Fine Grooves + Cover Plate */
     .record {
       position: relative;
       width: 68%;
@@ -1210,7 +1424,6 @@
       border: 1.5px solid rgba(255, 255, 255, 0.16);
       display: block;
     }
-    /* Central precision spindle eye */
     .record::after {
       content: '';
       position: absolute;
@@ -1223,7 +1436,6 @@
       pointer-events: none;
     }
 
-    /* Sculpted Geometric Tonearm */
     .record-needle {
       position: absolute;
       right: 2%;
@@ -1391,7 +1603,6 @@
       padding: 8px 13px 8px;
       background: var(--bg-elevated);
     }
-    /* Live 1.5px hairline progress indicator along top edge of mini bar */
     .mini-progress {
       position: absolute;
       top: -1px;
@@ -1487,7 +1698,6 @@
     .mini .mini-play:hover, .mini .mini-queue:hover { border-color: var(--accent); background: var(--accent-soft); }
     .mini .mini-play svg, .mini .mini-queue svg { width: 13px; height: 13px; }
 
-    /* Full Controls (Surveyor's Timeline + Sculpted Transport) */
     .full-controls { display: none; }
     .panel[data-page="now"] .player,
     .panel[data-page="lyrics"] .player {
@@ -1639,7 +1849,7 @@
       transform: rotate(45deg);
     }
 
-    /* ========== Visual Settings View (Theme Swatches + Pills + Toggle Switch) ========== */
+    /* ========== Visual Settings View (9 Curated Theme Cards + Pills + Switch) ========== */
     .settings { display: grid; gap: 11px; padding-top: 2px; }
     .settings-group-label {
       font-family: var(--font-serif);
@@ -1658,10 +1868,11 @@
       align-items: center;
       gap: 8px;
       text-align: left;
-      padding: 8px 10px;
+      padding: 8px 9px;
       border: 1px solid var(--line);
       border-radius: 3px;
       background: var(--bg-card);
+      position: relative;
     }
     .skin-card.full-span { grid-column: 1 / -1; }
     .skin-card:hover { border-color: var(--line-strong); background: var(--soft); }
@@ -1671,27 +1882,43 @@
     }
     .skin-swatch {
       flex-shrink: 0;
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       border: 1px solid var(--line-strong);
       position: relative;
       overflow: hidden;
     }
     .skin-swatch.sw-auto { background: linear-gradient(135deg, #f3f0e8 50%, #111219 50%); }
-    .skin-swatch.sw-paper { background: radial-gradient(circle at 62% 38%, #1a3fd8 24%, #f3f0e8 26%); }
-    .skin-swatch.sw-astrolabe { background: radial-gradient(circle at 62% 38%, #cbc6f0 24%, #111219 26%); }
+    .skin-swatch.sw-paper { background: radial-gradient(circle at 62% 38%, #1a3fd8 26%, #f3f0e8 28%); }
+    .skin-swatch.sw-astrolabe { background: radial-gradient(circle at 62% 38%, #cbc6f0 26%, #111219 28%); }
+    .skin-swatch.sw-celadon { background: radial-gradient(circle at 62% 38%, #246a68 26%, #eaf0ed 28%); }
+    .skin-swatch.sw-velvet { background: radial-gradient(circle at 62% 38%, #d4af7a 26%, #331019 28%); }
+    .skin-swatch.sw-peach { background: radial-gradient(circle at 62% 38%, #d45d6e 26%, #faf2f0 28%); }
+    .skin-swatch.sw-film { background: radial-gradient(circle at 62% 38%, #e05a3a 26%, #16171a 28%); }
     .skin-swatch.sw-tavern { background: linear-gradient(135deg, var(--SmartThemeBlurTintColor, #333) 50%, var(--SmartThemeQuoteColor, #9fb4ff) 50%); }
-    .skin-swatch.sw-netease { background: radial-gradient(circle at 62% 38%, #bf3028 24%, #f6f2eb 26%); }
+    .skin-swatch.sw-netease { background: radial-gradient(circle at 62% 38%, #bf3028 26%, #f6f2eb 28%); }
     .skin-card-text { min-width: 0; flex: 1; }
     .skin-card-text strong {
-      display: block;
+      display: flex;
+      align-items: center;
+      gap: 4px;
       font-family: var(--font-serif);
       font-size: 12px;
       font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .skin-badge {
+      font-family: var(--font-mono);
+      font-size: 7.5px;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 0 3px;
+      line-height: 1.3;
+      flex-shrink: 0;
     }
     .skin-card-text small {
       display: block;
@@ -1817,7 +2044,7 @@
         '<button class="back icon-btn" hidden aria-label="返回" title="返回">', ICONS.back, '</button>',
         '<div class="head-brand"><span class="head-vol">VOL.01</span><strong>余音 · ECHO</strong></div>',
         '<span class="account">未登录</span>',
-        '<button class="theme-toggle icon-btn" aria-label="切换纸本/暗夜主题" title="切换纸本 / 暗夜星盘">', ICONS.moon, '</button>',
+        '<button class="theme-toggle icon-btn" aria-label="切换昼夜主题" title="切换昼夜主题">', ICONS.moon, '</button>',
         '<button class="settings-entry icon-btn" hidden aria-label="设置" title="设置">', ICONS.settings, '</button>',
         '<button class="close icon-btn" aria-label="收起" title="收起">', ICONS.close, '</button>',
       '</header>',
@@ -1859,18 +2086,56 @@
   const ball = $('.ball'), panel = $('.panel'), body = $('.body'), audio = new Audio();
   audio.preload = 'metadata';
 
+  // Theme registry & seamless backward-compatible persistence
+  const EXT_SKIN_KEY = 'taomini-music-ext-skin-v1';
+  const BUILTIN_SKINS = new Set(['auto', 'paper', 'astrolabe', 'tavern', 'netease']);
+  const EXTENDED_SKINS = new Set(['celadon', 'velvet', 'peach', 'film']);
+  const DARK_SKINS = new Set(['astrolabe', 'velvet', 'film']);
+  const SKIN_LABELS = {
+    paper: '纸本画廊',
+    astrolabe: '暗夜星穹',
+    celadon: '冷玉青瓷',
+    velvet: '暗红丝绒',
+    peach: '盛夏白桃',
+    film: '银盐胶片',
+    tavern: '跟随酒馆',
+    netease: '复古朱砂'
+  };
+
+  function getLocalExtSkin() {
+    try {
+      const v = localStorage.getItem(EXT_SKIN_KEY);
+      return EXTENDED_SKINS.has(v) ? v : '';
+    } catch { return ''; }
+  }
+  function setLocalExtSkin(v) {
+    try {
+      if (EXTENDED_SKINS.has(v)) localStorage.setItem(EXT_SKIN_KEY, v);
+      else localStorage.removeItem(EXT_SKIN_KEY);
+    } catch {}
+  }
+
   let pref = {};
   let settingsLoad = null, settingsWrites = Promise.resolve();
   audio.volume = 1;
 
+  function getSkinMode() {
+    if (EXTENDED_SKINS.has(pref.skinMode)) return pref.skinMode;
+    const localExt = getLocalExtSkin();
+    if (localExt) return localExt;
+    return pref.skinMode || 'auto';
+  }
+
   function getSkin() {
-    if (pref.skinMode && pref.skinMode !== 'auto') return pref.skinMode;
+    const m = getSkinMode();
+    if (m && m !== 'auto') return m;
     const hour = new Date().getHours();
     return hour >= 6 && hour < 18 ? 'paper' : 'astrolabe';
   }
 
   function applySkin() {
     const skin = getSkin();
+    const m = getSkinMode();
     host.dataset.skin = skin;
     try {
       const font = getComputedStyle(document.body).fontFamily;
@@ -1885,10 +2150,10 @@
     }
     const toggleBtn = $('.theme-toggle');
     if (toggleBtn) {
-      const isNight = skin === 'astrolabe';
+      const isNight = DARK_SKINS.has(skin);
       toggleBtn.innerHTML = isNight ? ICONS.sun : ICONS.moon;
-      const skinLabel = { paper: '纸本画廊', astrolabe: '暗夜星穹', tavern: '跟随酒馆', netease: '复古朱砂' }[skin] || skin;
-      toggleBtn.title = '当前：' + skinLabel + (!pref.skinMode || pref.skinMode === 'auto' ? '（自动日夜）' : '（手动）') + ' · 点击切换';
+      const skinLabel = SKIN_LABELS[skin] || skin;
+      toggleBtn.title = '当前：' + skinLabel + (m === 'auto' ? '（自动日夜）' : '（手动）') + ' · 点击切换昼夜';
     }
   }
   applySkin();
@@ -2029,6 +2294,36 @@
     return settingsWrites;
   }
 
+  // Unified skin setter: instant apply + server sync + graceful local fallback if old server.cjs is running
+  function selectSkin(val) {
+    if (BUILTIN_SKINS.has(val)) {
+      setLocalExtSkin('');
+      pref = { ...pref, skinMode: val };
+      applySkin();
+      if (opened && tab === 'settings') renderView();
+      void savePreferences({ skinMode: val });
+      return;
+    }
+    if (!EXTENDED_SKINS.has(val)) return;
+    setLocalExtSkin(val);
+    pref = { ...pref, skinMode: val };
+    applySkin();
+    if (opened && tab === 'settings') renderView();
+    const task = settingsWrites.then(async () => {
+      try {
+        await loadPreferences();
+        const { settings } = await api('settings/save', { patch: { skinMode: val } });
+        if (!dead) {
+          setLocalExtSkin('');
+          applyPreferences(settings, false);
+        }
+      } catch {
+        // Older server.cjs only whitelists original 5 skins; local persistence already kept it safely.
+      }
+    });
+    settingsWrites = task.catch(() => {});
+  }
+
   // Ball positioning & dragging
   function position(x, y, dock = '') {
     const width = dock ? 18 : 38;
@@ -2142,7 +2437,7 @@
   listen(document, 'visibilitychange', syncTimedSkin);
   listen(window, 'focus', syncTimedSkin);
   listen($('.theme-toggle'), 'click', () => {
-    void savePreferences(() => ({ skinMode: getSkin() === 'astrolabe' ? 'paper' : 'astrolabe' }));
+    selectSkin(DARK_SKINS.has(getSkin()) ? 'paper' : 'astrolabe');
   });
 
   listen($('.close'), 'click', () => toggle(false));
@@ -2480,7 +2775,6 @@
     stage.title = '点击查看词页';
     stage.addEventListener('click', () => switchTab('lyrics'));
 
-    // Precision Concentric Astrolabe & Orbiting Swallows (completely ordered, no random strokes)
     const geo = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     geo.setAttribute('viewBox', '0 0 240 240');
     geo.setAttribute('class', 'stage-geo' + (isPlaying ? ' playing' : ''));
@@ -2489,9 +2783,7 @@
         '<circle cx="120" cy="120" r="110" stroke="var(--line-strong)" stroke-width="0.7" stroke-dasharray="2.2 4.8"/>',
         '<circle cx="120" cy="120" r="99" stroke="var(--line)" stroke-width="0.6"/>',
         '<polygon points="120,21 205.7,169.5 34.3,169.5" stroke="var(--line)" stroke-width="0.5" opacity="0.65"/>',
-        // Four cardinal vernier marks
         '<path d="M120 6v8M120 226v8M6 120h8M226 120h8" stroke="var(--accent)" stroke-width="0.95"/>',
-        // Two minimal orbiting swallows
         '<path d="M191 44 Q198 37 206 42 Q199 43 196 49 Q196 44 191 44 Z" fill="var(--accent)"/>',
         '<path d="M49 196 Q42 203 34 198 Q41 197 44 191 Q44 196 49 196 Z" fill="var(--accent)" opacity="0.7"/>',
         '<g fill="var(--faint)" font-family="Georgia,serif" font-size="7.2" text-anchor="middle">',
@@ -2508,7 +2800,6 @@
     disc.append(cover);
     stage.append(disc);
 
-    // Sculpted Minimalist Tonearm
     const needle = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     needle.setAttribute('viewBox', '0 0 80 112');
     needle.setAttribute('class', 'record-needle' + (isPlaying ? ' playing' : ''));
@@ -2802,7 +3093,6 @@
     if (fill) void fillPlaylist(p);
   }
 
-  // Parse lyrics + optional bilingual translation timestamps
   function parseLrcList(raw) {
     const out = [];
     for (const line of String(raw || '').split(/\r?\n/)) {
@@ -2861,30 +3151,34 @@
 
   function renderSettings() {
     const box = node('div', 'settings');
-    const currentSkinMode = pref.skinMode || 'auto';
+    const currentSkinMode = getSkinMode();
     const currentLevel = pref.level || 'standard';
 
-    // Visual theme swatch cards (strictly preserving backend skinMode values)
     const skinGrid = node('div', 'skin-grid');
     const skinOptions = [
-      ['auto', '自动日夜', '06:00 纸本 · 18:00 星穹', 'sw-auto', true],
-      ['paper', '纸本画廊', '拱廊窗光 · 克莱因蓝', 'sw-paper', false],
-      ['astrolabe', '暗夜星穹', '月雾天体仪 · 银白', 'sw-astrolabe', false],
-      ['tavern', '跟随酒馆', '自适应酒馆主题色', 'sw-tavern', false],
-      ['netease', '复古朱砂', '暖纸红印 · 书册风', 'sw-netease', false]
+      ['auto', '自动日夜', '06:00 纸本画廊 · 18:00 暗夜星穹', 'sw-auto', true, ''],
+      ['paper', '纸本画廊', '拱廊窗光 · 克莱因蓝', 'sw-paper', false, ''],
+      ['astrolabe', '暗夜星穹', '月雾天体仪 · 银白', 'sw-astrolabe', false, ''],
+      ['celadon', '冷玉青瓷', '天青轩窗 · 山水留白', 'sw-celadon', false, 'NEW'],
+      ['velvet', '暗红丝绒', '哥特尖拱 · 鎏金酒红', 'sw-velvet', false, 'NEW'],
+      ['peach', '盛夏白桃', '晴昼涟漪 · 玻璃温室', 'sw-peach', false, 'NEW'],
+      ['film', '银盐胶片', '取景裂像 · 暗房朱橙', 'sw-film', false, 'NEW'],
+      ['tavern', '跟随酒馆', '自适应酒馆主题色', 'sw-tavern', false, ''],
+      ['netease', '复古朱砂', '暖纸红印 · 书册风', 'sw-netease', false, '']
     ];
-    for (const [val, title, desc, swCls, span] of skinOptions) {
+    for (const [val, title, desc, swCls, span, badge] of skinOptions) {
       const card = node('button', 'skin-card' + (span ? ' full-span' : '') + (currentSkinMode === val ? ' active' : ''));
       card.type = 'button';
       const sw = node('span', 'skin-swatch ' + swCls);
       const txt = node('span', 'skin-card-text');
-      txt.append(node('strong', '', title), node('small', '', desc));
+      const strong = node('strong', '', title);
+      if (badge) strong.append(node('span', 'skin-badge', badge));
+      txt.append(strong, node('small', '', desc));
       card.append(sw, txt);
-      card.addEventListener('click', () => void savePreferences({ skinMode: val }));
+      card.addEventListener('click', () => selectSkin(val));
       skinGrid.append(card);
     }
 
-    // Custom wallpaper uploader
     const wallpaper = node('input', 'wallpaper-file');
     wallpaper.type = 'file';
     wallpaper.accept = 'image/*';
@@ -2911,14 +3205,12 @@
       }
     });
 
-    // Segmented Audio Quality pills
     const segGroup = node('div', 'seg-group');
     for (const [val, label] of [['standard', '标准'], ['higher', '较高'], ['exhigh', '极高'], ['lossless', '无损']]) {
       const b = button(label, () => void savePreferences({ level: val }), 'seg-btn' + (currentLevel === val ? ' active' : ''));
       segGroup.append(b);
     }
 
-    // Styled Toggle Switch for listening history sync
     const syncRow = node('label', 'toggle-row');
     const sync = node('input');
     sync.type = 'checkbox';
@@ -2928,7 +3220,7 @@
 
     box.append(
       node('p', 'meta-tag', '[ ACCOUNT · ' + profile.name + ' ]'),
-      node('div', 'settings-group-label', '视觉主题（顶栏日月图标可快速切换昼夜）'),
+      node('div', 'settings-group-label', '视觉主题典藏（顶栏日月图标可快速切换昼夜）'),
       skinGrid,
       node('div', 'settings-group-label', '自定义背景图'),
       wallpaper,
@@ -3216,5 +3508,5 @@
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
   void loadPreferences().catch(() => {});
-  console.info('[桃桃 · 余音] v0.2.11 拱廊与星穹典藏皮肤已加载');
+  console.info('[桃桃 · 余音] v0.2.11 六大典藏主题皮肤已加载');
 })();
