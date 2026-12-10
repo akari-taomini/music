@@ -23,7 +23,8 @@
     moon: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d="M12.4 9.9A5.2 5.2 0 0 1 6.1 3.6a5.4 5.4 0 1 0 6.3 6.3z"/><circle cx="11.6" cy="4.2" r="0.8" fill="currentColor" stroke="none"/></svg>',
     back: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square" aria-hidden="true"><path d="M10.1 3.2L5.3 8l4.8 4.8"/></svg>',
     close: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" aria-hidden="true"><path d="M3.8 3.8l8.4 8.4M12.2 3.8l-8.4 8.4"/></svg>',
-    ball: '<svg class="ball-svg" viewBox="0 0 38 38" fill="none" aria-hidden="true"><circle class="ball-halo" cx="19" cy="19" r="16.2" stroke="var(--accent)" stroke-width="0.65" opacity="0.35"/><circle class="ball-orbit" cx="19" cy="19" r="13.5" stroke="currentColor" stroke-width="0.85" stroke-dasharray="2.4 3.6"/><circle class="ball-inner" cx="19" cy="19" r="9.2" stroke="var(--line-strong)" stroke-width="0.65"/><circle class="ball-iris" cx="19" cy="19" r="4.1" fill="var(--accent)"/><circle cx="19" cy="19" r="1.45" fill="var(--bg)"/><circle class="ball-sat" cx="28.6" cy="9.4" r="1.45" fill="var(--accent)"/></svg>'
+    search: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="7.2" cy="7.2" r="4.6"/><path d="M10.7 10.7L14 14" stroke-linecap="square"/></svg>',
+    refresh: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.4-3.5M13 2.8v2.6h-2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
 
   // Dedicated, cohesive architectural & artistic SVG backdrops for every theme
@@ -38,134 +39,176 @@
         '<polygon points="188,620.5 190.5,623 188,625.5 185.5,623" fill="var(--accent)" opacity="0.45"/>',
       '</g>',
 
-      // 1. Paper Gallery (纸本画廊 — Cloister Arches & Rose Window)
+      // 1. Paper Gallery (纸本画廊 — 12-Petal Gothic Rose Window, Klein Swallows & Fluted Colonnade)
       '<g class="art-layer art-paper" fill="none">',
-        '<g transform="translate(324 104)" opacity="0.62">',
-          '<circle r="76" stroke="var(--art-stroke)" stroke-width="0.75"/>',
-          '<circle r="66" stroke="var(--art-stroke)" stroke-width="0.5" stroke-dasharray="1.8 4.2"/>',
-          '<circle r="44" stroke="var(--art-stroke)" stroke-width="0.6"/>',
-          '<circle r="18" stroke="var(--art-accent)" stroke-width="0.75" opacity="0.45"/>',
-          '<path d="M0-66V66M-66 0H66M-46.7-46.7L46.7 46.7M46.7-46.7L-46.7 46.7" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          '<circle cx="-46.7" cy="46.7" r="2.2" fill="var(--art-accent)" opacity="0.45"/>',
-          '<path d="M-54 32 Q-46 25 -38 30 Q-45 31 -48 37 Q-48 32 -54 32 Z" fill="var(--art-accent)" opacity="0.55"/>',
-          '<path d="M-36 46 Q-30 41 -24 44 Q-29 45 -31 49 Q-31 46 -36 46 Z" fill="var(--art-accent)" opacity="0.38"/>',
+        '<g transform="translate(322 104)" opacity="0.64">',
+          '<circle r="78" stroke="var(--art-stroke)" stroke-width="0.78"/>',
+          '<circle r="72" stroke="var(--art-stroke-soft)" stroke-width="0.5"/>',
+          '<circle r="48" stroke="var(--art-stroke)" stroke-width="0.58"/>',
+          '<circle r="20" stroke="var(--art-accent)" stroke-width="0.75" opacity="0.48"/>',
+          '<circle r="9" stroke="var(--art-accent)" stroke-width="0.55" opacity="0.38"/>',
+          '<path d="M20.0 0.0L72.0 0.0 M17.3 10.0L62.4 36.0 M10.0 17.3L36.0 62.4 M0.0 20.0L0.0 72.0 M-10.0 17.3L-36.0 62.4 M-17.3 10.0L-62.4 36.0 M-20.0 0.0L-72.0 0.0 M-17.3 -10.0L-62.4 -36.0 M-10.0 -17.3L-36.0 -62.4 M-0.0 -20.0L-0.0 -72.0 M10.0 -17.3L36.0 -62.4 M17.3 -10.0L62.4 -36.0" stroke="var(--art-stroke-soft)" stroke-width="0.5"/><path d="M48.0 1.7Q67.6 18.1 42.4 22.5 M40.7 25.4Q49.5 49.5 25.4 40.7 M22.5 42.4Q18.1 67.6 1.7 48.0 M-1.7 48.0Q-18.1 67.6 -22.5 42.4 M-25.4 40.7Q-49.5 49.5 -40.7 25.4 M-42.4 22.5Q-67.6 18.1 -48.0 1.7 M-48.0 -1.7Q-67.6 -18.1 -42.4 -22.5 M-40.7 -25.4Q-49.5 -49.5 -25.4 -40.7 M-22.5 -42.4Q-18.1 -67.6 -1.7 -48.0 M1.7 -48.0Q18.1 -67.6 22.5 -42.4 M25.4 -40.7Q49.5 -49.5 40.7 -25.4 M42.4 -22.5Q67.6 -18.1 48.0 -1.7" stroke="var(--art-stroke)" stroke-width="0.68"/><circle cx="60.9" cy="16.3" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/><circle cx="44.5" cy="44.5" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/><circle cx="16.3" cy="60.9" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/><circle cx="-16.3" cy="60.9" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/><circle cx="-44.5" cy="44.5" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/><circle cx="-60.9" cy="16.3" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/><circle cx="-60.9" cy="-16.3" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/><circle cx="-44.5" cy="-44.5" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/><circle cx="-16.3" cy="-60.9" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/><circle cx="16.3" cy="-60.9" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/><circle cx="44.5" cy="-44.5" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/><circle cx="60.9" cy="-16.3" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          // Three sculpted Klein-blue swallows in flight with forked tails
+          '<path d="M-64 28 C-56 20 -46 21 -39 27 C-46 27 -50 31 -52 38 C-54 32 -57 29 -64 28 Z M-46 28 L-37 33 L-43 29" fill="var(--art-accent)" opacity="0.6"/>',
+          '<path d="M-42 48 C-36 42 -29 43 -24 47 C-29 47 -32 50 -33 55 C-35 51 -37 49 -42 48 Z" fill="var(--art-accent)" opacity="0.44"/>',
+          '<path d="M-76 46 C-72 42 -66 43 -63 46 C-66 46 -68 48 -69 51 C-70 48 -72 47 -76 46 Z" fill="var(--art-accent)" opacity="0.34"/>',
         '</g>',
+        // Classical Gallery Colonnade Arches with Capitals & Archivolts
         '<g opacity="0.58">',
-          '<path d="M18 623V462A64 64 0 0 1 146 462V623" stroke="var(--art-stroke)" stroke-width="0.75"/>',
-          '<path d="M30 623V465A52 52 0 0 1 134 465V623" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          '<path d="M18 623V460A64 64 0 0 1 146 460V623" stroke="var(--art-stroke)" stroke-width="0.78"/>',
+          '<path d="M26 623V462A56 56 0 0 1 138 462V623" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
           '<path d="M124 623V486A64 64 0 0 1 252 486V623" stroke="var(--art-stroke-soft)" stroke-width="0.65"/>',
-          '<path d="M230 623V462A64 64 0 0 1 358 462V623" stroke="var(--art-stroke)" stroke-width="0.75"/>',
-          '<path d="M242 623V465A52 52 0 0 1 346 465V623" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          '<line x1="18" y1="462" x2="358" y2="462" stroke="var(--art-stroke-soft)" stroke-width="0.5" stroke-dasharray="2 4"/>',
-          '<circle cx="82" cy="398" r="1.8" fill="var(--art-accent)" opacity="0.45"/>',
-          '<circle cx="294" cy="398" r="1.8" fill="var(--art-accent)" opacity="0.45"/>',
+          '<path d="M230 623V460A64 64 0 0 1 358 460V623" stroke="var(--art-stroke)" stroke-width="0.78"/>',
+          '<path d="M238 623V462A56 56 0 0 1 350 462V623" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          // Fluted pillar capitals & entablature hairline
+          '<path d="M14 460h18M134 460h22M220 460h22M344 460h18" stroke="var(--art-stroke)" stroke-width="0.7"/>',
+          '<line x1="18" y1="454" x2="358" y2="454" stroke="var(--art-stroke-soft)" stroke-width="0.48" stroke-dasharray="2 4"/>',
+          '<polygon points="82,392 85,396 82,400 79,396" fill="var(--art-accent)" opacity="0.45"/>',
+          '<polygon points="294,392 297,396 294,400 291,396" fill="var(--art-accent)" opacity="0.45"/>',
         '</g>',
+        // Precision right-edge architectural vernier scale
         '<g stroke="var(--art-stroke)" stroke-width="0.6" opacity="0.45">',
-          '<path d="M361 196h6M363 212h4M363 228h4M363 244h4M361 260h6M363 276h4M363 292h4M363 308h4M361 324h6"/>',
+          '<path d="M359 196h8M362 208h5M362 220h5M362 232h5M362 244h5M359 256h8M362 268h5M362 280h5M362 292h5M362 304h5M359 316h8"/>',
         '</g>',
       '</g>',
 
-      // 2. Nocturne Astrolabe (暗夜星穹 — Celestial Sphere & Lunar Phases)
+      // 2. Nocturne Astrolabe (暗夜星穹 — Engraved 36-Tick Armillary Sphere & Lunar Crest)
       '<g class="art-layer art-astrolabe" fill="none">',
         '<g transform="translate(188 264)" opacity="0.62">',
-          '<circle r="158" stroke="var(--art-stroke)" stroke-width="0.75" stroke-dasharray="1.8 5.2"/>',
-          '<circle r="144" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          '<circle r="112" stroke="var(--art-stroke)" stroke-width="0.65"/>',
-          '<ellipse rx="152" ry="54" transform="rotate(-24)" stroke="var(--art-stroke-soft)" stroke-width="0.65"/>',
-          '<ellipse rx="152" ry="54" transform="rotate(24)" stroke="var(--art-stroke-soft)" stroke-width="0.45" stroke-dasharray="2 4"/>',
-          '<polygon points="0,-112 97,56 -97,56" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          '<polygon points="0,112 97,-56 -97,-56" stroke="var(--art-stroke-soft)" stroke-width="0.4" opacity="0.7"/>',
-          '<g stroke="var(--art-accent)" stroke-width="0.75" opacity="0.48">',
-            '<path d="M0-158v7M0 151v7M-158 0h7M151 0h7"/>',
-            '<path d="M79-136.8l-3.5 6.1M136.8-79l-6.1 3.5M136.8 79l-6.1-3.5M79 136.8l-3.5-6.1M-79 136.8l3.5-6.1M-136.8 79l6.1-3.5M-136.8-79l6.1 3.5M-79-136.8l3.5 6.1"/>',
-          '</g>',
+          '<circle r="158" stroke="var(--art-stroke)" stroke-width="0.75"/>',
+          '<circle r="150" stroke="var(--art-stroke-soft)" stroke-width="0.5" stroke-dasharray="1.8 4.8"/>',
+          '<circle r="114" stroke="var(--art-stroke)" stroke-width="0.68"/>',
+          '<circle r="108" stroke="var(--art-stroke-soft)" stroke-width="0.45"/>',
+          '<path d="M150.0 0.0L158.0 0.0 M151.7 26.7L155.6 27.4 M144.7 52.7L148.5 54.0 M129.9 75.0L136.8 79.0 M118.0 99.0L121.0 101.6 M99.0 118.0L101.6 121.0 M75.0 129.9L79.0 136.8 M52.7 144.7L54.0 148.5 M26.7 151.7L27.4 155.6 M0.0 150.0L0.0 158.0 M-26.7 151.7L-27.4 155.6 M-52.7 144.7L-54.0 148.5 M-75.0 129.9L-79.0 136.8 M-99.0 118.0L-101.6 121.0 M-118.0 99.0L-121.0 101.6 M-129.9 75.0L-136.8 79.0 M-144.7 52.7L-148.5 54.0 M-151.7 26.7L-155.6 27.4 M-150.0 0.0L-158.0 0.0 M-151.7 -26.7L-155.6 -27.4 M-144.7 -52.7L-148.5 -54.0 M-129.9 -75.0L-136.8 -79.0 M-118.0 -99.0L-121.0 -101.6 M-99.0 -118.0L-101.6 -121.0 M-75.0 -129.9L-79.0 -136.8 M-52.7 -144.7L-54.0 -148.5 M-26.7 -151.7L-27.4 -155.6 M-0.0 -150.0L-0.0 -158.0 M26.7 -151.7L27.4 -155.6 M52.7 -144.7L54.0 -148.5 M75.0 -129.9L79.0 -136.8 M99.0 -118.0L101.6 -121.0 M118.0 -99.0L121.0 -101.6 M129.9 -75.0L136.8 -79.0 M144.7 -52.7L148.5 -54.0 M151.7 -26.7L155.6 -27.4" stroke="var(--art-accent)" stroke-width="0.65" opacity="0.45"/>',
+          '<ellipse rx="154" ry="52" transform="rotate(-24)" stroke="var(--art-stroke-soft)" stroke-width="0.68"/>',
+          '<ellipse rx="154" ry="52" transform="rotate(24)" stroke="var(--art-stroke-soft)" stroke-width="0.48" stroke-dasharray="2 4"/>',
+          '<polygon points="0,-114 98.7,57 -98.7,57" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          '<polygon points="0,114 98.7,-57 -98.7,-57" stroke="var(--art-stroke-soft)" stroke-width="0.42" opacity="0.7"/>',
+          '<circle cx="139" cy="-62" r="2.6" fill="var(--art-accent)" opacity="0.68"/>',
+          '<circle cx="-132" cy="70" r="1.8" fill="#ffffff" opacity="0.52"/>',
         '</g>',
-        '<g class="astro-lunar" transform="translate(188 518)" opacity="0.46">',
-          '<line x1="-116" y1="0" x2="116" y2="0" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          '<circle cx="-84" cy="0" r="5" stroke="var(--art-stroke)" stroke-width="0.75"/>',
-          '<path d="M-42-5a5 5 0 0 1 0 10a3.4 5 0 0 0 0-10z" fill="var(--art-accent)" opacity="0.55"/>',
-          '<circle cx="0" cy="0" r="6.5" stroke="var(--art-accent)" stroke-width="0.8"/>',
-          '<circle cx="0" cy="0" r="3.6" fill="var(--art-accent)" opacity="0.7"/>',
-          '<path d="M42-5a5 5 0 0 0 0 10a3.4 5 0 0 1 0-10z" fill="var(--art-accent)" opacity="0.55"/>',
-          '<circle cx="84" cy="0" r="5" stroke="var(--art-stroke)" stroke-width="0.75"/>',
+        '<g class="astro-lunar" transform="translate(188 518)" opacity="0.48">',
+          '<line x1="-120" y1="0" x2="120" y2="0" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          '<circle cx="-86" cy="0" r="5" stroke="var(--art-stroke)" stroke-width="0.75"/>',
+          '<path d="M-43-5a5 5 0 0 1 0 10a3.4 5 0 0 0 0-10z" fill="var(--art-accent)" opacity="0.58"/>',
+          '<circle cx="0" cy="0" r="7" stroke="var(--art-accent)" stroke-width="0.8"/>',
+          '<circle cx="0" cy="0" r="3.8" fill="var(--art-accent)" opacity="0.72"/>',
+          '<path d="M43-5a5 5 0 0 0 0 10a3.4 5 0 0 1 0-10z" fill="var(--art-accent)" opacity="0.58"/>',
+          '<circle cx="86" cy="0" r="5" stroke="var(--art-stroke)" stroke-width="0.75"/>',
         '</g>',
-        '<g opacity="0.55">',
-          '<path d="M48 92L74 114L104 102" fill="none" stroke="var(--art-stroke-soft)" stroke-width="0.6"/>',
-          '<path d="M322 104L298 126L332 144" fill="none" stroke="var(--art-stroke-soft)" stroke-width="0.6"/>',
-          '<circle cx="48" cy="92" r="1.4" fill="var(--art-accent)"/><circle cx="74" cy="114" r="1" fill="var(--art-accent)"/><circle cx="104" cy="102" r="1.3" fill="var(--art-accent)"/>',
-          '<circle cx="322" cy="104" r="1.4" fill="var(--art-accent)"/><circle cx="298" cy="126" r="0.9" fill="var(--art-accent)"/><circle cx="332" cy="144" r="1.1" fill="var(--art-accent)"/>',
+        '<g opacity="0.58">',
+          '<path d="M44 92L72 114L104 100L124 116" fill="none" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          '<path d="M330 98L302 120L334 142" fill="none" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          '<circle cx="44" cy="92" r="1.4" fill="var(--art-accent)"/><circle cx="72" cy="114" r="1.1" fill="var(--art-accent)"/><circle cx="104" cy="100" r="1.3" fill="var(--art-accent)"/><circle cx="124" cy="116" r="0.9" fill="var(--art-accent)"/>',
+          '<circle cx="330" cy="98" r="1.4" fill="var(--art-accent)"/><circle cx="302" cy="120" r="1" fill="var(--art-accent)"/><circle cx="334" cy="142" r="1.2" fill="var(--art-accent)"/>',
         '</g>',
       '</g>',
 
-      // 3. Celadon Song Pavilion (冷玉青瓷 — Moon Gate, Distant Ink Peaks & Water Ripples)
+      // 3. Celadon Song Scroll (天青汝瓷 — Baimiao Plum Blossom Branch, Ink-Wash Peaks & Ru Ice-Crackle)
       '<g class="art-layer art-celadon" fill="none">',
-        '<g transform="translate(306 122)" opacity="0.62">',
-          '<circle r="74" stroke="var(--art-stroke)" stroke-width="0.8"/>',
-          '<circle r="64" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          '<line x1="-64" y1="-18" x2="64" y2="-18" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          '<line x1="-64" y1="22" x2="64" y2="22" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          '<line x1="-22" y1="-60" x2="-22" y2="60" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          '<line x1="22" y1="-60" x2="22" y2="60" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          '<rect x="-54" y="42" width="11" height="16" stroke="var(--art-accent)" stroke-width="0.8" opacity="0.65"/>',
-          '<line x1="-48.5" y1="45" x2="-48.5" y2="55" stroke="var(--art-accent)" stroke-width="0.7" opacity="0.55"/>',
+        '<defs>',
+          '<linearGradient id="tm-celadon-mtn1" x1="0" y1="0" x2="0" y2="1">',
+            '<stop offset="0%" stop-color="#5a7f8a" stop-opacity="0.16"/>',
+            '<stop offset="100%" stop-color="#5a7f8a" stop-opacity="0"/>',
+          '</linearGradient>',
+          '<linearGradient id="tm-celadon-mtn2" x1="0" y1="0" x2="0" y2="1">',
+            '<stop offset="0%" stop-color="#365963" stop-opacity="0.12"/>',
+            '<stop offset="100%" stop-color="#365963" stop-opacity="0"/>',
+          '</linearGradient>',
+        '</defs>',
+        // Pale Song full moon & fine calligraphic baimiao plum branch sweeping in from upper-right
+        '<g opacity="0.72">',
+          '<circle cx="306" cy="108" r="44" fill="rgba(255,255,255,0.44)" stroke="var(--art-stroke-soft)" stroke-width="0.65"/>',
+          // Gnarled plum twig & side shoots
+          '<path d="M367 74 Q336 92 308 106 Q278 122 238 144 M314 102 Q302 82 288 70 M282 118 Q266 112 252 104 M262 130 Q274 146 286 156" stroke="var(--art-stroke)" stroke-width="1.05" stroke-linecap="round"/>',
+          // Three delicate 5-petal baimiao plum blossoms + unopened buds
+          '<path d="M294.0 114.0 C303.5 106.0 306.1 116.6 294.0 114.0 Z" fill="rgba(255,255,255,0.58)" stroke="var(--art-accent)" stroke-width="0.72"/><path d="M294.0 114.0 C304.5 120.6 295.3 126.3 294.0 114.0 Z" fill="rgba(255,255,255,0.58)" stroke="var(--art-accent)" stroke-width="0.72"/><path d="M294.0 114.0 C291.0 126.0 282.7 119.0 294.0 114.0 Z" fill="rgba(255,255,255,0.58)" stroke="var(--art-accent)" stroke-width="0.72"/><path d="M294.0 114.0 C281.6 114.9 285.7 104.8 294.0 114.0 Z" fill="rgba(255,255,255,0.58)" stroke="var(--art-accent)" stroke-width="0.72"/><path d="M294.0 114.0 C289.4 102.5 300.2 103.3 294.0 114.0 Z" fill="rgba(255,255,255,0.58)" stroke="var(--art-accent)" stroke-width="0.72"/><line x1="294.0" y1="114.0" x2="298.7" y2="115.9" stroke="#b64b3c" stroke-width="0.45"/><circle cx="298.7" cy="115.9" r="0.75" fill="#b64b3c"/><line x1="294.0" y1="114.0" x2="293.6" y2="119.0" stroke="#b64b3c" stroke-width="0.45"/><circle cx="293.6" cy="119.0" r="0.75" fill="#b64b3c"/><line x1="294.0" y1="114.0" x2="289.1" y2="115.2" stroke="#b64b3c" stroke-width="0.45"/><circle cx="289.1" cy="115.2" r="0.75" fill="#b64b3c"/><line x1="294.0" y1="114.0" x2="291.3" y2="109.7" stroke="#b64b3c" stroke-width="0.45"/><circle cx="291.3" cy="109.7" r="0.75" fill="#b64b3c"/><line x1="294.0" y1="114.0" x2="297.2" y2="110.1" stroke="#b64b3c" stroke-width="0.45"/><circle cx="297.2" cy="110.1" r="0.75" fill="#b64b3c"/><circle cx="294.0" cy="114.0" r="1.4" fill="#b64b3c" opacity="0.8"/><path d="M252.0 134.0 C261.7 133.3 258.5 141.2 252.0 134.0 Z" fill="rgba(255,255,255,0.52)" stroke="var(--art-accent)" stroke-width="0.72"/><path d="M252.0 134.0 C255.6 143.0 247.2 142.4 252.0 134.0 Z" fill="rgba(255,255,255,0.52)" stroke="var(--art-accent)" stroke-width="0.72"/><path d="M252.0 134.0 C244.6 140.2 242.5 132.0 252.0 134.0 Z" fill="rgba(255,255,255,0.52)" stroke="var(--art-accent)" stroke-width="0.72"/><path d="M252.0 134.0 C243.8 128.9 251.0 124.4 252.0 134.0 Z" fill="rgba(255,255,255,0.52)" stroke="var(--art-accent)" stroke-width="0.72"/><path d="M252.0 134.0 C254.3 124.6 260.8 130.1 252.0 134.0 Z" fill="rgba(255,255,255,0.52)" stroke="var(--art-accent)" stroke-width="0.72"/><line x1="252.0" y1="134.0" x2="254.1" y2="137.3" stroke="#b64b3c" stroke-width="0.45"/><circle cx="254.1" cy="137.3" r="0.75" fill="#b64b3c"/><line x1="252.0" y1="134.0" x2="249.5" y2="137.0" stroke="#b64b3c" stroke-width="0.45"/><circle cx="249.5" cy="137.0" r="0.75" fill="#b64b3c"/><line x1="252.0" y1="134.0" x2="248.4" y2="132.5" stroke="#b64b3c" stroke-width="0.45"/><circle cx="248.4" cy="132.5" r="0.75" fill="#b64b3c"/><line x1="252.0" y1="134.0" x2="252.3" y2="130.1" stroke="#b64b3c" stroke-width="0.45"/><circle cx="252.3" cy="130.1" r="0.75" fill="#b64b3c"/><line x1="252.0" y1="134.0" x2="255.8" y2="133.0" stroke="#b64b3c" stroke-width="0.45"/><circle cx="255.8" cy="133.0" r="0.75" fill="#b64b3c"/><circle cx="252.0" cy="134.0" r="1.4" fill="#b64b3c" opacity="0.8"/><path d="M326.0 86.0 C334.4 83.3 333.3 90.9 326.0 86.0 Z" fill="rgba(255,255,255,0.52)" stroke="var(--art-accent)" stroke-width="0.72"/><path d="M326.0 86.0 C331.2 93.2 323.6 94.5 326.0 86.0 Z" fill="rgba(255,255,255,0.52)" stroke="var(--art-accent)" stroke-width="0.72"/><path d="M326.0 86.0 C320.8 93.2 317.2 86.3 326.0 86.0 Z" fill="rgba(255,255,255,0.52)" stroke="var(--art-accent)" stroke-width="0.72"/><path d="M326.0 86.0 C317.6 83.3 323.0 77.7 326.0 86.0 Z" fill="rgba(255,255,255,0.52)" stroke="var(--art-accent)" stroke-width="0.72"/><path d="M326.0 86.0 C326.0 77.2 333.0 80.6 326.0 86.0 Z" fill="rgba(255,255,255,0.52)" stroke="var(--art-accent)" stroke-width="0.72"/><line x1="326.0" y1="86.0" x2="328.6" y2="88.5" stroke="#b64b3c" stroke-width="0.45"/><circle cx="328.6" cy="88.5" r="0.75" fill="#b64b3c"/><line x1="326.0" y1="86.0" x2="324.4" y2="89.2" stroke="#b64b3c" stroke-width="0.45"/><circle cx="324.4" cy="89.2" r="0.75" fill="#b64b3c"/><line x1="326.0" y1="86.0" x2="322.4" y2="85.5" stroke="#b64b3c" stroke-width="0.45"/><circle cx="322.4" cy="85.5" r="0.75" fill="#b64b3c"/><line x1="326.0" y1="86.0" x2="325.4" y2="82.5" stroke="#b64b3c" stroke-width="0.45"/><circle cx="325.4" cy="82.5" r="0.75" fill="#b64b3c"/><line x1="326.0" y1="86.0" x2="329.2" y2="84.3" stroke="#b64b3c" stroke-width="0.45"/><circle cx="329.2" cy="84.3" r="0.75" fill="#b64b3c"/><circle cx="326.0" cy="86.0" r="1.4" fill="#b64b3c" opacity="0.8"/>',
+          '<circle cx="288" cy="70" r="2.2" fill="#b64b3c" opacity="0.58"/>',
+          '<circle cx="238" cy="144" r="1.9" fill="#b64b3c" opacity="0.52"/>',
+          '<circle cx="286" cy="156" r="1.8" fill="#b64b3c" opacity="0.46"/>',
         '</g>',
-        '<g opacity="0.66">',
-          '<path d="M10 536 Q 88 474 166 516 T 366 492" stroke="var(--art-stroke)" stroke-width="0.85"/>',
-          '<path d="M10 558 Q 112 512 204 544 T 366 528" stroke="var(--art-stroke-soft)" stroke-width="0.7"/>',
-          '<path d="M10 582 Q 146 548 258 574 T 366 562" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          '<ellipse cx="96" cy="596" rx="54" ry="8" stroke="var(--art-accent)" stroke-width="0.6" opacity="0.38"/>',
-          '<ellipse cx="96" cy="596" rx="30" ry="4.5" stroke="var(--art-accent)" stroke-width="0.5" opacity="0.28"/>',
+        // Whisper-soft translucent ink-wash mountain ranges along bottom horizon
+        '<path d="M10 622 V516 Q72 466 138 498 Q208 530 282 478 Q326 452 366 488 V622 Z" fill="url(#tm-celadon-mtn1)"/>',
+        '<path d="M10 622 V546 Q96 504 184 536 Q268 564 366 518 V622 Z" fill="url(#tm-celadon-mtn2)"/>',
+        '<path d="M10 516 Q72 466 138 498 Q208 530 282 478 Q326 452 366 488" stroke="var(--art-stroke-soft)" stroke-width="0.68"/>',
+        // Authentic Ru-ware ice-crackle glaze network on upper-left margin
+        '<path d="M10 152 L38 172 L24 206 L44 232 M38 172 L64 162 L78 184 M24 206 L10 218" stroke="var(--art-stroke-soft)" stroke-width="0.52" opacity="0.62"/>',
+        // Miniature Song cinnabar seal mark in lower-right margin
+        '<g opacity="0.46">',
+          '<rect x="334" y="454" width="13" height="24" stroke="#b64b3c" stroke-width="0.8"/>',
+          '<path d="M337.5 460h6M340.5 460v12M337.5 466h6M337.5 472h6" stroke="#b64b3c" stroke-width="0.6"/>',
         '</g>',
-        '<path d="M10 176 L38 194 L26 226 M38 194 L62 186" stroke="var(--art-stroke-soft)" stroke-width="0.55" opacity="0.55"/>',
       '</g>',
 
-      // 4. Velvet Baroque Gothic (暗红丝绒 — Refined Gothic Arch positioned cleanly above text)
+      // 4. Velvet Baroque Gothic (暗红丝绒 — Cathedral Lancet Arch, Rose Vines & Thorns)
       '<g class="art-layer art-velvet" fill="none">',
         '<g opacity="0.66">',
-          '<path d="M24 622 V232 Q24 84 188 26 Q352 84 352 232 V622" stroke="var(--art-stroke)" stroke-width="0.8"/>',
+          '<path d="M24 622 V232 Q24 84 188 26 Q352 84 352 232 V622" stroke="var(--art-stroke)" stroke-width="0.82"/>',
           '<path d="M36 622 V236 Q36 98 188 42 Q340 98 340 236 V622" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          // Raised apex star so it stays well clear of Now Playing text
-          '<g class="velvet-apex" opacity="0.52">',
-            '<circle cx="188" cy="70" r="14" stroke="var(--art-stroke)" stroke-width="0.6"/>',
-            '<path d="M188 50 L190.2 67.8 L208 70 L190.2 72.2 L188 90 L185.8 72.2 L168 70 L185.8 67.8 Z" stroke="var(--art-accent)" stroke-width="0.6" opacity="0.6"/>',
-            '<circle cx="188" cy="70" r="1.8" fill="var(--art-accent)" opacity="0.7"/>',
+          // Pointed cusped cathedral tracery at apex (kept cleanly above Now Playing index)
+          '<g class="velvet-apex" opacity="0.54">',
+            '<circle cx="188" cy="68" r="15" stroke="var(--art-stroke)" stroke-width="0.62"/>',
+            '<path d="M188 48 L190.4 65.6 L208 68 L190.4 70.4 L188 88 L185.6 70.4 L168 68 L185.6 65.6 Z" stroke="var(--art-accent)" stroke-width="0.62" opacity="0.68"/>',
+            '<circle cx="188" cy="68" r="1.9" fill="var(--art-accent)" opacity="0.75"/>',
+          '</g>',
+          // Symmetrical creeping thorny rose vines hugging lower-left & lower-right gothic pillars
+          '<g opacity="0.58">',
+            '<path d="M24 548 Q42 512 30 472 Q18 436 34 398 M30 472 L46 462 M34 522 L48 516" stroke="var(--art-accent)" stroke-width="0.72"/>',
+            '<path d="M46 462 Q58 454 54 444 Q44 448 46 462 Z M48 516 Q60 510 56 500 Q46 504 48 516 Z" stroke="var(--art-stroke)" stroke-width="0.6"/>',
+            // Stylized line-art gothic rose bud at lower-left
+            '<circle cx="38" cy="542" r="7" stroke="var(--art-accent)" stroke-width="0.72" fill="rgba(146,34,52,0.28)"/>',
+            '<path d="M35 542 A3 3 0 1 1 41 542 A2 2 0 1 1 37 542" stroke="var(--art-accent)" stroke-width="0.6"/>',
+            // Mirrored right thorny rose vine
+            '<g transform="translate(376 0) scale(-1 1)">',
+              '<path d="M24 548 Q42 512 30 472 Q18 436 34 398 M30 472 L46 462 M34 522 L48 516" stroke="var(--art-accent)" stroke-width="0.72"/>',
+              '<path d="M46 462 Q58 454 54 444 Q44 448 46 462 Z M48 516 Q60 510 56 500 Q46 504 48 516 Z" stroke="var(--art-stroke)" stroke-width="0.6"/>',
+              '<circle cx="38" cy="542" r="7" stroke="var(--art-accent)" stroke-width="0.72" fill="rgba(146,34,52,0.28)"/>',
+              '<path d="M35 542 A3 3 0 1 1 41 542 A2 2 0 1 1 37 542" stroke="var(--art-accent)" stroke-width="0.6"/>',
+            '</g>',
           '</g>',
         '</g>',
-        '<g transform="translate(188 552)" opacity="0.54">',
-          '<path d="M-112 0 Q-56 -20 0 0 Q56 -20 112 0" stroke="var(--art-stroke)" stroke-width="0.7"/>',
+        // Symmetrical Baroque filigree crest near bottom border
+        '<g transform="translate(188 552)" opacity="0.56">',
+          '<path d="M-112 0 Q-56 -20 0 0 Q56 -20 112 0" stroke="var(--art-stroke)" stroke-width="0.72"/>',
           '<path d="M-112 0 Q-56 20 0 0 Q56 20 112 0" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          '<polygon points="0,-12 8,0 0,12 -8,0" stroke="var(--art-accent)" stroke-width="0.7" opacity="0.7"/>',
-          '<circle cx="0" cy="0" r="2" fill="var(--art-accent)" opacity="0.75"/>',
+          '<polygon points="0,-13 8.5,0 0,13 -8.5,0" stroke="var(--art-accent)" stroke-width="0.75" opacity="0.75"/>',
+          '<circle cx="0" cy="0" r="2.1" fill="var(--art-accent)" opacity="0.8"/>',
           '<circle cx="-56" cy="0" r="1.4" fill="var(--art-accent)" opacity="0.5"/>',
           '<circle cx="56" cy="0" r="1.4" fill="var(--art-accent)" opacity="0.5"/>',
         '</g>',
       '</g>',
 
-      // 5. Summer Peach Glasshouse (盛夏白桃 — Sunlit Water Ripples & Conservatory Arch)
+      // 5. Summer Peach Glasshouse (盛夏白桃 — Botanical Peach Blossom Sprig, Ripples & Conservatory Dome)
       '<g class="art-layer art-peach" fill="none">',
-        '<g transform="translate(314 114)" opacity="0.68">',
-          '<circle r="86" stroke="var(--art-stroke-soft)" stroke-width="0.7"/>',
-          '<circle r="64" stroke="var(--art-stroke)" stroke-width="0.75"/>',
-          '<circle r="42" stroke="var(--art-accent)" stroke-width="0.65" stroke-dasharray="2.4 4.2" opacity="0.55"/>',
-          '<circle r="20" stroke="var(--art-accent)" stroke-width="0.75" opacity="0.45"/>',
-          '<path d="M-56 38 L-54 44 L-48 46 L-54 48 L-56 54 L-58 48 L-64 46 L-58 44 Z" fill="var(--art-accent)" opacity="0.45"/>',
-          '<path d="M-24 66 L-23 69.5 L-19.5 70.5 L-23 71.5 L-24 75 L-25 71.5 L-28.5 70.5 L-25 69.5 Z" fill="var(--art-accent)" opacity="0.35"/>',
+        '<g opacity="0.72">',
+          // Sunlit pool ripples in upper right
+          '<g transform="translate(314 114)">',
+            '<circle r="88" stroke="var(--art-stroke-soft)" stroke-width="0.65"/>',
+            '<circle r="66" stroke="var(--art-stroke)" stroke-width="0.7"/>',
+            '<circle r="44" stroke="var(--art-accent)" stroke-width="0.6" stroke-dasharray="2.2 4.2" opacity="0.52"/>',
+          '</g>',
+          // Slender curving peach branch + veined slender leaves + 5-petal peach blossoms
+          '<path d="M368 72 Q336 92 308 108 Q282 122 248 136" stroke="var(--art-stroke)" stroke-width="0.95" stroke-linecap="round"/>',
+          '<path d="M332 94 Q346 112 332 132 Q322 114 332 94 Z M332 98 Q334 114 332 126" stroke="var(--art-accent)" stroke-width="0.65" fill="rgba(212,93,110,0.08)"/>',
+          '<path d="M286 120 Q272 142 292 152 Q298 134 286 120 Z" stroke="var(--art-accent)" stroke-width="0.65" fill="rgba(212,93,110,0.07)"/>',
+          '<path d="M306.0 108.0 C315.3 99.0 318.9 109.8 306.0 108.0 Z" fill="rgba(255,244,242,0.72)" stroke="var(--art-accent)" stroke-width="0.72"/><path d="M306.0 108.0 C317.5 114.1 308.3 120.8 306.0 108.0 Z" fill="rgba(255,244,242,0.72)" stroke="var(--art-accent)" stroke-width="0.72"/><path d="M306.0 108.0 C303.7 120.8 294.5 114.1 306.0 108.0 Z" fill="rgba(255,244,242,0.72)" stroke="var(--art-accent)" stroke-width="0.72"/><path d="M306.0 108.0 C293.1 109.8 296.7 99.0 306.0 108.0 Z" fill="rgba(255,244,242,0.72)" stroke="var(--art-accent)" stroke-width="0.72"/><path d="M306.0 108.0 C300.3 96.3 311.7 96.3 306.0 108.0 Z" fill="rgba(255,244,242,0.72)" stroke="var(--art-accent)" stroke-width="0.72"/><line x1="306.0" y1="108.0" x2="311.0" y2="109.6" stroke="var(--art-accent)" stroke-width="0.45"/><circle cx="311.0" cy="109.6" r="0.75" fill="var(--art-accent)"/><line x1="306.0" y1="108.0" x2="306.0" y2="113.3" stroke="var(--art-accent)" stroke-width="0.45"/><circle cx="306.0" cy="113.3" r="0.75" fill="var(--art-accent)"/><line x1="306.0" y1="108.0" x2="301.0" y2="109.6" stroke="var(--art-accent)" stroke-width="0.45"/><circle cx="301.0" cy="109.6" r="0.75" fill="var(--art-accent)"/><line x1="306.0" y1="108.0" x2="302.9" y2="103.7" stroke="var(--art-accent)" stroke-width="0.45"/><circle cx="302.9" cy="103.7" r="0.75" fill="var(--art-accent)"/><line x1="306.0" y1="108.0" x2="309.1" y2="103.7" stroke="var(--art-accent)" stroke-width="0.45"/><circle cx="309.1" cy="103.7" r="0.75" fill="var(--art-accent)"/><circle cx="306.0" cy="108.0" r="1.4" fill="var(--art-accent)" opacity="0.8"/><path d="M264.0 128.0 C273.4 128.3 269.5 135.6 264.0 128.0 Z" fill="rgba(255,244,242,0.64)" stroke="var(--art-accent)" stroke-width="0.72"/><path d="M264.0 128.0 C266.6 137.1 258.5 135.6 264.0 128.0 Z" fill="rgba(255,244,242,0.64)" stroke="var(--art-accent)" stroke-width="0.72"/><path d="M264.0 128.0 C256.2 133.3 255.0 125.1 264.0 128.0 Z" fill="rgba(255,244,242,0.64)" stroke="var(--art-accent)" stroke-width="0.72"/><path d="M264.0 128.0 C256.6 122.2 264.0 118.6 264.0 128.0 Z" fill="rgba(255,244,242,0.64)" stroke="var(--art-accent)" stroke-width="0.72"/><path d="M264.0 128.0 C267.2 119.1 273.0 125.1 264.0 128.0 Z" fill="rgba(255,244,242,0.64)" stroke="var(--art-accent)" stroke-width="0.72"/><line x1="264.0" y1="128.0" x2="265.7" y2="131.5" stroke="var(--art-accent)" stroke-width="0.45"/><circle cx="265.7" cy="131.5" r="0.75" fill="var(--art-accent)"/><line x1="264.0" y1="128.0" x2="261.2" y2="130.7" stroke="var(--art-accent)" stroke-width="0.45"/><circle cx="261.2" cy="130.7" r="0.75" fill="var(--art-accent)"/><line x1="264.0" y1="128.0" x2="260.6" y2="126.2" stroke="var(--art-accent)" stroke-width="0.45"/><circle cx="260.6" cy="126.2" r="0.75" fill="var(--art-accent)"/><line x1="264.0" y1="128.0" x2="264.7" y2="124.2" stroke="var(--art-accent)" stroke-width="0.45"/><circle cx="264.7" cy="124.2" r="0.75" fill="var(--art-accent)"/><line x1="264.0" y1="128.0" x2="267.8" y2="127.5" stroke="var(--art-accent)" stroke-width="0.45"/><circle cx="267.8" cy="127.5" r="0.75" fill="var(--art-accent)"/><circle cx="264.0" cy="128.0" r="1.4" fill="var(--art-accent)" opacity="0.8"/>',
+          '<path d="M242 152 L243.6 156.4 L248 158 L243.6 159.6 L242 164 L240.4 159.6 L236 158 L240.4 156.4 Z" fill="var(--art-accent)" opacity="0.45"/>',
         '</g>',
+        // Airy Victorian glass conservatory fanlight dome at bottom
         '<g opacity="0.62">',
-          '<path d="M22 622 A166 144 0 0 1 354 622" stroke="var(--art-stroke)" stroke-width="0.75"/>',
-          '<path d="M52 622 A136 116 0 0 1 324 622" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          '<path d="M22 622 A166 144 0 0 1 354 622" stroke="var(--art-stroke)" stroke-width="0.78"/>',
+          '<path d="M50 622 A138 118 0 0 1 326 622" stroke="var(--art-stroke-soft)" stroke-width="0.58"/>',
+          '<path d="M84 622 A104 88 0 0 1 292 622" stroke="var(--art-stroke-soft)" stroke-width="0.48" stroke-dasharray="2 4"/>',
           '<line x1="188" y1="478" x2="188" y2="622" stroke="var(--art-stroke-soft)" stroke-width="0.5"/>',
           '<line x1="106" y1="504" x2="188" y2="622" stroke="var(--art-stroke-soft)" stroke-width="0.45"/>',
           '<line x1="270" y1="504" x2="188" y2="622" stroke="var(--art-stroke-soft)" stroke-width="0.45"/>',
-          '<path d="M44 574 Q64 552 92 560 Q76 582 44 574 Z" stroke="var(--art-accent)" stroke-width="0.7" opacity="0.5"/>',
-          '<path d="M44 574 Q68 566 86 562" stroke="var(--art-accent)" stroke-width="0.45" opacity="0.4"/>',
-          '<circle cx="188" cy="478" r="2.2" fill="var(--art-accent)" opacity="0.5"/>',
+          '<circle cx="188" cy="478" r="2.2" fill="var(--art-accent)" opacity="0.55"/>',
         '</g>',
       '</g>',
 
-      // 6. Silver Halide 35mm Film (银盐胶片 — Viewfinder Grid & Margin Sprockets)
+      // 6. Silver Halide 35mm Film (银盐胶片 — Precision Rangefinder Grid, Frame Marks & Sprockets)
       '<g class="art-layer art-film" fill="none">',
-        '<g stroke="var(--art-stroke)" stroke-width="0.6" opacity="0.42">',
+        '<g stroke="var(--art-stroke)" stroke-width="0.6" opacity="0.44">',
           '<rect x="13" y="88" width="5" height="9" rx="1"/><rect x="13" y="138" width="5" height="9" rx="1"/>',
           '<rect x="13" y="188" width="5" height="9" rx="1"/><rect x="13" y="238" width="5" height="9" rx="1"/>',
           '<rect x="13" y="288" width="5" height="9" rx="1"/><rect x="13" y="338" width="5" height="9" rx="1"/>',
@@ -181,45 +224,58 @@
           '<line x1="130" y1="54" x2="130" y2="578"/><line x1="246" y1="54" x2="246" y2="578"/>',
           '<line x1="26" y1="224" x2="350" y2="224"/><line x1="26" y1="408" x2="350" y2="408"/>',
         '</g>',
-        '<g transform="translate(188 544)" opacity="0.55">',
-          '<line x1="-76" y1="0" x2="76" y2="0" stroke="var(--art-stroke-soft)" stroke-width="0.6"/>',
-          '<path d="M-76-4v8M-38-3v6M0-5v10M38-3v6M76-4v8" stroke="var(--art-stroke)" stroke-width="0.75"/>',
-          '<polygon points="0,-9 3,-5 -3,-5" fill="var(--art-accent)" opacity="0.85"/>',
+        '<g fill="var(--art-stroke)" font-family="ui-monospace,monospace" font-size="6.5" opacity="0.48">',
+          '<text x="24" y="134">34A</text><text x="24" y="334">35A</text><text x="24" y="534">36A</text>',
+        '</g>',
+        '<g transform="translate(188 544)" opacity="0.58">',
+          '<line x1="-84" y1="0" x2="84" y2="0" stroke="var(--art-stroke-soft)" stroke-width="0.6"/>',
+          '<path d="M-84-4v8M-63-2v4M-42-3.5v7M-21-2v4M0-5.5v11M21-2v4M42-3.5v7M63-2v4M84-4v8" stroke="var(--art-stroke)" stroke-width="0.75"/>',
+          '<polygon points="0,-10 3.2,-5.5 -3.2,-5.5" fill="var(--art-accent)" opacity="0.9"/>',
         '</g>',
       '</g>',
 
-      // 7. Misty Silver Lace (雾霭银蕾 — Star Garlands, Vertical Filigree Rails & Misty Birdcage)
+      // 7. Misty Silver Lace (雾霭银蕾 — Rococo Star Drapery, Filigree Rails & Ornate Domed Birdcage)
       '<g class="art-layer art-lace" fill="none">',
-        // Top hanging star-garland drapery & fine vertical side rails (clear of center text)
-        '<g opacity="0.64">',
-          '<path d="M26 392 V74 Q26 62 38 62 H150 Q168 62 174 74" stroke="var(--art-stroke)" stroke-width="0.7"/>',
-          '<path d="M350 392 V74 Q350 62 338 62 H226 Q208 62 202 74" stroke="var(--art-stroke)" stroke-width="0.7"/>',
-          // Double scalloped drapery swags on left & right top
-          '<path d="M26 78 Q88 122 154 78" stroke="var(--art-stroke)" stroke-width="0.75"/>',
-          '<path d="M34 74 Q88 106 146 74" stroke="var(--art-stroke-soft)" stroke-width="0.55" stroke-dasharray="1.8 3.6"/>',
-          '<path d="M222 78 Q288 122 350 78" stroke="var(--art-stroke)" stroke-width="0.75"/>',
-          '<path d="M230 74 Q288 106 342 74" stroke="var(--art-stroke-soft)" stroke-width="0.55" stroke-dasharray="1.8 3.6"/>',
-          // Delicate hanging star threads at left & right flanks
-          '<line x1="60" y1="92" x2="60" y2="128" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          '<line x1="94" y1="98" x2="94" y2="142" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          '<line x1="282" y1="98" x2="282" y2="142" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          '<line x1="316" y1="92" x2="316" y2="128" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          // Luminous four-point stars on the drapery
-          '<path d="M60 124 L61.5 128.5 L66 130 L61.5 131.5 L60 136 L58.5 131.5 L54 130 L58.5 128.5 Z" fill="var(--art-accent)" opacity="0.75"/>',
-          '<path d="M316 124 L317.5 128.5 L322 130 L317.5 131.5 L316 136 L314.5 131.5 L310 130 L314.5 128.5 Z" fill="var(--art-accent)" opacity="0.75"/>',
-          '<circle cx="94" cy="144" r="1.8" fill="var(--art-accent)" opacity="0.65"/>',
-          '<circle cx="282" cy="144" r="1.8" fill="var(--art-accent)" opacity="0.65"/>',
-          '<path d="M188 55 L190.4 63.6 L199 66 L190.4 68.4 L188 77 L185.6 68.4 L177 66 L185.6 63.6 Z" fill="var(--art-accent)" opacity="0.72"/>',
+        // Ornate Rococo scalloped star drapery & fine double filigree side pilasters
+        '<g opacity="0.66">',
+          '<path d="M24 412 V74 Q24 60 38 60 H152 Q168 60 174 72" stroke="var(--art-stroke)" stroke-width="0.72"/>',
+          '<path d="M352 412 V74 Q352 60 338 60 H224 Q208 60 202 72" stroke="var(--art-stroke)" stroke-width="0.72"/>',
+          '<path d="M29 376 V84 M347 376 V84" stroke="var(--art-stroke-soft)" stroke-width="0.45" stroke-dasharray="2 4"/>',
+          // Double layered swags with beaded edge
+          '<path d="M24 76 Q88 124 156 76" stroke="var(--art-stroke)" stroke-width="0.78"/>',
+          '<path d="M32 72 Q88 108 148 72" stroke="var(--art-stroke-soft)" stroke-width="0.55" stroke-dasharray="1.6 3.4"/>',
+          '<path d="M220 76 Q288 124 352 76" stroke="var(--art-stroke)" stroke-width="0.78"/>',
+          '<path d="M228 72 Q288 108 344 72" stroke="var(--art-stroke-soft)" stroke-width="0.55" stroke-dasharray="1.6 3.4"/>',
+          // Hanging silver pearl threads & 4-point stars
+          '<line x1="58" y1="90" x2="58" y2="132" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          '<line x1="92" y1="98" x2="92" y2="146" stroke="var(--art-stroke-soft)" stroke-width="0.5"/>',
+          '<line x1="284" y1="98" x2="284" y2="146" stroke="var(--art-stroke-soft)" stroke-width="0.5"/>',
+          '<line x1="318" y1="90" x2="318" y2="132" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          '<path d="M58 127 L59.6 131.4 L64 133 L59.6 134.6 L58 139 L56.4 134.6 L52 133 L56.4 131.4 Z" fill="#ffffff" opacity="0.82"/>',
+          '<path d="M318 127 L319.6 131.4 L324 133 L319.6 134.6 L318 139 L316.4 134.6 L312 133 L316.4 131.4 Z" fill="#ffffff" opacity="0.82"/>',
+          '<polygon points="92,144 94.2,148 92,152 89.8,148" fill="var(--art-accent)" opacity="0.68"/>',
+          '<polygon points="284,144 286.2,148 284,152 281.8,148" fill="var(--art-accent)" opacity="0.68"/>',
+          '<path d="M188 53 L190.5 61.5 L199 64 L190.5 66.5 L188 75 L185.5 66.5 L177 64 L185.5 61.5 Z" fill="#ffffff" opacity="0.76"/>',
         '</g>',
-        // Delicate distant misty wrought-iron birdcage tucked in lower-right corner
-        '<g class="lace-cage" transform="translate(294 424)" opacity="0.42">',
-          '<path d="M22 0 Q27 -8 32 0" stroke="var(--art-stroke)" stroke-width="0.7"/>',
-          '<path d="M4 34 A23 23 0 0 1 50 34 V82 H4 Z" stroke="var(--art-stroke)" stroke-width="0.8"/>',
-          '<path d="M13 15 V82 M27 11 V82 M41 15 V82" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          '<line x1="4" y1="34" x2="50" y2="34" stroke="var(--art-stroke)" stroke-width="0.65"/>',
-          '<line x1="4" y1="68" x2="50" y2="68" stroke="var(--art-stroke-soft)" stroke-width="0.6"/>',
-          '<path d="M19 68 V54 A8 8 0 0 1 35 54 V68" stroke="var(--art-stroke)" stroke-width="0.65"/>',
-          '<ellipse cx="27" cy="86" rx="34" ry="4.5" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+        // Finely detailed Victorian wrought-iron domed birdcage veiled in lower-right mist
+        '<g class="lace-cage" transform="translate(284 404)" opacity="0.46">',
+          // Hanging chain & scroll finial hook
+          '<line x1="32" y1="-26" x2="32" y2="-4" stroke="var(--art-stroke-soft)" stroke-width="0.55" stroke-dasharray="1.8 2.2"/>',
+          '<circle cx="32" cy="-2" r="3" stroke="var(--art-stroke)" stroke-width="0.7"/>',
+          '<path d="M24 5 Q32 -1 40 5" stroke="var(--art-stroke)" stroke-width="0.7"/>',
+          // Ornate domed cage body & curved ribs
+          '<path d="M6 38 C6 14 20 5 32 5 C44 5 58 14 58 38 V92 H6 Z" stroke="var(--art-stroke)" stroke-width="0.85"/>',
+          '<path d="M15 15 C15 24 15 38 15 92 M24 8 V92 M32 5 V92 M40 8 V92 M49 15 V92" stroke="var(--art-stroke-soft)" stroke-width="0.52"/>',
+          // Horizontal ornate fretwork bands
+          '<line x1="6" y1="38" x2="58" y2="38" stroke="var(--art-stroke)" stroke-width="0.75"/>',
+          '<path d="M6 42 Q12.5 46 19 42 Q25.5 46 32 42 Q38.5 46 45 42 Q51.5 46 58 42" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
+          '<line x1="6" y1="78" x2="58" y2="78" stroke="var(--art-stroke)" stroke-width="0.65"/>',
+          // Arched cage door & tiny perched bird silhouette
+          '<path d="M23 78 V60 A9 9 0 0 1 41 60 V78" stroke="var(--art-stroke)" stroke-width="0.72"/>',
+          '<path d="M29 66 Q33 62 37 64 Q35 68 30 69 L27 71" stroke="var(--art-accent)" stroke-width="0.65" opacity="0.72"/>',
+          // Base pedestal & misty water reflection
+          '<path d="M3 92 H61 L58 96 H6 Z" stroke="var(--art-stroke)" stroke-width="0.65"/>',
+          '<ellipse cx="32" cy="100" rx="38" ry="4.5" stroke="var(--art-stroke-soft)" stroke-width="0.52"/>',
         '</g>',
         // Soft drifting mist ripples along lower horizon
         '<g opacity="0.34">',
@@ -230,30 +286,22 @@
         '</g>',
       '</g>',
 
-      // 8. Starlight Glitter (点亮星光 — Luminous Twin Angel Wings & Deep Starfield)
+      // 8. Starlight Glitter (点亮星光 — Multi-Layered Feathered Angel Wings & Deep Starfield)
       '<g class="art-layer art-stardust" fill="none">',
-        // Symmetrical ethereal line-art angel wings flanking upper stage (inspired by screenshot 2)
-        '<g class="stardust-wings" opacity="0.62">',
-          // Left wing
-          '<path d="M36 96 Q58 92 78 106 Q92 116 100 112 Q86 124 68 122 Q54 120 44 110 Q56 114 70 112" stroke="var(--art-accent)" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>',
-          '<path d="M44 102 Q62 102 82 113 M52 112 Q66 116 84 119" stroke="var(--art-stroke)" stroke-width="0.6" stroke-linecap="round"/>',
-          // Right wing
-          '<path d="M340 96 Q318 92 298 106 Q284 116 276 112 Q290 124 308 122 Q322 120 332 110 Q320 114 306 112" stroke="var(--art-accent)" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>',
-          '<path d="M332 102 Q314 102 294 113 M324 112 Q310 116 292 119" stroke="var(--art-stroke)" stroke-width="0.6" stroke-linecap="round"/>',
-          // Tiny floating 4-point stars near wings
-          '<path d="M62 134 L63.5 138.5 L68 140 L63.5 141.5 L62 146 L60.5 141.5 L56 140 L60.5 138.5 Z" fill="var(--art-accent)" opacity="0.72"/>',
-          '<path d="M314 134 L315.5 138.5 L320 140 L315.5 141.5 L314 146 L312.5 141.5 L308 140 L312.5 138.5 Z" fill="var(--art-accent)" opacity="0.65"/>',
+        '<g class="stardust-wings" opacity="0.68">',
+          '<g><path d="M98 106 C76 92 48 76 22 72 C36 84 62 94 94 108 M94 108 C72 98 46 88 26 87 C40 97 64 104 90 110 M90 110 C68 104 46 98 32 100 C46 108 66 112 86 112 M85 112 C67 110 50 108 40 112 C52 118 68 119 82 115 M79 115 C65 116 54 117 48 122 C58 125 69 124 78 118 M96 102 C78 86 58 72 38 66 C52 74 72 86 92 103 M88 99 C74 88 60 80 48 78 C60 85 74 93 86 101" fill="rgba(217,231,255,0.08)" stroke="var(--art-accent)" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 107 Q58 86 28 75 M92 109 Q58 95 33 90 M88 111 Q60 105 39 103 M82 114 Q62 114 47 115" fill="none" stroke="var(--art-stroke-soft)" stroke-width="0.45" stroke-linecap="round"/></g><g transform="translate(376 0) scale(-1 1)"><path d="M98 106 C76 92 48 76 22 72 C36 84 62 94 94 108 M94 108 C72 98 46 88 26 87 C40 97 64 104 90 110 M90 110 C68 104 46 98 32 100 C46 108 66 112 86 112 M85 112 C67 110 50 108 40 112 C52 118 68 119 82 115 M79 115 C65 116 54 117 48 122 C58 125 69 124 78 118 M96 102 C78 86 58 72 38 66 C52 74 72 86 92 103 M88 99 C74 88 60 80 48 78 C60 85 74 93 86 101" fill="rgba(217,231,255,0.08)" stroke="var(--art-accent)" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 107 Q58 86 28 75 M92 109 Q58 95 33 90 M88 111 Q60 105 39 103 M82 114 Q62 114 47 115" fill="none" stroke="var(--art-stroke-soft)" stroke-width="0.45" stroke-linecap="round"/></g>',
+          '<path d="M52 132 L53.4 136.6 L58 138 L53.4 139.4 L52 144 L50.6 139.4 L46 138 L50.6 136.6 Z" fill="#ffffff" opacity="0.78"/>',
+          '<path d="M324 132 L325.4 136.6 L330 138 L325.4 139.4 L324 144 L322.6 139.4 L318 138 L322.6 136.6 Z" fill="#ffffff" opacity="0.74"/>',
         '</g>',
-        // Scattered perimeter starfield (keeps central reading area calm and legible)
-        '<g fill="var(--art-accent)">',
-          '<circle cx="44" cy="64" r="1.2" opacity="0.65"/><circle cx="118" cy="70" r="0.9" opacity="0.45"/>',
-          '<circle cx="256" cy="66" r="1.1" opacity="0.55"/><circle cx="332" cy="72" r="1.3" opacity="0.7"/>',
-          '<circle cx="28" cy="186" r="1" opacity="0.5"/><circle cx="348" cy="198" r="1.2" opacity="0.55"/>',
-          '<circle cx="36" cy="346" r="1.3" opacity="0.48"/><circle cx="342" cy="362" r="1" opacity="0.52"/>',
-          '<circle cx="52" cy="482" r="1.1" opacity="0.45"/><circle cx="324" cy="494" r="1.4" opacity="0.52"/>',
-          '<circle cx="88" cy="542" r="0.9" opacity="0.4"/><circle cx="292" cy="536" r="1" opacity="0.42"/>',
-          '<path d="M336 286 L337.2 289.8 L341 291 L337.2 292.2 L336 296 L334.8 292.2 L331 291 L334.8 289.8 Z" opacity="0.55"/>',
-          '<path d="M40 272 L41.2 275.8 L45 277 L41.2 278.2 L40 282 L38.8 278.2 L35 277 L38.8 275.8 Z" opacity="0.5"/>',
+        '<g fill="#ffffff">',
+          '<circle cx="34" cy="60" r="0.95" opacity="0.6"/><circle cx="114" cy="66" r="0.75" opacity="0.45"/>',
+          '<circle cx="262" cy="62" r="0.88" opacity="0.52"/><circle cx="342" cy="68" r="1.05" opacity="0.64"/>',
+          '<circle cx="26" cy="186" r="0.85" opacity="0.48"/><circle cx="350" cy="198" r="1" opacity="0.54"/>',
+          '<circle cx="34" cy="342" r="1.05" opacity="0.45"/><circle cx="344" cy="358" r="0.9" opacity="0.5"/>',
+          '<circle cx="48" cy="476" r="0.95" opacity="0.44"/><circle cx="328" cy="488" r="1.15" opacity="0.48"/>',
+          '<circle cx="94" cy="540" r="0.75" opacity="0.38"/><circle cx="288" cy="534" r="0.85" opacity="0.42"/>',
+          '<path d="M340 278 L341.2 281.4 L344.6 282.6 L341.2 283.8 L340 287.2 L338.8 283.8 L335.4 282.6 L338.8 281.4 Z" opacity="0.6"/>',
+          '<path d="M36 266 L37.2 269.4 L40.6 270.6 L37.2 271.8 L36 275.2 L34.8 271.8 L31.4 270.6 L34.8 269.4 Z" opacity="0.54"/>',
         '</g>',
       '</g>',
     '</svg>'
@@ -329,34 +377,34 @@
       --panel-shadow: 0 26px 64px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(237, 234, 244, 0.14);
     }
 
-    /* ========== Theme 3: Celadon Song Pavilion (冷玉青瓷) ========== */
+    /* ========== Theme 3: Song Ru-Ware Celadon (天青汝瓷 · 烟雨瓷白) ========== */
     :host([data-skin="celadon"]) {
-      --bg: #eaf0ed;
-      --bg-elevated: rgba(234, 240, 237, 0.93);
-      --bg-surface: rgba(25, 44, 42, 0.032);
-      --bg-card: rgba(249, 253, 251, 0.6);
-      --fg: #1b2b29;
-      --muted: #607470;
-      --faint: rgba(27, 43, 41, 0.42);
-      --line: rgba(27, 43, 41, 0.12);
-      --line-strong: rgba(27, 43, 41, 0.28);
-      --accent: #246a68;
-      --accent-soft: rgba(36, 106, 104, 0.09);
-      --accent-glow: rgba(36, 106, 104, 0.18);
-      --accent-fg: #f3f8f6;
-      --soft: rgba(27, 43, 41, 0.05);
-      --error: #b34238;
+      --bg: #eef1f0;
+      --bg-elevated: rgba(238, 241, 240, 0.94);
+      --bg-surface: rgba(31, 43, 48, 0.028);
+      --bg-card: rgba(252, 254, 253, 0.68);
+      --fg: #1f2a2e;
+      --muted: #6c7a7e;
+      --faint: rgba(31, 42, 46, 0.42);
+      --line: rgba(31, 42, 46, 0.11);
+      --line-strong: rgba(31, 42, 46, 0.25);
+      --accent: #3d6b76;
+      --accent-soft: rgba(61, 107, 118, 0.085);
+      --accent-glow: rgba(61, 107, 118, 0.16);
+      --accent-fg: #f6f9f9;
+      --soft: rgba(31, 42, 46, 0.045);
+      --error: #b64b3c;
       --veil:
-        linear-gradient(138deg, rgba(252, 255, 253, 0.74) 0%, rgba(252, 255, 253, 0) 45%),
-        radial-gradient(ellipse 76% 52% at 85% 12%, rgba(82, 152, 146, 0.11), transparent 64%),
-        radial-gradient(ellipse 84% 50% at 18% 92%, rgba(126, 160, 150, 0.16), transparent 68%);
-      --frame-line: rgba(27, 43, 41, 0.095);
-      --frame-mark: rgba(36, 106, 104, 0.42);
-      --art-stroke: rgba(27, 43, 41, 0.155);
-      --art-stroke-soft: rgba(27, 43, 41, 0.085);
-      --art-accent: #246a68;
-      --ball-bg: rgba(235, 241, 238, 0.96);
-      --panel-shadow: 0 22px 58px rgba(18, 36, 34, 0.16), 0 2px 10px rgba(18, 36, 34, 0.06);
+        linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0) 48%),
+        radial-gradient(ellipse 74% 50% at 86% 12%, rgba(124, 162, 174, 0.14), transparent 64%),
+        radial-gradient(ellipse 84% 48% at 14% 94%, rgba(154, 176, 176, 0.16), transparent 68%);
+      --frame-line: rgba(31, 42, 46, 0.085);
+      --frame-mark: rgba(61, 107, 118, 0.42);
+      --art-stroke: rgba(31, 42, 46, 0.14);
+      --art-stroke-soft: rgba(31, 42, 46, 0.085);
+      --art-accent: #3d6b76;
+      --ball-bg: rgba(240, 243, 242, 0.96);
+      --panel-shadow: 0 22px 58px rgba(22, 34, 38, 0.15), 0 2px 10px rgba(22, 34, 38, 0.05);
     }
 
     /* ========== Theme 4: Velvet Baroque Gothic (暗红丝绒) ========== */
@@ -591,7 +639,7 @@
     /* Pause animations inside closed panel to save battery & GPU */
     .panel:not([open]) * { animation-play-state: paused !important; }
 
-    /* ========== Floating Editorial Medallion Ball ========== */
+    /* ========== Theme-Synchronized Bespoke Floating Charms (9 Artisan SVG Styles) ========== */
     .ball {
       position: absolute;
       z-index: 2;
@@ -600,56 +648,206 @@
       user-select: none;
       display: grid;
       place-items: center;
-      width: 38px;
-      height: 38px;
-      border: 1px solid var(--line-strong);
+      width: 46px;
+      height: 46px;
+      border: 0;
       border-radius: 50%;
-      background: var(--ball-bg);
+      background: transparent;
       color: var(--fg);
       padding: 0;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
-      overflow: hidden;
-      transition: width 0.22s ease, border-radius 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      overflow: visible;
+      transition: width 0.22s ease, height 0.22s ease, transform 0.2s ease;
     }
-    .ball:hover {
+    .ball:hover { background: transparent; transform: scale(1.06); }
+    .ball:active { opacity: 0.88; transform: scale(0.95); }
+
+    .ball-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
       background: var(--ball-bg);
-      border-color: var(--accent);
-      box-shadow: 0 8px 26px var(--accent-glow);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(255, 255, 255, 0.09) inset;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, border-radius 0.22s ease;
     }
-    .ball .ball-svg { width: 34px; height: 34px; }
-    .ball .ball-orbit { transform-origin: 19px 19px; }
-    .ball .ball-halo { transform-origin: 19px 19px; }
-    .ball.playing {
+    .ball.playing .ball-shell {
       border-color: var(--accent);
-      box-shadow: 0 6px 22px var(--accent-glow);
+      box-shadow: 0 6px 22px var(--accent-glow), 0 4px 14px rgba(0, 0, 0, 0.26);
     }
-    .ball.playing .ball-orbit {
-      animation: spin-record 16s linear infinite;
+
+    /* Bespoke Theme Charm SVG Frame (exclusive active layer via display:none) */
+    .ball-frame {
+      position: absolute;
+      inset: -11px;
+      width: calc(100% + 22px);
+      height: calc(100% + 22px);
+      pointer-events: none;
+      overflow: visible;
+    }
+    .ball-prog {
+      transform: rotate(-90deg);
+      transform-origin: 27px 27px;
+      stroke-dasharray: 141.4;
+      stroke-dashoffset: calc(141.4 - 141.4 * var(--ball-prog, 0));
+      transition: stroke-dashoffset 0.25s linear;
+    }
+    .ball-charm { display: none; }
+    .ball[data-ball-charm="swallow"] .bc-swallow { display: inline; }
+    .ball[data-ball-charm="astrolabe"] .bc-astrolabe { display: inline; }
+    .ball[data-ball-charm="lace"] .bc-lace { display: inline; }
+    .ball[data-ball-charm="wings"] .bc-wings { display: inline; }
+    .ball[data-ball-charm="jade"] .bc-jade { display: inline; }
+    .ball[data-ball-charm="watch"] .bc-watch { display: inline; }
+    .ball[data-ball-charm="blossom"] .bc-blossom { display: inline; }
+    .ball[data-ball-charm="lens"] .bc-lens { display: inline; }
+    .ball[data-ball-charm="seal"] .bc-seal { display: inline; }
+
+    /* Subtle GPU animations per charm when playing */
+    .ball-frame .bc-spin { transform-origin: 27px 27px; }
+    .ball.playing .ball-frame .bc-spin {
+      animation: spin-record 24s linear infinite;
       will-change: transform;
     }
-    .ball.playing .ball-halo {
-      animation: gentle-pulse 2.8s ease-in-out infinite;
+    .ball-frame .bc-sway { transform-origin: 27px 50px; }
+    .ball.playing .ball-frame .bc-sway {
+      animation: gentle-sway 4s ease-in-out infinite;
     }
-    .ball.dock-left {
-      width: 18px;
-      border-radius: 0 11px 11px 0;
-      border-left: 0;
+    .ball-frame .bc-float { transform-origin: 27px 27px; }
+    .ball.playing .ball-frame .bc-float {
+      animation: butterfly-float 3.2s ease-in-out infinite;
     }
+    .ball.playing .ball-frame .bc-blink {
+      animation: led-blink 1.6s ease-in-out infinite;
+    }
+
+    /* Miniature rotating album art cameo inside the ball */
+    .ball-art {
+      position: relative;
+      width: 31px;
+      height: 31px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      display: grid;
+      place-items: center;
+      background: var(--bg-surface);
+    }
+    .ball-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+    .ball.has-art.playing .ball-art img {
+      animation: spin-record 18s linear infinite;
+      will-change: transform;
+    }
+    .ball.has-art .ball-art::after {
+      content: '';
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1.8px solid var(--accent);
+      pointer-events: none;
+    }
+    .ball-sigil {
+      width: 20px;
+      height: 20px;
+      color: var(--accent);
+    }
+    .ball.has-art .ball-sigil { display: none; }
+
+    /* Special Jade Begonia square-softened shell accent */
+    .ball[data-ball-charm="jade"] .ball-shell {
+      border-radius: 13px;
+    }
+    .ball[data-ball-charm="lens"] .ball-shell {
+      background: #141518;
+      border-color: rgba(237, 240, 242, 0.34);
+    }
+
+    /* Live mini eq inside ball (Capsule mode + Edge Dock) */
+    .ball-eq {
+      display: none;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
+    }
+    .ball-eq i {
+      width: 1.8px;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 1px;
+      transform-origin: bottom;
+      transform: scaleY(0.35);
+    }
+    .ball.playing .ball-eq i:nth-child(1) { animation: eq-bar 0.85s ease-in-out infinite; }
+    .ball.playing .ball-eq i:nth-child(2) { animation: eq-bar 0.68s ease-in-out 0.18s infinite; }
+    .ball.playing .ball-eq i:nth-child(3) { animation: eq-bar 0.98s ease-in-out 0.1s infinite; }
+
+    /* Optional Sleek Pill Capsule Charm */
+    .ball[data-ball-charm="capsule"] {
+      width: 66px;
+      height: 36px;
+      border-radius: 999px;
+    }
+    .ball[data-ball-charm="capsule"] .ball-shell {
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 10px 3px 4px;
+      gap: 6px;
+    }
+    .ball[data-ball-charm="capsule"] .ball-frame { display: none; }
+    .ball[data-ball-charm="capsule"] .ball-art {
+      width: 27px;
+      height: 27px;
+      flex-shrink: 0;
+    }
+    .ball[data-ball-charm="capsule"] .ball-eq { display: inline-flex; }
+
+    /* Docked Edge Bookmark Ribbon (Clean & Elegant for ALL Charms!) */
+    .ball.dock-left,
     .ball.dock-right {
-      width: 18px;
-      border-radius: 11px 0 0 11px;
-      border-right: 0;
+      width: 20px !important;
+      height: 46px !important;
     }
-    .ball.dock-left .ball-svg,
-    .ball.dock-right .ball-svg { width: 16px; height: 24px; }
-    .ball.dock-left .ball-orbit,
-    .ball.dock-right .ball-orbit,
-    .ball.dock-left .ball-inner,
-    .ball.dock-right .ball-inner,
-    .ball.dock-left .ball-halo,
-    .ball.dock-right .ball-halo,
-    .ball.dock-left .ball-sat,
-    .ball.dock-right .ball-sat { opacity: 0; }
+    .ball.dock-left .ball-shell {
+      border-radius: 0 11px 11px 0 !important;
+      border-left: 0 !important;
+      transform: none !important;
+      padding: 0 !important;
+      display: grid !important;
+      place-items: center !important;
+      background: var(--ball-bg) !important;
+      box-shadow: 4px 4px 16px rgba(0, 0, 0, 0.22) !important;
+    }
+    .ball.dock-right .ball-shell {
+      border-radius: 11px 0 0 11px !important;
+      border-right: 0 !important;
+      transform: none !important;
+      padding: 0 !important;
+      display: grid !important;
+      place-items: center !important;
+      background: var(--ball-bg) !important;
+      box-shadow: -4px 4px 16px rgba(0, 0, 0, 0.22) !important;
+    }
+    .ball.dock-left .ball-frame,
+    .ball.dock-right .ball-frame,
+    .ball.dock-left .ball-art,
+    .ball.dock-right .ball-art { display: none !important; }
+    .ball.dock-left .ball-eq,
+    .ball.dock-right .ball-eq {
+      display: inline-flex !important;
+      height: 14px;
+    }
 
     @keyframes gentle-pulse {
       0%, 100% { opacity: 0.22; transform: scale(0.96); }
@@ -1312,32 +1510,137 @@
       margin-left: 5px;
     }
 
-    /* ========== Search View ========== */
+    /* ========== Search View (Editorial Listening Index) ========== */
     .search {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 13px;
-      padding: 3px 4px 8px;
-      border-bottom: 1px solid var(--line-strong);
-      transition: border-color 0.2s ease;
+      gap: 7px;
+      margin-bottom: 14px;
+      padding: 5px 8px 5px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      background: var(--bg-card);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .search-ic {
+      width: 14px;
+      height: 14px;
+      color: var(--muted);
+      flex-shrink: 0;
     }
     .search input {
       min-width: 0;
       flex: 1;
-      padding: 6px 4px;
+      padding: 5px 2px;
       border: 0;
       background: transparent;
       font-family: var(--font-serif);
-      font-size: 13.5px;
+      font-size: 13px;
       letter-spacing: 0.03em;
     }
     .search input::placeholder { color: var(--faint); font-style: italic; }
     .search input:focus-visible { outline: none; }
-    .search:focus-within { border-bottom-color: var(--accent); }
-    .search .primary { padding: 5px 14px; font-size: 11.5px; flex-shrink: 0; }
+    .search:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .search-clear {
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .search .primary { padding: 4px 12px; font-size: 11px; flex-shrink: 0; }
 
-    /* ========== Profile & Playlists ========== */
+    /* Curated Empty Search Lounge */
+    .search-lounge {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-top: 2px;
+    }
+    .search-section-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .search-section-top .link-btn {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      padding: 2px 6px;
+    }
+    .search-section-top .link-btn:hover { color: var(--accent); }
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--bg-card);
+      font-family: var(--font-serif);
+      font-size: 11.5px;
+      letter-spacing: 0.04em;
+      color: var(--fg);
+    }
+    .tag-chip .chip-num {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      color: var(--accent);
+      opacity: 0.85;
+    }
+    .tag-chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+    .search-colophon {
+      margin-top: 8px;
+      padding: 18px 14px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 3px;
+      background: var(--bg-surface);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .search-colophon svg {
+      width: 34px;
+      height: 34px;
+      color: var(--accent);
+      opacity: 0.72;
+    }
+    .search-colophon strong {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+    }
+    .search-colophon small {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 10.5px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* ========== Profile & Playlists (Editorial Ex-Libris Collector Card) ========== */
     .crumb {
       display: flex;
       align-items: center;
@@ -1371,32 +1674,84 @@
       margin-bottom: 10px;
     }
     .playlist-meta-bar .primary { padding: 5px 13px; font-size: 11px; }
+
+    /* Redesigned Ex-Libris Collector Pass */
     .profile-card {
-      text-align: center;
-      padding: 16px 10px 16px;
-      border: 1px solid var(--line);
+      position: relative;
+      border: 1px solid var(--line-strong);
       background: var(--bg-card);
       border-radius: 3px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .profile-card::before, .profile-card::after {
+      content: '';
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-color: var(--accent);
+      border-style: solid;
+      opacity: 0.65;
+      pointer-events: none;
+    }
+    .profile-card::before { top: 4px; left: 4px; border-width: 1px 0 0 1px; }
+    .profile-card::after { top: 4px; right: 4px; border-width: 1px 1px 0 0; }
+    .profile-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px 6px;
+      border-bottom: 1px dashed var(--line);
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+    }
+    .profile-banner-top b { color: var(--accent); font-weight: 600; }
+    .profile-main {
       position: relative;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 13px 13px 12px;
+      text-align: left;
+    }
+    .profile-ornament {
+      position: absolute;
+      right: -12px;
+      top: -12px;
+      width: 96px;
+      height: 96px;
+      color: var(--accent);
+      opacity: 0.11;
+      pointer-events: none;
     }
     .avatar-ring {
       position: relative;
-      display: inline-grid;
+      flex-shrink: 0;
+      display: grid;
       place-items: center;
-      width: 74px;
-      height: 74px;
+      width: 64px;
+      height: 64px;
       border: 1px solid var(--line-strong);
       border-radius: 50%;
       padding: 4px;
-      margin-bottom: 8px;
       background: var(--bg);
+      box-shadow: 0 0 0 3px var(--bg-surface);
+    }
+    .avatar-ring::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1px dashed var(--line);
+      pointer-events: none;
     }
     .avatar-ring::after {
       content: '';
       position: absolute;
-      top: 4px;
-      right: 4px;
+      top: 2px;
+      right: 2px;
       width: 7px;
       height: 7px;
       border-radius: 50%;
@@ -1410,33 +1765,71 @@
       object-fit: cover;
       display: block;
     }
+    .profile-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
     .profile-card strong {
       display: block;
       font-family: var(--font-serif);
-      font-size: 16px;
+      font-size: 16.5px;
       font-weight: 600;
-      letter-spacing: 0.06em;
-      overflow-wrap: anywhere;
-    }
-    .profile-actions {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 11px;
-    }
-    .profile-actions button {
-      border: 1px solid var(--line-strong);
-      border-radius: 999px;
-      padding: 4px 14px;
-      font-family: var(--font-serif);
-      font-size: 11px;
       letter-spacing: 0.05em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .profile-sub {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 10.5px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+    .profile-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .profile-stats b { color: var(--fg); font-weight: 600; }
+    .profile-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--line);
       background: var(--bg-surface);
     }
+    .profile-actions button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 0;
+      padding: 9px 8px;
+      font-family: var(--font-serif);
+      font-size: 11.5px;
+      letter-spacing: 0.06em;
+      color: var(--fg);
+    }
+    .profile-actions button:first-child {
+      border-right: 1px solid var(--line);
+    }
+    .profile-actions button svg {
+      width: 12.5px;
+      height: 12.5px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
     .profile-actions button:hover {
-      border-color: var(--accent);
       background: var(--accent-soft);
+      color: var(--accent);
     }
 
     /* ========================================================================
@@ -1824,27 +2217,31 @@
       color: rgba(224, 152, 92, 0.82);
     }
 
-    /* ---------- Stage Mode 5: SCROLL (宋韵团扇 · 轩窗流苏) ---------- */
+    /* ---------- Stage Mode 5: SCROLL (宋画册页 · 绫裱圆窗 + 玉坠细绦) ---------- */
     .stage-scroll {
-      width: min(74%, 206px, 34dvh);
+      width: min(74%, 212px, 34dvh);
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding-bottom: 34px;
+      padding-bottom: 24px;
     }
-    .fan-frame {
+    .fan-mat {
       position: relative;
       width: 100%;
       aspect-ratio: 1;
-      border-radius: 50%;
-      padding: 7px;
+      padding: 13px;
       background: var(--bg-card);
-      border: 1.5px solid var(--line-strong);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12), 0 0 0 3px var(--bg), 0 0 0 4px var(--line);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.09);
+      display: grid;
+      place-items: center;
     }
-    .stage-scroll.is-playing .fan-frame {
-      border-color: var(--accent);
-      box-shadow: 0 14px 34px var(--accent-glow), 0 0 0 3px var(--bg), 0 0 0 4px var(--line-strong);
+    .fan-mat::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border: 1px solid var(--line);
+      pointer-events: none;
     }
     .fan-face {
       position: relative;
@@ -1852,7 +2249,11 @@
       height: 100%;
       border-radius: 50%;
       overflow: hidden;
-      border: 1px solid var(--line);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 0 0 3px var(--bg-card), 0 0 0 4px var(--line);
+    }
+    .stage-scroll.is-playing .fan-face {
+      border-color: var(--accent);
     }
     .fan-face img {
       width: 100%;
@@ -1865,48 +2266,36 @@
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.14);
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.14);
       pointer-events: none;
     }
-    /* Traditional miniature red/accent seal */
+    /* Song cinnabar seal tucked inside silk mat top-right corner */
     .fan-seal {
       position: absolute;
-      top: 10%;
-      right: -6px;
-      padding: 3px 3px 4px;
+      top: 10px;
+      right: 10px;
+      padding: 3px 2.5px;
       writing-mode: vertical-rl;
       font-family: var(--font-serif);
-      font-size: 9px;
+      font-size: 8.5px;
       line-height: 1;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-      border: 1px solid var(--accent);
-      background: var(--bg);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      letter-spacing: 0.1em;
+      color: #b64b3c;
+      border: 1px solid rgba(182, 75, 60, 0.72);
+      background: var(--bg-card);
     }
-    .fan-handle {
+    .fan-pendant {
       position: absolute;
-      bottom: 0;
+      bottom: -2px;
       left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      width: 16px;
+      height: 28px;
+      margin-left: -8px;
+      transform-origin: 50% 0;
       pointer-events: none;
     }
-    .fan-stem {
-      width: 4px;
-      height: 16px;
-      border-radius: 0 0 2px 2px;
-      background: linear-gradient(to bottom, var(--line-strong), var(--accent));
-    }
-    .fan-tassel {
-      width: 18px;
-      height: 22px;
-      transform-origin: 50% 0;
-    }
-    .fan-tassel.playing {
-      animation: gentle-sway 4.4s ease-in-out infinite;
+    .fan-pendant.playing {
+      animation: gentle-sway 4.8s ease-in-out infinite;
     }
 
     /* ---------- Stage Mode 6: ORB (悬浮月相星仪 · 无黑胶边框) ---------- */
@@ -1977,23 +2366,23 @@
       50% { transform: translateY(-2.5px); }
     }
 
-    /* ---------- Stage Mode 7: FILIGREE (银蕾花环 · 蝴蝶繁花 + 顶部星光唱臂) ---------- */
+    /* ---------- Stage Mode 7: FILIGREE (精细银蕾浮雕框 · 24瓣蕾丝 + 纤细蝶影) ---------- */
     .stage-filigree {
       width: min(86%, 240px, 37dvh);
       aspect-ratio: 1;
-      margin-top: 0;
+      margin-top: 2px;
     }
     .stage-filigree::before {
       content: '';
       position: absolute;
-      inset: 10%;
+      inset: 8%;
       border-radius: 50%;
-      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 72%);
-      opacity: 0.6;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      opacity: 0.55;
       pointer-events: none;
       transition: opacity 0.35s ease;
     }
-    .stage-filigree.is-playing::before { opacity: 0.95; }
+    .stage-filigree.is-playing::before { opacity: 0.9; }
     .filigree-wreath {
       position: absolute;
       inset: -6%;
@@ -2002,23 +2391,30 @@
       pointer-events: none;
       overflow: visible;
     }
-    .filigree-wreath .bfly-group {
+    .filigree-wreath .lace-spin {
       transform-origin: 120px 120px;
+      animation: spin-record 96s linear infinite;
+      animation-play-state: paused;
     }
+    .filigree-wreath.playing .lace-spin {
+      animation-play-state: running;
+      will-change: transform;
+    }
+    .filigree-wreath .bfly-group { transform-origin: 120px 120px; }
     .filigree-wreath.playing .bfly-group {
-      animation: butterfly-float 3.6s ease-in-out infinite;
+      animation: butterfly-float 3.8s ease-in-out infinite;
     }
     .filigree-disc {
       position: relative;
-      width: 60%;
-      height: 60%;
+      width: 59%;
+      height: 59%;
       border-radius: 50%;
       padding: 3px;
-      border: 1.2px solid var(--accent);
+      border: 1px solid var(--accent);
       background: var(--bg-card);
-      box-shadow: 0 0 24px var(--accent-glow), 0 10px 26px rgba(0, 0, 0, 0.24);
+      box-shadow: 0 0 22px var(--accent-glow), 0 10px 26px rgba(0, 0, 0, 0.24);
       overflow: hidden;
-      animation: spin-record 30s linear infinite;
+      animation: spin-record 32s linear infinite;
       animation-play-state: paused;
     }
     .filigree-disc.playing {
@@ -2032,16 +2428,16 @@
       object-fit: cover;
       display: block;
     }
-    /* Shared graceful top-center pearl-white tonearm (for Filigree & Glitter modes) */
+    /* Sleek hairline jeweled top tonearm (well above the ring, delicate needle) */
     .top-arm {
       position: absolute;
       left: 50%;
-      top: -6%;
-      width: 44%;
+      top: -9%;
+      width: 42%;
       height: 44%;
-      margin-left: -22%;
+      margin-left: -21%;
       overflow: visible;
-      transform-origin: 50% 10%;
+      transform-origin: 50% 9%;
       transform: rotate(-16deg);
       transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
@@ -2049,19 +2445,25 @@
     }
     .top-arm.playing { transform: rotate(0deg); }
 
-    /* ---------- Stage Mode 8: GLITTER (星光闪粉 · 璀璨星环 + 垂坠星雨 + 顶臂) ---------- */
+    /* ---------- Stage Mode 8: GLITTER (星光闪粉 · 柔光星云晕 + 无边框星尘 + 璀璨星雨) ---------- */
     .stage-glitter {
-      width: min(86%, 240px, 37dvh);
+      width: min(86%, 242px, 37dvh);
       aspect-ratio: 1;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
+    /* Pure diffused soft-glow halo ring (NO hard plastic donut!) */
     .stage-glitter::before {
       content: '';
       position: absolute;
-      inset: 5%;
+      inset: 2%;
       border-radius: 50%;
-      background: radial-gradient(circle, var(--accent-glow) 0%, rgba(217, 231, 255, 0.16) 46%, transparent 72%);
-      opacity: 0.72;
+      background: radial-gradient(circle,
+        transparent 38%,
+        rgba(220, 236, 255, 0.14) 47%,
+        rgba(240, 248, 255, 0.24) 55%,
+        rgba(176, 208, 255, 0.14) 64%,
+        transparent 74%);
+      opacity: 0.82;
       pointer-events: none;
       transition: opacity 0.35s ease;
     }
@@ -2070,18 +2472,18 @@
       position: absolute;
       inset: -8%;
       width: 116%;
-      height: 128%;
+      height: 130%;
       pointer-events: none;
       overflow: visible;
     }
     .glitter-svg .glitter-ring-a {
       transform-origin: 120px 120px;
-      animation: spin-record 42s linear infinite;
+      animation: spin-record 48s linear infinite;
       animation-play-state: paused;
     }
     .glitter-svg .glitter-ring-b {
       transform-origin: 120px 120px;
-      animation: spin-reverse 64s linear infinite;
+      animation: spin-reverse 70s linear infinite;
       animation-play-state: paused;
     }
     .glitter-svg.playing .glitter-ring-a,
@@ -2089,19 +2491,19 @@
       animation-play-state: running;
       will-change: transform;
     }
-    .glitter-svg .rain-a { opacity: 0.65; }
-    .glitter-svg .rain-b { opacity: 0.45; }
-    .glitter-svg.playing .rain-a { animation: star-twinkle 2.6s ease-in-out infinite; }
-    .glitter-svg.playing .rain-b { animation: star-twinkle 3.4s ease-in-out 0.9s infinite; }
+    .glitter-svg .rain-a { opacity: 0.78; }
+    .glitter-svg .rain-b { opacity: 0.56; }
+    .glitter-svg.playing .rain-a { animation: star-twinkle 2.8s ease-in-out infinite; }
+    .glitter-svg.playing .rain-b { animation: star-twinkle 3.6s ease-in-out 1.1s infinite; }
     .glitter-disc {
       position: relative;
       z-index: 2;
-      width: 58%;
-      height: 58%;
+      width: 57%;
+      height: 57%;
       border-radius: 50%;
-      padding: 2.5px;
-      border: 1px solid rgba(255, 255, 255, 0.55);
-      box-shadow: 0 0 26px var(--accent-glow), 0 0 0 3px rgba(255, 255, 255, 0.08);
+      padding: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 0 28px rgba(180, 214, 255, 0.35), 0 0 10px rgba(255, 255, 255, 0.22);
       overflow: hidden;
       animation: spin-record 28s linear infinite;
       animation-play-state: paused;
@@ -2578,7 +2980,7 @@
     .skin-swatch.sw-auto { background: linear-gradient(135deg, #f3f0e8 50%, #111219 50%); }
     .skin-swatch.sw-paper { background: radial-gradient(circle at 62% 38%, #1a3fd8 26%, #f3f0e8 28%); }
     .skin-swatch.sw-astrolabe { background: radial-gradient(circle at 62% 38%, #cbc6f0 26%, #111219 28%); }
-    .skin-swatch.sw-celadon { background: radial-gradient(circle at 62% 38%, #246a68 26%, #eaf0ed 28%); }
+    .skin-swatch.sw-celadon { background: radial-gradient(circle at 62% 38%, #3d6b76 26%, #eef1f0 28%); }
     .skin-swatch.sw-velvet { background: radial-gradient(circle at 62% 38%, #d4af7a 26%, #331019 28%); }
     .skin-swatch.sw-peach { background: radial-gradient(circle at 62% 38%, #d45d6e 26%, #faf2f0 28%); }
     .skin-swatch.sw-film { background: radial-gradient(circle at 62% 38%, #e05a3a 26%, #16171a 28%); }
@@ -2748,7 +3150,7 @@
     @media (prefers-reduced-motion: reduce) {
       .panel.opening, .record.playing, .cd-disc.playing, .ball.playing .ball-orbit, .ball.playing .ball-halo,
       .stage-geo.playing .astro-ring, .orb-rings.playing .orb-cw, .orb-rings.playing .orb-ccw,
-      .fan-tassel.playing, .gallery-plumb.playing, .film-led.playing i, .mini-disc.playing, .eq.playing i,
+      .fan-pendant.playing, .gallery-plumb.playing, .filigree-wreath.playing .lace-spin, .ball.playing .ball-frame .bc-spin, .ball.playing .ball-frame .bc-sway, .ball.playing .ball-frame .bc-float, .ball.playing .ball-frame .bc-blink, .ball.has-art.playing .ball-art img, .ball.playing .ball-eq i, .film-led.playing i, .mini-disc.playing, .eq.playing i,
       .filigree-disc.playing, .filigree-wreath.playing .bfly-group, .glitter-disc.playing,
       .glitter-svg.playing .glitter-ring-a, .glitter-svg.playing .glitter-ring-b,
       .glitter-svg.playing .rain-a, .glitter-svg.playing .rain-b {
@@ -2759,7 +3161,103 @@
 
   root.innerHTML = [
     '<style>', CSS, '</style>',
-    '<button part="ball" type="button" class="ball" aria-label="网易云音乐" title="桃桃 · 余音">', ICONS.ball, '</button>',
+    '<button part="ball" type="button" class="ball" data-ball-charm="swallow" aria-label="网易云音乐" title="桃桃 · 余音">',
+      '<span class="ball-shell">',
+        '<svg class="ball-frame" viewBox="-7 -7 68 68" fill="none" aria-hidden="true">',
+          // Live circular progress arc (shared across all round charms)
+          '<circle class="ball-prog" cx="27" cy="27" r="22.5" stroke="var(--accent)" stroke-width="1.35" stroke-linecap="round"/>',
+
+          // 1. Paper Gallery — 飞燕罗盘 (Drafting Compass + Klein-Blue Swallow)
+          '<g class="ball-charm bc-swallow">',
+            '<circle class="bc-spin" cx="27" cy="27" r="25.2" stroke="var(--line-strong)" stroke-width="0.65" stroke-dasharray="2 3.8"/>',
+            '<path d="M27 -1.5v4.5M27 51v4.5M-1.5 27h4.5M51 27h4.5" stroke="var(--accent)" stroke-width="0.95"/>',
+            '<path class="bc-float" d="M35 5 C41 0 48 1 52 5 C47 5 44 8 43 13 C42 8 39 6 35 5 Z" fill="var(--accent)"/>',
+            '<circle cx="8" cy="46" r="1.5" fill="var(--accent)" opacity="0.72"/>',
+          '</g>',
+
+          // 2. Nocturne Astrolabe — 浑天星仪 (Armillary Sphere + Crescent Moon Node)
+          '<g class="ball-charm bc-astrolabe">',
+            '<circle class="bc-spin" cx="27" cy="27" r="25.5" stroke="var(--line-strong)" stroke-width="0.6" stroke-dasharray="1.5 3.5"/>',
+            '<ellipse class="bc-spin" cx="27" cy="27" rx="29" ry="11" transform="rotate(-28 27 27)" stroke="var(--accent)" stroke-width="0.78" opacity="0.78"/>',
+            '<path d="M44 8a4.2 4.2 0 1 0 4.6 6.2a3.3 3.3 0 1 1-4.6-6.2z" fill="var(--accent)"/>',
+            '<path d="M9 44L10 46.5L12.5 47.5L10 48.5L9 51L8 48.5L5.5 47.5L8 46.5Z" fill="#ffffff" opacity="0.88"/>',
+          '</g>',
+
+          // 3. Misty Silver Lace — 银蕾蝶框 (16-Scallop Lace Bezel + Veined Butterfly + Pearl Drop)
+          '<g class="ball-charm bc-lace">',
+            '<path class="bc-spin" d="M48.2 27.0 Q52.9 32.2 46.6 35.1 Q49.0 41.7 42.0 42.0 Q41.7 49.0 35.1 46.6 Q32.2 52.9 27.0 48.2 Q21.8 52.9 18.9 46.6 Q12.3 49.0 12.0 42.0 Q5.0 41.7 7.4 35.1 Q1.1 32.2 5.8 27.0 Q1.1 21.8 7.4 18.9 Q5.0 12.3 12.0 12.0 Q12.3 5.0 18.9 7.4 Q21.8 1.1 27.0 5.8 Q32.2 1.1 35.1 7.4 Q41.7 5.0 42.0 12.0 Q49.0 12.3 46.6 18.9 Q52.9 21.8 48.2 27.0 Z" stroke="var(--accent)" stroke-width="0.78" opacity="0.82"/>',
+            '<g class="bc-float" transform="translate(9 10) rotate(-26) scale(0.68)"><path d="M0 0 C-3 -10 -15 -9 -12 -1 C-10 4 -4 3 0 1 C-4 3 -10 7 -7 11 C-4 12 -1 7 0 2 C1 7 4 12 7 11 C10 7 4 3 0 1 C4 3 10 4 12 -1 C15 -9 3 -10 0 0 Z" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="0.72" stroke-linejoin="round"/><path d="M-1 -1 Q-7 -5 -9 -2 M1 -1 Q7 -5 9 -2 M-1 2 Q-5 6 -5 8 M1 2 Q5 6 5 8" fill="none" stroke="rgba(255,255,255,0.62)" stroke-width="0.4"/><path d="M0 -1 Q-2 -6 -4 -7 M0 -1 Q2 -6 4 -7" fill="none" stroke="#ffffff" stroke-width="0.45" stroke-linecap="round"/></g>',
+            '<line x1="27" y1="50" x2="27" y2="57" stroke="var(--accent)" stroke-width="0.75"/>',
+            '<polygon points="27,54.5 29.2,57.8 27,61 24.8,57.8" fill="#ffffff" stroke="var(--accent)" stroke-width="0.5"/>',
+          '</g>',
+
+          // 4. Starlight Glitter — 羽翼星环 (Paired Feathered Angel Wings + Top Diamond Star)
+          '<g class="ball-charm bc-wings">',
+            '<g class="bc-float">',
+              // Left feathered wing
+              '<path d="M4 22 C-2 17 -6 17 -6 21 C-3 22 0 23 3 25 M3 25 C-3 24 -6 26 -5 29 C-2 29 1 28 4 28 M4 28 C-1 30 -3 33 -1 35 C2 34 4 32 6 31" fill="rgba(217,231,255,0.22)" stroke="#ffffff" stroke-width="0.82" stroke-linecap="round" stroke-linejoin="round"/>',
+              // Right feathered wing
+              '<path d="M50 22 C56 17 60 17 60 21 C57 22 54 23 51 25 M51 25 C57 24 60 26 59 29 C56 29 53 28 50 28 M50 28 C55 30 57 33 55 35 C52 34 50 32 48 31" fill="rgba(217,231,255,0.22)" stroke="#ffffff" stroke-width="0.82" stroke-linecap="round" stroke-linejoin="round"/>',
+            '</g>',
+            '<path class="bc-blink" d="M27 -3.5L28.4 0.6L32.5 2L28.4 3.4L27 7.5L25.6 3.4L21.5 2L25.6 0.6Z" fill="#ffffff"/>',
+            '<circle cx="27" cy="54" r="1.2" fill="#ffffff" opacity="0.8"/>',
+            '<circle cx="22" cy="52" r="0.8" fill="var(--accent)" opacity="0.7"/>',
+            '<circle cx="32" cy="52" r="0.8" fill="var(--accent)" opacity="0.7"/>',
+          '</g>',
+
+          // 5. Song Ru-Ware Celadon — 海棠玉佩 (Four-Lobed Song Begonia Frame + Cinnabar Knot + Swaying Tassel)
+          '<g class="ball-charm bc-jade">',
+            '<path d="M12 3 Q27 -3 42 3 Q57 12 51 27 Q57 42 42 51 Q27 57 12 51 Q-3 42 3 27 Q-3 12 12 3 Z" stroke="var(--accent)" stroke-width="0.95" opacity="0.78"/>',
+            '<circle cx="27" cy="1.5" r="2.2" fill="#b64b3c"/>',
+            '<g class="bc-sway">',
+              '<line x1="27" y1="51.5" x2="27" y2="55.5" stroke="var(--accent)" stroke-width="0.85"/>',
+              '<circle cx="27" cy="56.2" r="1.5" fill="#b64b3c"/>',
+              '<path d="M27 57.5L25.4 64M27 57.5L27 65M27 57.5L28.6 64" stroke="var(--accent)" stroke-width="0.72" stroke-linecap="round"/>',
+            '</g>',
+          '</g>',
+
+          // 6. Velvet Baroque Gothic — 哥特怀表 (Antique Gold Pocket-Watch Crown, Bail & Filigree Bezel)
+          '<g class="ball-charm bc-watch">',
+            // Pocket watch suspension bail ring + ribbed crown stem at top
+            '<circle cx="27" cy="-2.2" r="4.2" stroke="var(--accent)" stroke-width="1.05"/>',
+            '<rect x="24.2" y="1.4" width="5.6" height="3.2" rx="1" fill="var(--bg)" stroke="var(--accent)" stroke-width="0.95"/>',
+            '<circle cx="27" cy="27" r="25.2" stroke="var(--accent)" stroke-width="0.75" stroke-dasharray="1.2 2.4" opacity="0.82"/>',
+            '<polygon points="27,50 29,53.5 27,57 25,53.5" fill="var(--accent)"/>',
+            '<circle cx="2" cy="27" r="1.4" fill="var(--accent)"/><circle cx="52" cy="27" r="1.4" fill="var(--accent)"/>',
+          '</g>',
+
+          // 7. Summer Peach Glasshouse — 白桃繁花 (Sunlit Ripple Halo + 5-Petal Peach Blossom & Leaves)
+          '<g class="ball-charm bc-blossom">',
+            '<circle cx="27" cy="27" r="25.6" stroke="var(--accent)" stroke-width="0.6" stroke-dasharray="2.4 3.6" opacity="0.62"/>',
+            '<path d="M35 8 Q30 2 24 6 Q29 10 35 8 Z M46 17 Q53 19 50 25 Q45 22 46 17 Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="0.65"/>',
+            '<path d="M42.5 11.5 C46.9 6.9 48.8 12.2 42.5 11.5 Z" fill="var(--bg)" stroke="var(--accent)" stroke-width="0.72"/><path d="M42.5 11.5 C48.2 14.3 43.8 17.7 42.5 11.5 Z" fill="var(--bg)" stroke="var(--accent)" stroke-width="0.72"/><path d="M42.5 11.5 C41.6 17.8 37.0 14.7 42.5 11.5 Z" fill="var(--bg)" stroke="var(--accent)" stroke-width="0.72"/><path d="M42.5 11.5 C36.2 12.6 37.8 7.2 42.5 11.5 Z" fill="var(--bg)" stroke="var(--accent)" stroke-width="0.72"/><path d="M42.5 11.5 C39.5 5.9 45.1 5.7 42.5 11.5 Z" fill="var(--bg)" stroke="var(--accent)" stroke-width="0.72"/><line x1="42.5" y1="11.5" x2="45.0" y2="12.2" stroke="var(--accent)" stroke-width="0.45"/><circle cx="45.0" cy="12.2" r="0.75" fill="var(--accent)"/><line x1="42.5" y1="11.5" x2="42.6" y2="14.1" stroke="var(--accent)" stroke-width="0.45"/><circle cx="42.6" cy="14.1" r="0.75" fill="var(--accent)"/><line x1="42.5" y1="11.5" x2="40.1" y2="12.4" stroke="var(--accent)" stroke-width="0.45"/><circle cx="40.1" cy="12.4" r="0.75" fill="var(--accent)"/><line x1="42.5" y1="11.5" x2="40.9" y2="9.5" stroke="var(--accent)" stroke-width="0.45"/><circle cx="40.9" cy="9.5" r="0.75" fill="var(--accent)"/><line x1="42.5" y1="11.5" x2="43.9" y2="9.4" stroke="var(--accent)" stroke-width="0.45"/><circle cx="43.9" cy="9.4" r="0.75" fill="var(--accent)"/><circle cx="42.5" cy="11.5" r="1.4" fill="var(--accent)" opacity="0.8"/>',
+            '<path class="bc-blink" d="M8 42L9 44.5L11.5 45.5L9 46.5L8 49L7 46.5L4.5 45.5L7 44.5Z" fill="var(--accent)" opacity="0.75"/>',
+          '</g>',
+
+          // 8. Silver Halide 35mm Film — 35mm 镜头 (Rangefinder Knurled Lens Ring + Glowing REC Tally Light)
+          '<g class="ball-charm bc-lens">',
+            '<circle cx="27" cy="27" r="25.8" stroke="rgba(237,240,242,0.42)" stroke-width="0.8"/>',
+            '<path class="bc-spin" d="M49.8 27.0L52.4 27.0 M49.8 33.1L51.5 33.6 M47.4 38.8L49.0 39.7 M43.7 43.7L45.0 45.0 M38.8 47.4L39.7 49.0 M33.1 49.8L33.6 51.5 M27.0 49.8L27.0 52.4 M20.9 49.8L20.4 51.5 M15.2 47.4L14.3 49.0 M10.3 43.7L9.0 45.0 M6.6 38.8L5.0 39.7 M4.2 33.1L2.5 33.6 M4.2 27.0L1.6 27.0 M4.2 20.9L2.5 20.4 M6.6 15.2L5.0 14.3 M10.3 10.3L9.0 9.0 M15.2 6.6L14.3 5.0 M20.9 4.2L20.4 2.5 M27.0 4.2L27.0 1.6 M33.1 4.2L33.6 2.5 M38.8 6.6L39.7 5.0 M43.7 10.3L45.0 9.0 M47.4 15.2L49.0 14.3 M49.8 20.9L51.5 20.4" stroke="rgba(237,240,242,0.55)" stroke-width="0.65"/>',
+            '<circle class="bc-blink" cx="44" cy="9" r="2.6" fill="var(--accent)" stroke="#141518" stroke-width="0.8"/>',
+          '</g>',
+
+          // 9. Crimson Editorial Paper — 朱砂篆印 (Fluted Wax-Seal Ring)
+          '<g class="ball-charm bc-seal">',
+            '<circle cx="27" cy="27" r="25.4" stroke="var(--accent)" stroke-width="0.85" stroke-dasharray="3 2" opacity="0.78"/>',
+            '<polygon points="27,0.5 29,3.5 27,5.5 25,3.5" fill="var(--accent)"/>',
+            '<polygon points="27,53.5 29,50.5 27,48.5 25,50.5" fill="var(--accent)"/>',
+          '</g>',
+        '</svg>',
+        '<span class="ball-art">',
+          '<img class="ball-cover" hidden alt="">',
+          '<svg class="ball-sigil" viewBox="0 0 24 24" fill="none" aria-hidden="true">',
+            '<path d="M12 2.2L13.8 9.2L20.8 11L13.8 12.8L12 19.8L10.2 12.8L3.2 11L10.2 9.2Z" fill="currentColor"/>',
+            '<circle cx="18.2" cy="5.6" r="1.15" fill="currentColor" opacity="0.65"/>',
+          '</svg>',
+        '</span>',
+        '<span class="ball-eq" aria-hidden="true"><i></i><i></i><i></i></span>',
+      '</span>',
+    '</button>',
     '<dialog part="panel" class="panel" hidden aria-label="桃桃余音">',
       BACKDROP_SVG,
       '<header part="header" class="head">',
@@ -2811,13 +3309,41 @@
   // Appearance choices are defined by the frontend and stored per user on the server.
   const EXT_SKIN_KEY = 'taomini-music-ext-skin-v1';
   const STAGE_MODE_KEY = 'taomini-music-stage-mode-v1';
+  const BALL_STYLE_KEY = 'taomini-music-ball-charm-v2';
+  const SEARCH_HIST_KEY = 'taomini-music-search-hist-v1';
+  const BALL_CHARMS = ['swallow', 'astrolabe', 'lace', 'wings', 'jade', 'watch', 'blossom', 'lens', 'capsule'];
+  const BALL_CHARM_LABELS = {
+    auto: '跟随主题自动换装',
+    swallow: '飞燕罗盘',
+    astrolabe: '浑天星仪',
+    lace: '银蕾蝶框',
+    wings: '羽翼星环',
+    jade: '海棠玉佩',
+    watch: '哥特怀表',
+    blossom: '白桃繁花',
+    lens: '35mm 镜头',
+    seal: '朱砂印盘',
+    capsule: '迷你律动音匣'
+  };
+  const THEME_DEFAULT_BALL = {
+    paper: 'swallow',
+    astrolabe: 'astrolabe',
+    lace: 'lace',
+    stardust: 'wings',
+    celadon: 'jade',
+    velvet: 'watch',
+    peach: 'blossom',
+    film: 'lens',
+    netease: 'seal',
+    tavern: 'swallow'
+  };
   const DARK_SKINS = new Set(['astrolabe', 'lace', 'stardust', 'velvet', 'film']);
   const SKIN_LABELS = {
     paper: '纸本画廊',
     astrolabe: '暗夜星穹',
     lace: '雾霭银蕾',
     stardust: '点亮星光',
-    celadon: '冷玉青瓷',
+    celadon: '天青汝瓷',
     velvet: '暗红丝绒',
     peach: '盛夏白桃',
     film: '银盐胶片',
@@ -2834,7 +3360,7 @@
     gallery: '画册展框',
     jewel: '透光 CD 盒',
     film: '35mm 电影帧',
-    scroll: '宋韵团扇',
+    scroll: '宋画圆窗',
     orb: '悬浮星仪',
     vinyl: '典藏黑胶'
   };
@@ -2853,6 +3379,65 @@
 
   const skinModes = new Set(['auto', ...Object.keys(SKIN_LABELS)]);
   let stageJustSwapped = false;
+
+  function readStorage(key) {
+    for (const name of ['localStorage', 'sessionStorage']) {
+      try {
+        const value = window[name].getItem(key);
+        if (value) return value;
+      } catch {}
+    }
+    return '';
+  }
+
+  function writeStorage(key, value) {
+    for (const name of ['localStorage', 'sessionStorage']) {
+      try {
+        const store = window[name];
+        if (value) store.setItem(key, value);
+        else store.removeItem(key);
+      } catch {}
+    }
+  }
+
+  let memBallPref = (() => {
+    const v = readStorage(BALL_STYLE_KEY);
+    return BALL_CHARMS.includes(v) ? v : 'auto';
+  })();
+  function getBallPref() { return memBallPref; }
+  function getActiveBallCharm() {
+    if (memBallPref !== 'auto') return memBallPref;
+    return THEME_DEFAULT_BALL[getSkin()] || 'swallow';
+  }
+  function syncBallCharm() {
+    const charm = getActiveBallCharm();
+    ball.dataset.ballCharm = charm;
+    ball.title = '桃桃 · 余音（' + (BALL_CHARM_LABELS[charm] || charm) + '）';
+  }
+  function setBallPref(v) {
+    memBallPref = BALL_CHARMS.includes(v) ? v : 'auto';
+    writeStorage(BALL_STYLE_KEY, memBallPref === 'auto' ? '' : memBallPref);
+    syncBallCharm();
+    position(pref.ball?.x, pref.ball?.y, pref.ball?.dock);
+  }
+
+  let searchHistory = (() => {
+    try {
+      const raw = readStorage(SEARCH_HIST_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.filter(x => typeof x === 'string' && x.trim()).slice(0, 8) : [];
+    } catch { return []; }
+  })();
+  function pushSearchHistory(q) {
+    const t = String(q || '').trim();
+    if (!t) return;
+    searchHistory = [t, ...searchHistory.filter(x => x !== t)].slice(0, 8);
+    try { writeStorage(SEARCH_HIST_KEY, JSON.stringify(searchHistory)); } catch {}
+  }
+  function clearSearchHistory() {
+    searchHistory = [];
+    writeStorage(SEARCH_HIST_KEY, '');
+  }
 
   let pref = {};
   let settingsLoad = null, settingsWrites = Promise.resolve();
@@ -2883,6 +3468,7 @@
     const skin = getSkin();
     const m = getSkinMode();
     host.dataset.skin = skin;
+    syncBallCharm();
     try {
       const font = getComputedStyle(document.body).fontFamily;
       if (font) host.style.setProperty('--music-font', font);
@@ -3069,9 +3655,11 @@
 
   // Ball positioning & dragging
   function position(x, y, dock = '') {
-    const width = dock ? 18 : 38;
-    x = Math.max(0, Math.min(window.innerWidth - width, Number.isFinite(x) ? x : window.innerWidth - 46));
-    y = Math.max(0, Math.min(window.innerHeight - 38, Number.isFinite(y) ? y : window.innerHeight * 0.65));
+    const charm = getActiveBallCharm();
+    const width = dock ? 20 : (charm === 'capsule' ? 66 : 46);
+    const height = dock ? 46 : (charm === 'capsule' ? 36 : 46);
+    x = Math.max(0, Math.min(window.innerWidth - width, Number.isFinite(x) ? x : window.innerWidth - width - 10));
+    y = Math.max(0, Math.min(window.innerHeight - height, Number.isFinite(y) ? y : window.innerHeight * 0.65));
     if (dock === 'left') x = 0;
     if (dock === 'right') x = Math.max(0, window.innerWidth - width);
     ball.classList.toggle('dock-left', dock === 'left');
@@ -3327,11 +3915,11 @@
 
   const TAB_META = {
     home: ['VOL.01', '余音 · 推荐'],
-    search: ['VOL.02', '检索 · Search'],
-    lists: ['VOL.03', '收藏 · Archive'],
+    search: ['VOL.02', '乐库检索'],
+    lists: ['VOL.03', '声纹藏馆'],
     queue: ['LIST*', '播放队列'],
     now: ['NOW*', '正在播放'],
-    lyrics: ['TEXT*', '词页 · Lyrics'],
+    lyrics: ['TEXT*', '词页'],
     settings: ['PREF*', '外观与设置']
   };
 
@@ -3508,46 +4096,34 @@
       wreath.setAttribute('class', 'filigree-wreath' + (isPlaying ? ' playing' : ''));
       wreath.setAttribute('aria-hidden', 'true');
       wreath.innerHTML = [
-        // Double lace rings & ornate baroque ribbon scrolls
-        '<g fill="none">',
-          '<circle cx="120" cy="120" r="89" stroke="var(--accent)" stroke-width="0.95" opacity="0.72"/>',
-          '<circle cx="120" cy="120" r="97" stroke="var(--line-strong)" stroke-width="0.65" stroke-dasharray="2.4 4.2"/>',
-          '<circle cx="120" cy="120" r="78" stroke="var(--line-strong)" stroke-width="0.55" opacity="0.75"/>',
-          // Top baroque ribbon bow & side lace arches
-          '<path d="M88 34 Q104 22 120 32 Q136 22 152 34 Q138 42 120 35 Q102 42 88 34 Z" stroke="var(--accent)" stroke-width="0.85" fill="var(--accent-soft)"/>',
-          '<path d="M29 92 Q18 120 29 148 M211 92 Q222 120 211 148" stroke="var(--accent)" stroke-width="0.8" opacity="0.62"/>',
-          // Bottom ornate baroque scroll & dangling silver pendants
-          '<path d="M74 198 Q98 214 120 202 Q142 214 166 198" stroke="var(--accent)" stroke-width="0.95" opacity="0.82"/>',
-          '<path d="M86 204 Q104 222 120 212 Q136 222 154 204" stroke="var(--line-strong)" stroke-width="0.7"/>',
-          '<line x1="120" y1="212" x2="120" y2="232" stroke="var(--accent)" stroke-width="0.75" opacity="0.75"/>',
-          '<polygon points="120,228 123,233 120,238 117,233" fill="var(--accent)" opacity="0.85"/>',
-          '<line x1="88" y1="206" x2="88" y2="221" stroke="var(--line-strong)" stroke-width="0.6"/>',
-          '<circle cx="88" cy="223" r="1.6" fill="var(--accent)" opacity="0.7"/>',
-          '<line x1="152" y1="206" x2="152" y2="221" stroke="var(--line-strong)" stroke-width="0.6"/>',
-          '<circle cx="152" cy="223" r="1.6" fill="var(--accent)" opacity="0.7"/>',
-          // Delicate floral petals around lower-left & lower-right rim
-          '<g fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="0.65" opacity="0.82">',
-            '<circle cx="44" cy="158" r="5"/><circle cx="38" cy="148" r="3.6"/><circle cx="52" cy="168" r="3.8"/>',
-            '<circle cx="196" cy="156" r="4.5"/><circle cx="202" cy="146" r="3.2"/>',
-          '</g>',
+        // Slowly rotating precision 32-scallop etched Rococo silver lace border + pearls
+        '<g class="lace-spin" fill="none">',
+          '<path d="M203.0 120.0 Q216.0 129.5 201.4 136.2 Q212.3 148.0 196.7 151.8 Q205.1 165.5 189.0 166.1 Q194.6 181.2 178.7 178.7 Q181.2 194.6 166.1 189.0 Q165.5 205.1 151.8 196.7 Q148.0 212.3 136.2 201.4 Q129.5 216.0 120.0 203.0 Q110.5 216.0 103.8 201.4 Q92.0 212.3 88.2 196.7 Q74.5 205.1 73.9 189.0 Q58.8 194.6 61.3 178.7 Q45.4 181.2 51.0 166.1 Q34.9 165.5 43.3 151.8 Q27.7 148.0 38.6 136.2 Q24.0 129.5 37.0 120.0 Q24.0 110.5 38.6 103.8 Q27.7 92.0 43.3 88.2 Q34.9 74.5 51.0 73.9 Q45.4 58.8 61.3 61.3 Q58.8 45.4 73.9 51.0 Q74.5 34.9 88.2 43.3 Q92.0 27.7 103.8 38.6 Q110.5 24.0 120.0 37.0 Q129.5 24.0 136.2 38.6 Q148.0 27.7 151.8 43.3 Q165.5 34.9 166.1 51.0 Q181.2 45.4 178.7 61.3 Q194.6 58.8 189.0 73.9 Q205.1 74.5 196.7 88.2 Q212.3 92.0 201.4 103.8 Q216.0 110.5 203.0 120.0 Z" stroke="var(--accent)" stroke-width="0.72" opacity="0.74"/>',
+          '<circle cx="120" cy="120" r="82" stroke="var(--line-strong)" stroke-width="0.62" opacity="0.78"/>',
+          '<circle cx="120" cy="120" r="76" stroke="var(--line)" stroke-width="0.5" stroke-dasharray="1.6 3.2"/>',
+          '<circle cx="216.7" cy="129.5" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="213.0" cy="148.2" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="205.7" cy="165.8" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="195.1" cy="181.7" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="181.7" cy="195.1" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="165.8" cy="205.7" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="148.2" cy="213.0" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="129.5" cy="216.7" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="110.5" cy="216.7" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="91.8" cy="213.0" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="74.2" cy="205.7" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="58.3" cy="195.1" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="44.9" cy="181.7" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="34.3" cy="165.8" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="27.0" cy="148.2" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="23.3" cy="129.5" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="23.3" cy="110.5" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="27.0" cy="91.8" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="34.3" cy="74.2" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="44.9" cy="58.3" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="58.3" cy="44.9" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="74.2" cy="34.3" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="91.8" cy="27.0" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="110.5" cy="23.3" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="129.5" cy="23.3" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="148.2" cy="27.0" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="165.8" cy="34.3" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="181.7" cy="44.9" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="195.1" cy="58.3" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="205.7" cy="74.2" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="213.0" cy="91.8" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="216.7" cy="110.5" r="0.65" fill="var(--accent)" opacity="0.6"/>',
         '</g>',
-        // Three luminous white butterflies perched gracefully on the wreath
-        '<g class="bfly-group" fill="#ffffff">',
-          // Upper-left butterfly
-          '<g transform="translate(52 66) rotate(-24)" opacity="0.92">',
-            '<path d="M0 0 C-7 -9 -14 -4 -8 2 C-12 6 -6 10 0 4 C6 10 12 6 8 2 C14 -4 7 -9 0 0 Z"/>',
-          '</g>',
-          // Upper-right smaller butterfly
-          '<g transform="translate(188 74) rotate(22) scale(0.76)" opacity="0.85">',
-            '<path d="M0 0 C-7 -9 -14 -4 -8 2 C-12 6 -6 10 0 4 C6 10 12 6 8 2 C14 -4 7 -9 0 0 Z"/>',
-          '</g>',
-          // Lower-right tiny butterfly
-          '<g transform="translate(194 172) rotate(36) scale(0.58)" opacity="0.75">',
-            '<path d="M0 0 C-7 -9 -14 -4 -8 2 C-12 6 -6 10 0 4 C6 10 12 6 8 2 C14 -4 7 -9 0 0 Z"/>',
-          '</g>',
-          // Sparkling glints
-          '<path d="M36 96 L37.3 100 L41 101.2 L37.3 102.4 L36 106 L34.7 102.4 L31 101.2 L34.7 100 Z" opacity="0.82"/>',
-          '<path d="M204 108 L205 111 L208 112 L205 113 L204 116 L203 113 L200 112 L203 111 Z" opacity="0.72"/>',
+        // Engraved Rococo acanthus scrolls framing the lower wreath + 3 teardrop silver pendants
+        '<g fill="none">',
+          '<path d="M38 158 C58 202 88 214 120 212 C152 214 182 202 202 158" stroke="var(--accent)" stroke-width="0.85" opacity="0.8"/>',
+          '<path d="M56 184 C78 212 98 220 120 218 C142 220 162 212 184 184" stroke="var(--line-strong)" stroke-width="0.62"/>',
+          // Acanthus scroll curls left & right
+          '<path d="M50 176 Q40 184 48 192 Q56 196 62 188 M190 176 Q200 184 192 192 Q184 196 178 188" stroke="var(--accent)" stroke-width="0.68" opacity="0.7"/>',
+          // Three hanging teardrop pearl & diamond pendants
+          '<line x1="120" y1="212" x2="120" y2="231" stroke="var(--accent)" stroke-width="0.72" opacity="0.82"/>',
+          '<polygon points="120,226.5 123,232 120,237.5 117,232" fill="#ffffff" stroke="var(--accent)" stroke-width="0.55" opacity="0.92"/>',
+          '<line x1="88" y1="208" x2="88" y2="221" stroke="var(--line-strong)" stroke-width="0.58"/>',
+          '<circle cx="88" cy="222.5" r="1.4" fill="#ffffff" opacity="0.75"/>',
+          '<line x1="152" y1="208" x2="152" y2="221" stroke="var(--line-strong)" stroke-width="0.58"/>',
+          '<circle cx="152" cy="222.5" r="1.4" fill="#ffffff" opacity="0.75"/>',
+        '</g>',
+        // Detailed veined translucent swallowtail butterflies perched gracefully on the wreath
+        '<g class="bfly-group">',
+          '<g transform="translate(49 63) rotate(-26) scale(0.95)"><path d="M0 0 C-3 -10 -15 -9 -12 -1 C-10 4 -4 3 0 1 C-4 3 -10 7 -7 11 C-4 12 -1 7 0 2 C1 7 4 12 7 11 C10 7 4 3 0 1 C4 3 10 4 12 -1 C15 -9 3 -10 0 0 Z" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="0.72" stroke-linejoin="round"/><path d="M-1 -1 Q-7 -5 -9 -2 M1 -1 Q7 -5 9 -2 M-1 2 Q-5 6 -5 8 M1 2 Q5 6 5 8" fill="none" stroke="rgba(255,255,255,0.62)" stroke-width="0.4"/><path d="M0 -1 Q-2 -6 -4 -7 M0 -1 Q2 -6 4 -7" fill="none" stroke="#ffffff" stroke-width="0.45" stroke-linecap="round"/></g>',
+          '<g transform="translate(192 77) rotate(24) scale(0.74)"><path d="M0 0 C-3 -10 -15 -9 -12 -1 C-10 4 -4 3 0 1 C-4 3 -10 7 -7 11 C-4 12 -1 7 0 2 C1 7 4 12 7 11 C10 7 4 3 0 1 C4 3 10 4 12 -1 C15 -9 3 -10 0 0 Z" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="0.72" stroke-linejoin="round"/><path d="M-1 -1 Q-7 -5 -9 -2 M1 -1 Q7 -5 9 -2 M-1 2 Q-5 6 -5 8 M1 2 Q5 6 5 8" fill="none" stroke="rgba(255,255,255,0.62)" stroke-width="0.4"/><path d="M0 -1 Q-2 -6 -4 -7 M0 -1 Q2 -6 4 -7" fill="none" stroke="#ffffff" stroke-width="0.45" stroke-linecap="round"/></g>',
+          '<g transform="translate(190 174) rotate(34) scale(0.54)" opacity="0.82"><path d="M0 0 C-3 -10 -15 -9 -12 -1 C-10 4 -4 3 0 1 C-4 3 -10 7 -7 11 C-4 12 -1 7 0 2 C1 7 4 12 7 11 C10 7 4 3 0 1 C4 3 10 4 12 -1 C15 -9 3 -10 0 0 Z" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="0.72" stroke-linejoin="round"/><path d="M-1 -1 Q-7 -5 -9 -2 M1 -1 Q7 -5 9 -2 M-1 2 Q-5 6 -5 8 M1 2 Q5 6 5 8" fill="none" stroke="rgba(255,255,255,0.62)" stroke-width="0.4"/><path d="M0 -1 Q-2 -6 -4 -7 M0 -1 Q2 -6 4 -7" fill="none" stroke="#ffffff" stroke-width="0.45" stroke-linecap="round"/></g>',
+          '<path d="M35 96 L36.1 99.6 L39.8 100.7 L36.1 101.8 L35 105.4 L33.9 101.8 L30.2 100.7 L33.9 99.6 Z" fill="#ffffff" opacity="0.88"/>',
+          '<path d="M204 146 L205 149 L208 150 L205 151 L204 154 L203 151 L200 150 L203 149 Z" fill="#ffffff" opacity="0.78"/>',
         '</g>'
       ].join('');
 
@@ -3556,15 +4132,14 @@
       image(img, current.cover);
       disc.append(img);
 
-      // Graceful top-center pearl-white tonearm (matching screenshot 1)
       const arm = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      arm.setAttribute('viewBox', '0 0 110 110');
+      arm.setAttribute('viewBox', '0 0 110 112');
       arm.setAttribute('class', 'top-arm' + (isPlaying ? ' playing' : ''));
       arm.innerHTML = [
-        '<circle cx="55" cy="11" r="6.5" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.2"/>',
-        '<circle cx="55" cy="11" r="2.6" fill="#ffffff"/>',
-        '<path d="M55 17 Q58 58 84 82" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" opacity="0.92"/>',
-        '<rect x="78" y="77" width="12" height="6.5" rx="2" fill="#ffffff" transform="rotate(42 84 80)"/>'
+        '<circle cx="55" cy="10" r="5.2" fill="var(--bg)" stroke="var(--accent)" stroke-width="1"/>',
+        '<circle cx="55" cy="10" r="2" fill="#ffffff"/>',
+        '<path d="M55 15.2 Q58 55 83 80" fill="none" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round" opacity="0.92"/>',
+        '<polygon points="83,80 79,73 86,75" fill="#ffffff"/>'
       ].join('');
 
       stage.append(wreath, disc, arm);
@@ -3573,40 +4148,23 @@
 
     if (stageMode === 'glitter') {
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('viewBox', '0 0 240 264');
+      svg.setAttribute('viewBox', '0 0 240 284');
       svg.setAttribute('class', 'glitter-svg' + (isPlaying ? ' playing' : ''));
       svg.setAttribute('aria-hidden', 'true');
       svg.innerHTML = [
         '<defs>',
           '<linearGradient id="tm-rain-grad" x1="0" y1="0" x2="0" y2="1">',
-            '<stop offset="0%" stop-color="#ffffff" stop-opacity="0.78"/>',
-            '<stop offset="62%" stop-color="var(--accent)" stop-opacity="0.34"/>',
+            '<stop offset="0%" stop-color="#ffffff" stop-opacity="0.76"/>',
+            '<stop offset="56%" stop-color="var(--accent)" stop-opacity="0.32"/>',
             '<stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>',
           '</linearGradient>',
         '</defs>',
-        // Luminous sparkling ring base
-        '<circle cx="120" cy="120" r="85" fill="none" stroke="rgba(232,242,255,0.22)" stroke-width="16"/>',
-        '<circle cx="120" cy="120" r="93.5" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="0.9"/>',
-        '<circle cx="120" cy="120" r="76.5" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="0.75"/>',
-        // Counter-rotating stardust micro-glitter layers
-        '<g class="glitter-ring-a"><circle cx="196.0" cy="120.0" r="0.75" fill="var(--accent)" opacity="0.38"/><circle cx="201.6" cy="135.1" r="1.1" fill="var(--accent)" opacity="0.52"/><circle cx="204.1" cy="152.2" r="1.45" fill="var(--accent)" opacity="0.66"/><circle cx="191.0" cy="152.4" r="1.8" fill="var(--accent)" opacity="0.8"/><circle cx="189.6" cy="168.8" r="0.75" fill="var(--accent)" opacity="0.94"/><circle cx="184.5" cy="185.6" r="1.1" fill="var(--accent)" opacity="0.38"/><circle cx="172.4" cy="180.5" r="1.45" fill="var(--accent)" opacity="0.52"/><circle cx="164.1" cy="195.0" r="1.8" fill="var(--accent)" opacity="0.66"/><circle cx="152.1" cy="208.4" r="0.75" fill="var(--accent)" opacity="0.8"/><circle cx="143.1" cy="198.7" r="1.1" fill="var(--accent)" opacity="0.94"/><circle cx="129.1" cy="208.5" r="1.45" fill="var(--accent)" opacity="0.38"/><circle cx="113.8" cy="196.8" r="1.8" fill="var(--accent)" opacity="0.52"/><circle cx="108.0" cy="203.1" r="0.75" fill="var(--accent)" opacity="0.66"/><circle cx="90.9" cy="206.2" r="1.1" fill="var(--accent)" opacity="0.8"/><circle cx="81.5" cy="189.0" r="1.45" fill="var(--accent)" opacity="0.94"/><circle cx="73.5" cy="192.3" r="1.8" fill="var(--accent)" opacity="0.38"/><circle cx="56.3" cy="187.8" r="0.75" fill="var(--accent)" opacity="0.52"/><circle cx="54.7" cy="168.0" r="1.1" fill="var(--accent)" opacity="0.66"/><circle cx="46.0" cy="167.6" r="1.45" fill="var(--accent)" opacity="0.8"/><circle cx="49.7" cy="148.8" r="1.8" fill="var(--accent)" opacity="0.94"/><circle cx="38.7" cy="136.9" r="0.75" fill="var(--accent)" opacity="0.38"/><circle cx="30.9" cy="132.8" r="1.1" fill="var(--accent)" opacity="0.52"/><circle cx="42.1" cy="116.9" r="1.45" fill="var(--accent)" opacity="0.66"/><circle cx="37.1" cy="101.2" r="1.8" fill="var(--accent)" opacity="0.8"/><circle cx="31.7" cy="94.1" r="0.75" fill="var(--accent)" opacity="0.94"/><circle cx="48.6" cy="83.9" r="1.1" fill="var(--accent)" opacity="0.38"/><circle cx="50.8" cy="67.3" r="1.45" fill="var(--accent)" opacity="0.52"/><circle cx="49.0" cy="58.4" r="1.8" fill="var(--accent)" opacity="0.66"/><circle cx="68.8" cy="55.9" r="0.75" fill="var(--accent)" opacity="0.8"/><circle cx="78.0" cy="41.5" r="1.1" fill="var(--accent)" opacity="0.94"/><circle cx="88.0" cy="50.0" r="1.45" fill="var(--accent)" opacity="0.38"/><circle cx="99.6" cy="38.5" r="1.8" fill="var(--accent)" opacity="0.52"/><circle cx="114.3" cy="29.2" r="0.75" fill="var(--accent)" opacity="0.66"/><circle cx="120.0" cy="41.0" r="1.1" fill="var(--accent)" opacity="0.8"/><circle cx="135.6" cy="35.4" r="1.45" fill="var(--accent)" opacity="0.94"/><circle cx="153.2" cy="33.1" r="1.8" fill="var(--accent)" opacity="0.38"/><circle cx="153.6" cy="46.3" r="0.75" fill="var(--accent)" opacity="0.52"/><circle cx="170.5" cy="47.9" r="1.1" fill="var(--accent)" opacity="0.66"/><circle cx="174.2" cy="66.7" r="1.45" fill="var(--accent)" opacity="0.8"/><circle cx="182.7" cy="65.6" r="1.8" fill="var(--accent)" opacity="0.94"/><circle cx="197.6" cy="74.4" r="0.75" fill="var(--accent)" opacity="0.38"/><circle cx="193.3" cy="93.4" r="1.1" fill="var(--accent)" opacity="0.52"/><circle cx="201.6" cy="96.1" r="1.45" fill="var(--accent)" opacity="0.66"/><circle cx="211.5" cy="110.6" r="1.8" fill="var(--accent)" opacity="0.8"/></g>',
-        '<g class="glitter-ring-b"><circle cx="200.7" cy="127.3" r="0.65" fill="#ffffff" opacity="0.32"/><circle cx="208.8" cy="144.1" r="1.03" fill="#ffffff" opacity="0.49"/><circle cx="197.8" cy="156.6" r="1.41" fill="#ffffff" opacity="0.66"/><circle cx="199.3" cy="175.9" r="0.65" fill="#ffffff" opacity="0.83"/><circle cx="184.2" cy="184.5" r="1.03" fill="#ffffff" opacity="0.32"/><circle cx="168.6" cy="189.8" r="1.41" fill="#ffffff" opacity="0.49"/><circle cx="160.3" cy="207.1" r="0.65" fill="#ffffff" opacity="0.66"/><circle cx="143.1" cy="207.0" r="1.03" fill="#ffffff" opacity="0.83"/><circle cx="127.1" cy="203.7" r="1.41" fill="#ffffff" opacity="0.32"/><circle cx="111.5" cy="214.6" r="0.65" fill="#ffffff" opacity="0.49"/><circle cx="96.7" cy="205.9" r="1.03" fill="#ffffff" opacity="0.66"/><circle cx="84.7" cy="195.1" r="1.41" fill="#ffffff" opacity="0.83"/><circle cx="65.9" cy="196.9" r="0.65" fill="#ffffff" opacity="0.32"/><circle cx="57.6" cy="182.1" r="1.03" fill="#ffffff" opacity="0.49"/><circle cx="52.7" cy="166.8" r="1.41" fill="#ffffff" opacity="0.66"/><circle cx="35.6" cy="159.1" r="0.65" fill="#ffffff" opacity="0.83"/><circle cx="35.9" cy="142.3" r="1.03" fill="#ffffff" opacity="0.32"/><circle cx="39.3" cy="126.8" r="1.41" fill="#ffffff" opacity="0.49"/><circle cx="28.4" cy="111.7" r="0.65" fill="#ffffff" opacity="0.66"/><circle cx="37.0" cy="97.5" r="1.03" fill="#ffffff" opacity="0.83"/><circle cx="32.2" cy="78.8" r="1.41" fill="#ffffff" opacity="0.32"/><circle cx="45.6" cy="67.6" r="0.65" fill="#ffffff" opacity="0.49"/><circle cx="60.1" cy="59.7" r="1.03" fill="#ffffff" opacity="0.66"/><circle cx="65.2" cy="41.2" r="1.41" fill="#ffffff" opacity="0.83"/><circle cx="82.2" cy="38.3" r="0.65" fill="#ffffff" opacity="0.32"/><circle cx="98.5" cy="38.8" r="1.03" fill="#ffffff" opacity="0.49"/><circle cx="112.0" cy="25.3" r="1.41" fill="#ffffff" opacity="0.66"/><circle cx="128.0" cy="31.4" r="0.65" fill="#ffffff" opacity="0.83"/><circle cx="141.7" cy="39.9" r="1.03" fill="#ffffff" opacity="0.32"/><circle cx="160.0" cy="34.9" r="1.41" fill="#ffffff" opacity="0.49"/><circle cx="170.7" cy="48.1" r="0.65" fill="#ffffff" opacity="0.66"/><circle cx="178.1" cy="62.2" r="1.03" fill="#ffffff" opacity="0.83"/><circle cx="196.3" cy="66.9" r="1.41" fill="#ffffff" opacity="0.32"/><circle cx="198.9" cy="83.4" r="0.65" fill="#ffffff" opacity="0.49"/><circle cx="198.3" cy="99.2" r="1.03" fill="#ffffff" opacity="0.66"/><circle cx="211.7" cy="112.2" r="1.41" fill="#ffffff" opacity="0.83"/><path d="M195.9 156.2 L197.0 159.3 L200.1 160.4 L197.0 161.5 L195.9 164.6 L194.8 161.5 L191.7 160.4 L194.8 159.3 Z" fill="#ffffff" opacity="0.9"/><path d="M96.4 204.5 L97.3 207.0 L99.8 207.9 L97.3 208.8 L96.4 211.3 L95.5 208.8 L93.0 207.9 L95.5 207.0 Z" fill="#ffffff" opacity="0.9"/><path d="M45.4 151.9 L46.6 155.2 L49.9 156.4 L46.6 157.6 L45.4 160.9 L44.2 157.6 L40.9 156.4 L44.2 155.2 Z" fill="#ffffff" opacity="0.9"/><path d="M49.9 61.6 L50.8 64.3 L53.5 65.2 L50.8 66.1 L49.9 68.8 L49.0 66.1 L46.3 65.2 L49.0 64.3 Z" fill="#ffffff" opacity="0.9"/><path d="M157.3 39.6 L158.3 42.6 L161.3 43.6 L158.3 44.6 L157.3 47.6 L156.3 44.6 L153.3 43.6 L156.3 42.6 Z" fill="#ffffff" opacity="0.9"/><path d="M208.4 91.6 L209.2 93.8 L211.4 94.6 L209.2 95.4 L208.4 97.6 L207.6 95.4 L205.4 94.6 L207.6 93.8 Z" fill="#ffffff" opacity="0.9"/></g>',
-        // Cascading vertical starlight rain streaks beneath the glowing ring (matching screenshot 2)
-        '<g class="rain-a" stroke="url(#tm-rain-grad)" stroke-width="0.75">',
-          '<line x1="92" y1="208" x2="92" y2="250"/><line x1="108" y1="212" x2="108" y2="262"/>',
-          '<line x1="120" y1="213" x2="120" y2="264"/><line x1="134" y1="211" x2="134" y2="258"/>',
-          '<line x1="148" y1="207" x2="148" y2="246"/>',
-          '<circle cx="108" cy="242" r="1.2" fill="#ffffff" stroke="none"/>',
-          '<circle cx="120" cy="252" r="1.4" fill="#ffffff" stroke="none"/>',
-          '<circle cx="134" cy="236" r="1.1" fill="#ffffff" stroke="none"/>',
-        '</g>',
-        '<g class="rain-b" stroke="url(#tm-rain-grad)" stroke-width="0.55" stroke-dasharray="2 3">',
-          '<line x1="82" y1="202" x2="82" y2="236"/><line x1="100" y1="210" x2="100" y2="254"/>',
-          '<line x1="127" y1="213" x2="127" y2="256"/><line x1="141" y1="209" x2="141" y2="248"/>',
-          '<line x1="158" y1="202" x2="158" y2="234"/>',
-          '<circle cx="92" cy="232" r="0.9" fill="#ffffff" stroke="none"/>',
-          '<circle cx="148" cy="228" r="1" fill="#ffffff" stroke="none"/>',
-        '</g>'
+        '<circle cx="120" cy="120" r="76" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="0.65"/>',
+        '<circle cx="120" cy="120" r="89" fill="none" stroke="rgba(217,231,255,0.18)" stroke-width="0.5" stroke-dasharray="1.4 4.8"/>',
+        '<g class="glitter-ring-a"><circle cx="195.5" cy="120.0" r="0.42" fill="var(--accent)" opacity="0.52"/><circle cx="127.4" cy="36.2" r="0.88" fill="#ffffff" opacity="0.74"/><circle cx="18.9" cy="102.1" r="0.32" fill="#ffffff" opacity="0.25"/><circle cx="98.6" cy="199.8" r="0.88" fill="var(--accent)" opacity="0.63"/><circle cx="210.9" cy="153.2" r="0.79" fill="#ffffff" opacity="0.28"/><circle cx="154.4" cy="46.5" r="0.88" fill="#ffffff" opacity="0.52"/><circle cx="39.0" cy="73.0" r="0.35" fill="var(--accent)" opacity="0.28"/><circle cx="74.2" cy="185.1" r="0.88" fill="#ffffff" opacity="0.96"/><circle cx="189.3" cy="178.4" r="0.57" fill="#ffffff" opacity="0.28"/><circle cx="175.4" cy="64.9" r="0.88" fill="var(--accent)" opacity="0.85"/><circle cx="63.9" cy="52.8" r="0.79" fill="#ffffff" opacity="0.28"/><circle cx="57.1" cy="163.8" r="0.88" fill="#ffffff" opacity="0.74"/><circle cx="162.4" cy="194.0" r="0.42" fill="var(--accent)" opacity="0.96"/><circle cx="217.8" cy="74.8" r="0.32" fill="#ffffff" opacity="0.34"/><circle cx="91.7" cy="41.2" r="0.42" fill="#ffffff" opacity="0.85"/><circle cx="22.4" cy="145.7" r="0.32" fill="var(--accent)" opacity="0.16"/><circle cx="133.9" cy="201.1" r="0.42" fill="#ffffff" opacity="0.74"/><circle cx="215.6" cy="112.1" r="0.57" fill="#ffffff" opacity="0.50"/><circle cx="120.4" cy="39.3" r="0.42" fill="var(--accent)" opacity="0.63"/><circle cx="27.5" cy="111.4" r="0.79" fill="#ffffff" opacity="0.50"/><circle cx="105.8" cy="198.0" r="0.42" fill="#ffffff" opacity="0.52"/><circle cx="206.6" cy="143.7" r="0.35" fill="var(--accent)" opacity="0.50"/><circle cx="147.0" cy="47.1" r="0.42" fill="#ffffff" opacity="0.96"/><circle cx="41.6" cy="82.8" r="0.57" fill="#ffffff" opacity="0.50"/><circle cx="81.4" cy="185.8" r="0.42" fill="var(--accent)" opacity="0.85"/><circle cx="189.2" cy="169.2" r="0.88" fill="#ffffff" opacity="0.52"/><circle cx="188.8" cy="39.2" r="0.32" fill="#ffffff" opacity="0.25"/><circle cx="61.5" cy="60.6" r="0.88" fill="var(--accent)" opacity="0.96"/><circle cx="43.5" cy="183.2" r="0.32" fill="#ffffff" opacity="0.34"/><circle cx="166.4" cy="187.4" r="0.88" fill="#ffffff" opacity="0.85"/><circle cx="202.8" cy="73.1" r="0.35" fill="var(--accent)" opacity="0.28"/><circle cx="86.6" cy="46.9" r="0.88" fill="#ffffff" opacity="0.74"/><circle cx="33.2" cy="150.8" r="0.57" fill="#ffffff" opacity="0.28"/><circle cx="139.7" cy="196.4" r="0.88" fill="var(--accent)" opacity="0.63"/><circle cx="207.9" cy="105.3" r="0.79" fill="#ffffff" opacity="0.28"/><circle cx="114.0" cy="42.9" r="0.88" fill="#ffffff" opacity="0.52"/><circle cx="34.0" cy="119.2" r="0.35" fill="var(--accent)" opacity="0.28"/><circle cx="112.6" cy="195.5" r="0.88" fill="#ffffff" opacity="0.96"/><circle cx="203.1" cy="135.5" r="0.42" fill="#ffffff" opacity="0.63"/><circle cx="148.1" cy="19.5" r="0.32" fill="var(--accent)" opacity="0.16"/><circle cx="42.3" cy="90.8" r="0.42" fill="#ffffff" opacity="0.52"/><circle cx="77.8" cy="207.9" r="0.32" fill="#ffffff" opacity="0.25"/><circle cx="190.1" cy="161.6" r="0.42" fill="var(--accent)" opacity="0.96"/><circle cx="175.1" cy="43.3" r="0.79" fill="#ffffff" opacity="0.50"/><circle cx="59.3" cy="67.8" r="0.42" fill="#ffffff" opacity="0.85"/><circle cx="54.6" cy="183.8" r="0.35" fill="var(--accent)" opacity="0.50"/><circle cx="169.7" cy="180.8" r="0.42" fill="#ffffff" opacity="0.74"/><circle cx="193.0" cy="70.3" r="0.57" fill="#ffffff" opacity="0.50"/><circle cx="82.4" cy="52.8" r="0.42" fill="var(--accent)" opacity="0.63"/><circle cx="41.9" cy="155.2" r="0.88" fill="#ffffff" opacity="0.85"/><circle cx="144.9" cy="191.3" r="0.42" fill="#ffffff" opacity="0.52"/><circle cx="201.6" cy="99.4" r="0.88" fill="var(--accent)" opacity="0.74"/><circle cx="103.6" cy="18.7" r="0.32" fill="#ffffff" opacity="0.34"/><circle cx="37.6" cy="126.0" r="0.88" fill="#ffffff" opacity="0.63"/><circle cx="118.6" cy="216.7" r="0.35" fill="var(--accent)" opacity="0.28"/><circle cx="200.7" cy="128.3" r="0.88" fill="#ffffff" opacity="0.52"/></g>',
+        '<g class="glitter-ring-b"><circle cx="61.1" cy="173.9" r="0.65" fill="#ffffff" opacity="0.63"/><circle cx="175.4" cy="192.2" r="0.35" fill="var(--accent)" opacity="0.61"/><circle cx="186.1" cy="78.0" r="0.65" fill="#ffffff" opacity="0.52"/><circle cx="79.5" cy="42.0" r="0.57" fill="#ffffff" opacity="0.61"/><circle cx="49.0" cy="149.3" r="0.65" fill="var(--accent)" opacity="0.96"/><circle cx="145.6" cy="201.5" r="1.11" fill="#ffffff" opacity="0.63"/><circle cx="226.1" cy="96.7" r="0.56" fill="#ffffff" opacity="0.25"/><circle cx="109.2" cy="36.8" r="1.11" fill="var(--accent)" opacity="0.52"/><circle cx="18.3" cy="124.2" r="0.56" fill="#ffffff" opacity="0.34"/><circle cx="116.2" cy="202.3" r="1.11" fill="#ffffff" opacity="0.96"/><circle cx="215.5" cy="132.8" r="0.35" fill="var(--accent)" opacity="0.39"/><circle cx="137.8" cy="41.0" r="1.11" fill="#ffffff" opacity="0.85"/><circle cx="31.1" cy="91.6" r="0.57" fill="#ffffff" opacity="0.39"/><circle cx="89.3" cy="193.3" r="1.11" fill="var(--accent)" opacity="0.74"/><circle cx="199.9" cy="162.0" r="0.79" fill="#ffffff" opacity="0.39"/><circle cx="162.2" cy="54.4" r="1.11" fill="#ffffff" opacity="0.63"/><circle cx="51.1" cy="66.6" r="0.35" fill="var(--accent)" opacity="0.39"/><circle cx="68.1" cy="176.1" r="1.11" fill="#ffffff" opacity="0.52"/><circle cx="177.2" cy="183.0" r="0.65" fill="#ffffff" opacity="0.74"/><circle cx="205.2" cy="55.4" r="0.56" fill="var(--accent)" opacity="0.16"/><circle cx="75.5" cy="49.3" r="0.65" fill="#ffffff" opacity="0.63"/><circle cx="31.0" cy="165.7" r="0.56" fill="#ffffff" opacity="0.25"/><circle cx="150.9" cy="196.0" r="0.65" fill="var(--accent)" opacity="0.52"/><circle cx="211.3" cy="91.8" r="0.79" fill="#ffffff" opacity="0.61"/><circle cx="103.1" cy="41.2" r="0.65" fill="#ffffff" opacity="0.96"/><circle cx="28.2" cy="131.4" r="0.35" fill="var(--accent)" opacity="0.61"/><circle cx="122.9" cy="199.0" r="0.65" fill="#ffffff" opacity="0.85"/><circle cx="209.3" cy="124.6" r="0.57" fill="#ffffff" opacity="0.61"/><circle cx="130.7" cy="43.2" r="0.65" fill="var(--accent)" opacity="0.74"/><circle cx="35.8" cy="100.6" r="0.79" fill="#ffffff" opacity="0.61"/><circle cx="96.5" cy="192.4" r="0.65" fill="#ffffff" opacity="0.63"/><circle cx="198.0" cy="153.1" r="1.11" fill="var(--accent)" opacity="0.85"/><circle cx="169.4" cy="27.1" r="0.56" fill="#ffffff" opacity="0.34"/><circle cx="50.2" cy="74.7" r="1.11" fill="#ffffff" opacity="0.74"/><circle cx="59.4" cy="197.5" r="0.56" fill="var(--accent)" opacity="0.16"/><circle cx="179.7" cy="175.8" r="1.11" fill="#ffffff" opacity="0.63"/><circle cx="190.5" cy="56.6" r="0.57" fill="#ffffff" opacity="0.39"/><circle cx="71.8" cy="55.9" r="1.11" fill="var(--accent)" opacity="0.52"/><circle cx="42.1" cy="168.5" r="0.79" fill="#ffffff" opacity="0.39"/><circle cx="155.6" cy="190.2" r="1.11" fill="#ffffff" opacity="0.96"/><circle cx="202.3" cy="87.0" r="0.35" fill="var(--accent)" opacity="0.39"/><circle cx="97.6" cy="46.1" r="1.11" fill="#ffffff" opacity="0.85"/><circle cx="36.0" cy="137.6" r="0.65" fill="#ffffff" opacity="0.52"/><circle cx="129.0" cy="195.2" r="1.11" fill="var(--accent)" opacity="0.74"/><circle cx="204.3" cy="117.3" r="0.65" fill="#ffffff" opacity="0.96"/><circle cx="125.8" cy="16.7" r="0.56" fill="#ffffff" opacity="0.25"/><circle cx="38.0" cy="108.2" r="0.65" fill="var(--accent)" opacity="0.85"/><circle cx="97.8" cy="214.5" r="0.79" fill="#ffffff" opacity="0.61"/><circle cx="197.2" cy="145.5" r="0.65" fill="#ffffff" opacity="0.74"/><circle cx="157.2" cy="33.6" r="0.35" fill="var(--accent)" opacity="0.61"/><circle cx="49.7" cy="82.2" r="0.65" fill="#ffffff" opacity="0.63"/><circle cx="70.0" cy="196.0" r="0.57" fill="#ffffff" opacity="0.61"/><circle cx="181.4" cy="168.6" r="0.65" fill="var(--accent)" opacity="0.52"/><circle cx="180.3" cy="56.0" r="0.79" fill="#ffffff" opacity="0.61"/><circle cx="68.9" cy="62.6" r="0.65" fill="#ffffff" opacity="0.96"/><circle cx="51.4" cy="171.0" r="1.11" fill="var(--accent)" opacity="0.63"/><path d="M198.0 140.7 L198.8 144.5 L202.6 145.3 L198.8 146.2 L198.0 149.9 L197.2 146.2 L193.4 145.3 L197.2 144.5 Z" fill="#ffffff" opacity="0.94"/><path d="M162.3 196.6 L162.8 198.9 L165.2 199.5 L162.8 200.0 L162.3 202.4 L161.7 200.0 L159.4 199.5 L161.7 198.9 Z" fill="#ffffff" opacity="0.72"/><path d="M94.4 194.7 L95.1 198.2 L98.6 198.9 L95.1 199.7 L94.4 203.1 L93.6 199.7 L90.2 198.9 L93.6 198.2 Z" fill="#ffffff" opacity="0.88"/><path d="M40.9 155.2 L41.5 158.0 L44.3 158.6 L41.5 159.2 L40.9 162.0 L40.3 159.2 L37.5 158.6 L40.3 158.0 Z" fill="#ffffff" opacity="0.78"/><path d="M42.1 92.8 L43.0 96.8 L47.0 97.7 L43.0 98.6 L42.1 102.6 L41.3 98.6 L37.2 97.7 L41.3 96.8 Z" fill="#ffffff" opacity="0.95"/><path d="M79.2 40.1 L79.7 42.6 L82.3 43.2 L79.7 43.7 L79.2 46.3 L78.6 43.7 L76.1 43.2 L78.6 42.6 Z" fill="#ffffff" opacity="0.75"/><path d="M145.3 38.0 L146.1 41.3 L149.3 42.0 L146.1 42.7 L145.3 46.0 L144.6 42.7 L141.3 42.0 L144.6 41.3 Z" fill="#ffffff" opacity="0.86"/><path d="M199.5 74.5 L200.0 77.2 L202.7 77.7 L200.0 78.3 L199.5 80.9 L198.9 78.3 L196.3 77.7 L198.9 77.2 Z" fill="#ffffff" opacity="0.78"/></g>',
+        '<g class="rain-a" stroke="url(#tm-rain-grad)"><line x1="72" y1="196.2" x2="72" y2="232.1" stroke-width="0.7"/><circle cx="72" cy="209.8" r="0.95" fill="#ffffff" stroke="none" opacity="0.84"/><line x1="85" y1="202.7" x2="85" y2="255.1" stroke-width="0.42"/><circle cx="85" cy="239.3" r="0.6" fill="#ffffff" stroke="none" opacity="0.84"/><line x1="97" y1="206.8" x2="97" y2="274.7" stroke-width="0.42"/><circle cx="97" cy="243.5" r="0.6" fill="#ffffff" stroke="none" opacity="0.84"/><line x1="108" y1="209.1" x2="108" y2="280.0" stroke-width="0.7"/><circle cx="108" cy="240.5" r="0.95" fill="#ffffff" stroke="none" opacity="0.84"/><line x1="118" y1="210.0" x2="118" y2="280.0" stroke-width="0.42"/><circle cx="118" cy="277.2" r="0.6" fill="#ffffff" stroke="none" opacity="0.84"/><line x1="126" y1="209.8" x2="126" y2="280.0" stroke-width="0.42"/><circle cx="126" cy="252.0" r="0.6" fill="#ffffff" stroke="none" opacity="0.84"/><line x1="137" y1="208.3" x2="137" y2="279.9" stroke-width="0.7"/><circle cx="137" cy="235.5" r="0.95" fill="#ffffff" stroke="none" opacity="0.84"/><line x1="149" y1="205.0" x2="149" y2="269.1" stroke-width="0.42"/><circle cx="149" cy="249.9" r="0.6" fill="#ffffff" stroke="none" opacity="0.84"/><line x1="161" y1="199.9" x2="161" y2="256.6" stroke-width="0.42"/><circle cx="161" cy="230.5" r="0.6" fill="#ffffff" stroke="none" opacity="0.84"/></g>',
+        '<g class="rain-b" stroke="url(#tm-rain-grad)"><line x1="79" y1="199.9" x2="79" y2="253.6" stroke-width="0.42" stroke-dasharray="1.4 2.4"/><circle cx="79" cy="228.9" r="0.6" fill="#ffffff" stroke="none" opacity="0.56"/><line x1="91" y1="205.0" x2="91" y2="274.1" stroke-width="0.7" stroke-dasharray="1.4 2.4"/><circle cx="91" cy="231.2" r="0.95" fill="#ffffff" stroke="none" opacity="0.56"/><line x1="103" y1="208.3" x2="103" y2="274.9" stroke-width="0.42" stroke-dasharray="1.4 2.4"/><circle cx="103" cy="254.9" r="0.6" fill="#ffffff" stroke="none" opacity="0.56"/><line x1="114" y1="209.8" x2="114" y2="280.0" stroke-width="0.42" stroke-dasharray="1.4 2.4"/><circle cx="114" cy="253.7" r="0.6" fill="#ffffff" stroke="none" opacity="0.56"/><line x1="121" y1="210.0" x2="121" y2="280.0" stroke-width="0.7" stroke-dasharray="1.4 2.4"/><circle cx="121" cy="244.2" r="0.95" fill="#ffffff" stroke="none" opacity="0.56"/><line x1="132" y1="209.1" x2="132" y2="280.0" stroke-width="0.42" stroke-dasharray="1.4 2.4"/><circle cx="132" cy="267.6" r="0.6" fill="#ffffff" stroke="none" opacity="0.56"/><line x1="143" y1="206.8" x2="143" y2="280.0" stroke-width="0.42" stroke-dasharray="1.4 2.4"/><circle cx="143" cy="248.4" r="0.6" fill="#ffffff" stroke="none" opacity="0.56"/><line x1="155" y1="202.7" x2="155" y2="254.1" stroke-width="0.7" stroke-dasharray="1.4 2.4"/><circle cx="155" cy="222.2" r="0.95" fill="#ffffff" stroke="none" opacity="0.56"/><line x1="168" y1="196.2" x2="168" y2="239.1" stroke-width="0.42" stroke-dasharray="1.4 2.4"/><circle cx="168" cy="226.2" r="0.6" fill="#ffffff" stroke="none" opacity="0.56"/></g>'
       ].join('');
 
       const disc = node('div', 'glitter-disc' + (isPlaying ? ' playing' : ''));
@@ -3614,15 +4172,14 @@
       image(img, current.cover);
       disc.append(img);
 
-      // Luminous top-center curved pearl tonearm (matching screenshot 2)
       const arm = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      arm.setAttribute('viewBox', '0 0 110 110');
+      arm.setAttribute('viewBox', '0 0 110 112');
       arm.setAttribute('class', 'top-arm' + (isPlaying ? ' playing' : ''));
       arm.innerHTML = [
-        '<circle cx="55" cy="11" r="6" fill="rgba(217,231,255,0.22)" stroke="#ffffff" stroke-width="1"/>',
-        '<circle cx="55" cy="11" r="2.8" fill="#ffffff"/>',
-        '<path d="M55 16 Q59 56 85 81" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.94"/>',
-        '<rect x="78" y="76" width="13" height="6.5" rx="2.2" fill="#ffffff" transform="rotate(42 84 79)"/>'
+        '<circle cx="55" cy="10" r="5" fill="rgba(217,231,255,0.18)" stroke="#ffffff" stroke-width="0.95"/>',
+        '<circle cx="55" cy="10" r="2.2" fill="#ffffff"/>',
+        '<path d="M55 15 Q58 55 83 80" fill="none" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round" opacity="0.92"/>',
+        '<polygon points="83,80 79,73 86,75" fill="#ffffff"/>'
       ].join('');
 
       stage.append(svg, disc, arm);
@@ -3677,21 +4234,18 @@
     }
 
     if (stageMode === 'scroll') {
-      const frame = node('div', 'fan-frame');
+      const mat = node('div', 'fan-mat');
       const face = node('div', 'fan-face');
       const img = node('img');
       image(img, current.cover);
       face.append(img);
-      frame.append(face, node('span', 'fan-seal', '余音'));
-      const handle = node('div', 'fan-handle');
-      handle.append(node('div', 'fan-stem'));
-      const tassel = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      tassel.setAttribute('viewBox', '0 0 18 24');
-      tassel.setAttribute('class', 'fan-tassel' + (isPlaying ? ' playing' : ''));
-      tassel.setAttribute('aria-hidden', 'true');
-      tassel.innerHTML = '<circle cx="9" cy="3" r="2.2" fill="var(--accent)"/><path d="M9 5.2 L5.5 22 M9 5.2 L9 23.5 M9 5.2 L12.5 22" stroke="var(--accent)" stroke-width="0.95" stroke-linecap="round" opacity="0.82"/>';
-      handle.append(tassel);
-      stage.append(frame, handle);
+      mat.append(face, node('span', 'fan-seal', '余音'));
+      const pendant = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      pendant.setAttribute('viewBox', '0 0 16 28');
+      pendant.setAttribute('class', 'fan-pendant' + (isPlaying ? ' playing' : ''));
+      pendant.setAttribute('aria-hidden', 'true');
+      pendant.innerHTML = '<line x1="8" y1="0" x2="8" y2="10" stroke="var(--accent)" stroke-width="0.85"/><circle cx="8" cy="11.5" r="2.1" fill="var(--bg)" stroke="var(--accent)" stroke-width="1"/><path d="M8 13.8 L6.2 26 M8 13.8 L8 27.5 M8 13.8 L9.8 26" stroke="var(--accent)" stroke-width="0.7" stroke-linecap="round" opacity="0.72"/>';
+      stage.append(mat, pendant);
       return stage;
     }
 
@@ -3846,16 +4400,28 @@
     if (!songs.length) parent.append(node('p', 'small tracks-empty', '暂无歌曲'));
   }
 
+  const SEARCH_MOODS = ['City Pop', '纯音乐', 'J-Rock', '爵士', '后摇', '电影原声', '古典钢琴', '民谣', '夜雨'];
+
   function renderSearch() {
     const f = node('form', 'search');
+    const ic = node('span', 'search-ic');
+    ic.innerHTML = ICONS.search;
     const input = node('input');
     input.placeholder = '输入歌名、歌手或专辑…';
     input.value = search.query;
     input.required = true;
     input.maxLength = 120;
+    const clearBtn = button('×', () => {
+      search = { query: '', tracks: [], total: 0 };
+      renderView();
+      body.querySelector('.search input')?.focus();
+    }, 'search-clear');
+    clearBtn.hidden = !search.query;
+    clearBtn.setAttribute('aria-label', '清空搜索');
+    input.addEventListener('input', () => { clearBtn.hidden = !input.value; });
     const submit = node('button', 'primary', '检索');
     submit.type = 'submit';
-    f.append(input, submit);
+    f.append(ic, input, clearBtn, submit);
     body.append(f);
     f.addEventListener('submit', e => { e.preventDefault(); void find(input.value.trim(), false); });
 
@@ -3865,13 +4431,47 @@
       if (search.tracks.length < search.total) {
         body.append(button('加载更多曲目 ↘', () => find(search.query, true), 'more'));
       }
-    } else {
-      body.append(node('p', 'small', '支持网易云曲库关键词搜索；点击任意曲目即刻加入队列播放。'));
+      return;
     }
+
+    const lounge = node('div', 'search-lounge');
+    if (searchHistory.length) {
+      const hSec = node('div');
+      const hTop = node('div', 'search-section-top');
+      hTop.append(node('span', 'meta-tag', '[ RECENT · 最近检索 ]'), button('清空', () => { clearSearchHistory(); renderView(); }, 'link-btn'));
+      const hChips = node('div', 'chip-wrap');
+      for (const kw of searchHistory) {
+        const c = button(kw, () => void find(kw, false), 'tag-chip');
+        hChips.append(c);
+      }
+      hSec.append(hTop, hChips);
+      lounge.append(hSec);
+    }
+
+    const mSec = node('div');
+    const mTop = node('div', 'search-section-top');
+    mTop.append(node('span', 'meta-tag', '[ INDEX · 灵感词签 ]'));
+    const mChips = node('div', 'chip-wrap');
+    SEARCH_MOODS.forEach((kw, idx) => {
+      const c = node('button', 'tag-chip');
+      c.type = 'button';
+      c.append(node('span', 'chip-num', pad2(idx + 1)), document.createTextNode(kw));
+      c.addEventListener('click', () => void find(kw, false));
+      mChips.append(c);
+    });
+    mSec.append(mTop, mChips);
+    lounge.append(mSec);
+
+    const colo = node('div', 'search-colophon');
+    colo.innerHTML = '<svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><circle cx="18" cy="18" r="15" stroke="currentColor" stroke-width="0.7" stroke-dasharray="2 3.5"/><circle cx="18" cy="18" r="8" stroke="currentColor" stroke-width="0.75"/><path d="M18 3v5M18 28v5M3 18h5M28 18h5" stroke="currentColor" stroke-width="0.75"/><circle cx="18" cy="18" r="2.1" fill="currentColor"/></svg>';
+    colo.append(node('strong', '', '听见下一首心动'), node('small', '', 'Search by title, artist, or mood · 点选任意词签即刻检索'));
+    lounge.append(colo);
+    body.append(lounge);
   }
 
   async function find(q, more) {
     if (!q) return;
+    if (!more) pushSearchHistory(q);
     const rev = ++viewRev;
     message('检索中…');
     try {
@@ -3910,15 +4510,41 @@
       return;
     }
 
+    const totalSongs = lists.items.reduce((sum, p) => sum + (Number(p.count) || 0), 0);
     const card = node('div', 'profile-card');
+    const bTop = node('div', 'profile-banner-top');
+    bTop.innerHTML = '<span>EX LIBRIS · 声纹藏馆</span><b>NO.' + pad2(lists.items.length) + '*</b>';
+
+    const mainRow = node('div', 'profile-main');
+    const orn = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    orn.setAttribute('viewBox', '0 0 96 96');
+    orn.setAttribute('class', 'profile-ornament');
+    orn.setAttribute('aria-hidden', 'true');
+    orn.innerHTML = '<circle cx="64" cy="32" r="42" fill="none" stroke="currentColor" stroke-width="0.9"/><circle cx="64" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="0.7" stroke-dasharray="2 3.5"/><path d="M64 2v60M34 32h60" stroke="currentColor" stroke-width="0.6"/>';
+
     const ring = node('div', 'avatar-ring');
     const avatar = node('img');
     image(avatar, profile.avatar);
     ring.append(avatar);
-    card.append(ring, node('strong', '', profile.name));
+
+    const info = node('div', 'profile-info');
+    const stats = node('div', 'profile-stats');
+    stats.innerHTML = '<span><b>' + lists.items.length + '</b> 歌单</span><span>·</span><span><b>' + totalSongs + '</b> 曲目</span>';
+    info.append(
+      node('strong', '', profile.name),
+      node('span', 'profile-sub', 'Collector · 个人音乐典藏'),
+      stats
+    );
+    mainRow.append(orn, ring, info);
+
     const actions = node('div', 'profile-actions');
-    actions.append(button('外观与设置', () => switchTab('settings')), button('刷新歌单', () => loadLists(false)));
-    card.append(actions);
+    const setBtn = button('', () => switchTab('settings'));
+    setBtn.innerHTML = ICONS.settings + '<span>外观与设置</span>';
+    const refBtn = button('', () => loadLists(false));
+    refBtn.innerHTML = ICONS.refresh + '<span>刷新歌单</span>';
+    actions.append(setBtn, refBtn);
+
+    card.append(bTop, mainRow, actions);
     body.append(card, sectionHeader('III.', '创建与收藏', 'ARCHIVE'));
 
     if (!lists.items.length) {
@@ -4143,14 +4769,14 @@
     const skinGrid = node('div', 'skin-grid');
     const skinOptions = [
       ['auto', '自动日夜', '06:00 纸本画廊 · 18:00 暗夜星穹', 'sw-auto', true, ''],
-      ['lace', '雾霭银蕾', '银蕾花环 · 蝶影鸟笼', 'sw-lace', false, 'NEW'],
-      ['stardust', '点亮星光', '星光闪粉 · 羽翼星雨', 'sw-stardust', false, 'NEW'],
-      ['paper', '纸本画廊', '画册展框 · 克莱因蓝', 'sw-paper', false, ''],
-      ['astrolabe', '暗夜星穹', '悬浮星仪 · 月雾银白', 'sw-astrolabe', false, ''],
-      ['celadon', '冷玉青瓷', '宋韵团扇 · 山水留白', 'sw-celadon', false, ''],
-      ['velvet', '暗红丝绒', '典藏黑胶 · 鎏金酒红', 'sw-velvet', false, ''],
-      ['peach', '盛夏白桃', '透光 CD 盒 · 晴昼涟漪', 'sw-peach', false, ''],
-      ['film', '银盐胶片', '35mm 电影帧 · 暗房朱橙', 'sw-film', false, ''],
+      ['lace', '雾霭银蕾', '银蕾蝶框 · 雕花鸟笼', 'sw-lace', false, 'SVG'],
+      ['stardust', '点亮星光', '羽翼星环 · 银河星雨', 'sw-stardust', false, 'SVG'],
+      ['paper', '纸本画廊', '玫瑰花窗 · 飞燕罗盘', 'sw-paper', false, ''],
+      ['astrolabe', '暗夜星穹', '浑天星仪 · 银白月相', 'sw-astrolabe', false, ''],
+      ['celadon', '天青汝瓷', '白描折梅 · 海棠玉佩', 'sw-celadon', false, 'SVG'],
+      ['velvet', '暗红丝绒', '荆棘蔷薇 · 哥特怀表', 'sw-velvet', false, 'SVG'],
+      ['peach', '盛夏白桃', '折枝桃花 · 透光 CD', 'sw-peach', false, 'SVG'],
+      ['film', '银盐胶片', '35mm 镜头 · 暗房朱橙', 'sw-film', false, ''],
       ['tavern', '跟随酒馆', '自适应酒馆主题色', 'sw-tavern', false, ''],
       ['netease', '复古朱砂', '暖纸红印 · 书册风', 'sw-netease', false, '']
     ];
@@ -4215,12 +4841,26 @@
     sync.addEventListener('change', () => void savePreferences({ syncListening: sync.checked }));
     syncRow.append(node('span', '', '同步听歌记录到网易云'), sync);
 
+    const currentBallPref = getBallPref();
+    const ballGrid = node('div', 'stage-grid');
+    for (const val of ['auto', ...BALL_CHARMS]) {
+      const isAuto = val === 'auto';
+      const label = isAuto ? '跟随当前主题自动换装（推荐）' : BALL_CHARM_LABELS[val];
+      const pill = button(label, () => {
+        setBallPref(val);
+        renderView();
+      }, 'stage-pill' + (isAuto ? ' full-span' : '') + (currentBallPref === val ? ' active' : ''));
+      ballGrid.append(pill);
+    }
+
     box.append(
       node('p', 'meta-tag', '[ ACCOUNT · ' + profile.name + ' ]'),
       node('div', 'settings-group-label', '视觉主题典藏（顶栏日月图标可快速切换昼夜）'),
       skinGrid,
       node('div', 'settings-group-label', '播放页载体形态（也可在播放页点「形态 ↻」随时换）'),
       stageGrid,
+      node('div', 'settings-group-label', '悬浮球专属挂饰（默认随主题换装，也可单独锁定）'),
+      ballGrid,
       node('div', 'settings-group-label', '自定义背景图'),
       wallpaper,
       button('移除自定义背景', () => savePreferences({ wallpaper: null }, '已恢复主题底纹'), 'primary'),
@@ -4258,10 +4898,15 @@
     $('.trackinfo strong').textContent = t?.name || '还没有播放歌曲';
     $('.trackinfo small').textContent = t?.artist || 'Select a melody';
     image($('.cover'), t?.cover);
+    const ballCover = $('.ball-cover');
+    if (ballCover) {
+      image(ballCover, t?.cover);
+      ball.classList.toggle('has-art', !ballCover.hidden);
+    }
     const playIcon = isPlaying ? ICONS.pause : ICONS.play;
     $('.play').innerHTML = playIcon;
     $('.mini-play').innerHTML = playIcon;
-    for (const el of root.querySelectorAll('.record,.record-needle,.stage-geo,.mini-disc,.eq,.cd-disc,.fan-tassel,.orb-rings,.film-led,.gallery-plumb,.filigree-disc,.filigree-wreath,.glitter-disc,.glitter-svg,.top-arm')) {
+    for (const el of root.querySelectorAll('.record,.record-needle,.stage-geo,.mini-disc,.eq,.cd-disc,.fan-pendant,.orb-rings,.film-led,.gallery-plumb,.filigree-disc,.filigree-wreath,.glitter-disc,.glitter-svg,.top-arm')) {
       el.classList.toggle('playing', isPlaying);
     }
     const ledText = root.querySelector('.film-led span');
@@ -4334,6 +4979,7 @@
     lyrics = [];
     activeLyric = -1;
     $('.player').style.setProperty('--progress', '0%');
+    ball.style.setProperty('--ball-prog', '0');
     paintPlayer();
     if (opened && !officialFrame) {
       if (tab === 'lyrics' || tab === 'now' || tab === 'queue') renderView();
@@ -4449,6 +5095,7 @@
     seek.value = val;
     seek.style.setProperty('--progress', pct);
     $('.player').style.setProperty('--progress', pct);
+    ball.style.setProperty('--ball-prog', String(Number(val) / 1000));
     if (opened && tab === 'lyrics' && lyrics.length) {
       let i = lyrics.findIndex(x => x.time > t) - 1;
       if (i === -2) i = lyrics.length - 1;
@@ -4509,5 +5156,5 @@
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
   void loadPreferences().catch(() => {});
-  console.info('[桃桃 · 余音] v0.2.12 雾霭银蕾与点亮星光 · 八大载体形态已加载');
+  console.info('[桃桃 · 余音] v0.2.13 全主题精雕 SVG × 专属悬浮挂饰典藏版已加载');
 })();
