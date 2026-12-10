@@ -236,26 +236,24 @@
 
       // 7. Misty Silver Lace (雾霭银蕾 — Rococo Star Drapery, Filigree Rails & Ornate Domed Birdcage)
       '<g class="art-layer art-lace" fill="none">',
-        // Ornate Rococo scalloped star drapery & fine double filigree side pilasters
-        '<g opacity="0.66">',
-          '<path d="M24 412 V74 Q24 60 38 60 H152 Q168 60 174 72" stroke="var(--art-stroke)" stroke-width="0.72"/>',
-          '<path d="M352 412 V74 Q352 60 338 60 H224 Q208 60 202 72" stroke="var(--art-stroke)" stroke-width="0.72"/>',
-          '<path d="M29 376 V84 M347 376 V84" stroke="var(--art-stroke-soft)" stroke-width="0.45" stroke-dasharray="2 4"/>',
-          // Double layered swags with beaded edge
-          '<path d="M24 76 Q88 124 156 76" stroke="var(--art-stroke)" stroke-width="0.78"/>',
-          '<path d="M32 72 Q88 108 148 72" stroke="var(--art-stroke-soft)" stroke-width="0.55" stroke-dasharray="1.6 3.4"/>',
-          '<path d="M220 76 Q288 124 352 76" stroke="var(--art-stroke)" stroke-width="0.78"/>',
-          '<path d="M228 72 Q288 108 344 72" stroke="var(--art-stroke-soft)" stroke-width="0.55" stroke-dasharray="1.6 3.4"/>',
-          // Hanging silver pearl threads & 4-point stars
-          '<line x1="58" y1="90" x2="58" y2="132" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          '<line x1="92" y1="98" x2="92" y2="146" stroke="var(--art-stroke-soft)" stroke-width="0.5"/>',
-          '<line x1="284" y1="98" x2="284" y2="146" stroke="var(--art-stroke-soft)" stroke-width="0.5"/>',
-          '<line x1="318" y1="90" x2="318" y2="132" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          '<path d="M58 127 L59.6 131.4 L64 133 L59.6 134.6 L58 139 L56.4 134.6 L52 133 L56.4 131.4 Z" fill="#ffffff" opacity="0.82"/>',
-          '<path d="M318 127 L319.6 131.4 L324 133 L319.6 134.6 L318 139 L316.4 134.6 L312 133 L316.4 131.4 Z" fill="#ffffff" opacity="0.82"/>',
-          '<polygon points="92,144 94.2,148 92,152 89.8,148" fill="var(--art-accent)" opacity="0.68"/>',
-          '<polygon points="284,144 286.2,148 284,152 281.8,148" fill="var(--art-accent)" opacity="0.68"/>',
-          '<path d="M188 53 L190.5 61.5 L199 64 L190.5 66.5 L188 75 L185.5 66.5 L177 64 L185.5 61.5 Z" fill="#ffffff" opacity="0.76"/>',
+        '<defs>',
+          '<g id="silver-swag" fill="none">',
+            '<path d="M48 144V82 Q48 69 63 69 H146 Q159 69 170 79 M49 79 C72 121 126 119 153 76" stroke="var(--art-stroke)" stroke-width="0.8"/>',
+            '<path d="M52 76 C86 106 119 109 151 74" stroke="var(--art-accent)" stroke-width="0.64" opacity="0.56"/>',
+            '<path d="M54 79 C82 127 129 122 153 79" stroke="var(--art-accent)" stroke-width="0.83" stroke-dasharray="0.2 2.6" stroke-linecap="round" opacity="0.52"/>',
+            '<path d="M68 92v23 M94 104v30 M125 103v16 M146 86v17 M50 112v13" stroke="var(--art-accent)" stroke-width="0.55" stroke-dasharray="0.4 1.5" stroke-linecap="round" opacity="0.58"/>',
+            '<g fill="var(--art-accent)">',
+              '<path d="M94 130l1.2 3.6 3.6 1.2-3.6 1.2-1.2 3.6-1.2-3.6-3.6-1.2 3.6-1.2Z" opacity="0.85"/>',
+              '<path d="M68 114l1.8 2.8-1.8 2.8-1.8-2.8ZM125 118l1.4 2.4-1.4 2.4-1.4-2.4Z" opacity="0.7"/>',
+              '<circle cx="146" cy="104" r="1.3" opacity="0.72"/><circle cx="50" cy="126" r="1.05" opacity="0.7"/>',
+              '<path d="M57 75l1.1 3.5 3.5 1.1-3.5 1.1-1.1 3.5-1.1-3.5-3.5-1.1 3.5-1.1Z" opacity="0.9"/>',
+            '</g>',
+          '</g>',
+        '</defs>',
+        '<g opacity="0.8">',
+          '<use href="#silver-swag"/><use href="#silver-swag" transform="translate(376 0) scale(-1 1)"/>',
+          '<path d="M173 72Q188 99 203 72 M176 74Q188 91 200 74" stroke="var(--art-accent)" stroke-width="0.6" opacity="0.58" stroke-dasharray="0.4 2.2" stroke-linecap="round"/>',
+          '<path d="M188 66l1.3 4.7 4.7 1.3-4.7 1.3-1.3 4.7-1.3-4.7-4.7-1.3 4.7-1.3Z" fill="var(--art-accent)"/>',
         '</g>',
         // Finely detailed Victorian wrought-iron domed birdcage veiled in lower-right mist
         '<g class="lace-cage" transform="translate(284 404)" opacity="0.46">',
@@ -286,12 +284,18 @@
         '</g>',
       '</g>',
 
-      // 8. Starlight Glitter (点亮星光 — Multi-Layered Feathered Angel Wings & Deep Starfield)
+      // 8. Starlight Glitter (点亮星光 · 小翅膀与星尘)
       '<g class="art-layer art-stardust" fill="none">',
-        '<g class="stardust-wings" opacity="0.68">',
-          '<g><path d="M98 106 C76 92 48 76 22 72 C36 84 62 94 94 108 M94 108 C72 98 46 88 26 87 C40 97 64 104 90 110 M90 110 C68 104 46 98 32 100 C46 108 66 112 86 112 M85 112 C67 110 50 108 40 112 C52 118 68 119 82 115 M79 115 C65 116 54 117 48 122 C58 125 69 124 78 118 M96 102 C78 86 58 72 38 66 C52 74 72 86 92 103 M88 99 C74 88 60 80 48 78 C60 85 74 93 86 101" fill="rgba(217,231,255,0.08)" stroke="var(--art-accent)" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 107 Q58 86 28 75 M92 109 Q58 95 33 90 M88 111 Q60 105 39 103 M82 114 Q62 114 47 115" fill="none" stroke="var(--art-stroke-soft)" stroke-width="0.45" stroke-linecap="round"/></g><g transform="translate(376 0) scale(-1 1)"><path d="M98 106 C76 92 48 76 22 72 C36 84 62 94 94 108 M94 108 C72 98 46 88 26 87 C40 97 64 104 90 110 M90 110 C68 104 46 98 32 100 C46 108 66 112 86 112 M85 112 C67 110 50 108 40 112 C52 118 68 119 82 115 M79 115 C65 116 54 117 48 122 C58 125 69 124 78 118 M96 102 C78 86 58 72 38 66 C52 74 72 86 92 103 M88 99 C74 88 60 80 48 78 C60 85 74 93 86 101" fill="rgba(217,231,255,0.08)" stroke="var(--art-accent)" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 107 Q58 86 28 75 M92 109 Q58 95 33 90 M88 111 Q60 105 39 103 M82 114 Q62 114 47 115" fill="none" stroke="var(--art-stroke-soft)" stroke-width="0.45" stroke-linecap="round"/></g>',
-          '<path d="M52 132 L53.4 136.6 L58 138 L53.4 139.4 L52 144 L50.6 139.4 L46 138 L50.6 136.6 Z" fill="#ffffff" opacity="0.78"/>',
-          '<path d="M324 132 L325.4 136.6 L330 138 L325.4 139.4 L324 144 L322.6 139.4 L318 138 L322.6 136.6 Z" fill="#ffffff" opacity="0.74"/>',
+        '<defs>',
+          '<g id="starlight-wing" stroke-linejoin="round" stroke-linecap="round">',
+            '<path d="M33 20 C36 15 29 10 22 9 C15 8 10 6 6 2 C3 0 1 2 2 6 C3 10 5 13 10 14 C8 17 10 20 15 20 C15 24 19 26 24 24 C27 27 32 25 33 20Z" fill="#dbe8ff" fill-opacity="0.13" stroke="#eef5ff" stroke-width="1.05"/>',
+            '<path d="M10 14q4 0 7 2m-2 4q4-1 7 1m2 3c-3-1-3-6 0-7 3-1 5 2 3 3" fill="none" stroke="#dbe8ff" stroke-width="0.72" opacity="0.78"/>',
+            '<path d="M39 12l1.6 4.3 4.3 1.6-4.3 1.6-1.6 4.3-1.6-4.3-4.3-1.6 4.3-1.6Z" fill="#f1f6ff" opacity="0.9"/>',
+          '</g>',
+        '</defs>',
+        '<g class="stardust-wings">',
+          '<use href="#starlight-wing" transform="translate(55 78) scale(0.88)"/>',
+          '<use href="#starlight-wing" transform="translate(321 78) scale(-0.88 0.88)"/>',
         '</g>',
         '<g fill="#ffffff">',
           '<circle cx="34" cy="60" r="0.95" opacity="0.6"/><circle cx="114" cy="66" r="0.75" opacity="0.45"/>',
@@ -934,6 +938,7 @@
       transition: opacity 0.3s ease;
     }
     .art-layer { display: none; }
+    .stardust-wings { filter: drop-shadow(0 0 2px #a7c9ff) drop-shadow(0 0 5px #7f9edc); }
     :host([data-skin="paper"]) .art-paper,
     :host([data-skin="tavern"]) .art-paper,
     :host([data-skin="netease"]) .art-paper,
@@ -2366,7 +2371,7 @@
       50% { transform: translateY(-2.5px); }
     }
 
-    /* ---------- Stage Mode 7: FILIGREE (精细银蕾浮雕框 · 24瓣蕾丝 + 纤细蝶影) ---------- */
+    /* ---------- Stage Mode 7: FILIGREE (银蕾花环 · 丝带、银枝与蝶影) ---------- */
     .stage-filigree {
       width: min(86%, 240px, 37dvh);
       aspect-ratio: 1;
@@ -4096,35 +4101,60 @@
       wreath.setAttribute('class', 'filigree-wreath' + (isPlaying ? ' playing' : ''));
       wreath.setAttribute('aria-hidden', 'true');
       wreath.innerHTML = [
-        // Slowly rotating precision 32-scallop etched Rococo silver lace border + pearls
+        '<defs>',
+          '<linearGradient id="silver-ribbon" x1="0" y1="0" x2="1" y2="1">',
+            '<stop stop-color="#e3effc" stop-opacity="0.88"/>',
+            '<stop offset=".45" stop-color="#819ab8" stop-opacity="0.59"/>',
+            '<stop offset=".73" stop-color="#d8e8fa" stop-opacity="0.85"/>',
+            '<stop offset="1" stop-color="#526985" stop-opacity="0.65"/>',
+          '</linearGradient>',
+          '<path id="silver-ribbon-line" d="M35 101 C20 84 41 61 61 64 C83 67 94 47 113 42 C147 32 188 43 193 73 C195 96 217 108 213 129 C210 153 185 151 181 172 C175 196 150 204 122 194 C96 184 91 209 65 201 C35 197 43 174 31 159 C17 141 19 117 30 116"/>',
+          '<g id="silver-blossom" stroke="#c8dbef" stroke-width="0.55">',
+            '<path d="M0 0C-9-10-1-14 2-9C4-5 1-2 0 0C3-10 13-6 8-1C6 1 3 2 0 0C10 0 11 8 5 8C2 8 0 4 0 0C3 10-6 11-7 6C-8 3-4 1 0 0C-8 5-12-1-8-4C-5-6-1-3 0 0Z" fill="url(#silver-ribbon)"/>',
+            '<circle r="2.1" fill="#e8f1fa"/>',
+          '</g>',
+          '<g id="silver-leaf">',
+            '<path d="M0 0C5-10 14-11 20-6C13-5 13 3 0 0Z" fill="url(#silver-ribbon)" stroke="#c2d5eb" stroke-width="0.52"/>',
+            '<path d="M0 0Q9-4 16-6" fill="none" stroke="#eff6ff" stroke-width="0.48" opacity="0.7"/>',
+          '</g>',
+          '<g id="silver-sprig">',
+            '<path d="M111 35 C75 28 46 48 36 78 C22 104 35 130 29 154 C23 177 41 195 61 193 C71 191 74 182 68 178" fill="none" stroke="#bdcfe5" stroke-width="0.95" opacity="0.74"/>',
+            '<use href="#silver-leaf" transform="translate(78 40) rotate(-42)"/>',
+            '<use href="#silver-leaf" transform="translate(57 52) rotate(-130) scale(.86)"/>',
+            '<use href="#silver-blossom" transform="translate(47 62) rotate(-20)"/>',
+            '<use href="#silver-leaf" transform="translate(35 86) rotate(-91)"/>',
+            '<use href="#silver-leaf" transform="translate(32 105) rotate(139) scale(.8)"/>',
+            '<use href="#silver-blossom" transform="translate(31 141) rotate(52) scale(.77)"/>',
+            '<use href="#silver-leaf" transform="translate(32 163) rotate(-127) scale(.9)"/>',
+            '<use href="#silver-leaf" transform="translate(47 188) rotate(104) scale(.82)"/>',
+          '</g>',
+          '<g id="silver-butterfly" fill="url(#silver-ribbon)" stroke="#edf5ff" stroke-width="0.58" stroke-linecap="round">',
+            '<path d="M0 1 C-4-2-13-2-13-10 C-12-15-4-10 0-1 C4-10 13-15 13-10 C13-2 4-2 0 1Z"/>',
+            '<path d="M0 1 C-11-3-12 7-7 7 C-3 7-1 3 0 1 C1 3 3 7 7 7 C12 7 11-3 0 1Z"/>',
+            '<path d="M0 4v-7q-1-3-3-4m3 4q1-3 3-4" fill="none"/>',
+          '</g>',
+        '</defs>',
         '<g class="lace-spin" fill="none">',
-          '<path d="M203.0 120.0 Q216.0 129.5 201.4 136.2 Q212.3 148.0 196.7 151.8 Q205.1 165.5 189.0 166.1 Q194.6 181.2 178.7 178.7 Q181.2 194.6 166.1 189.0 Q165.5 205.1 151.8 196.7 Q148.0 212.3 136.2 201.4 Q129.5 216.0 120.0 203.0 Q110.5 216.0 103.8 201.4 Q92.0 212.3 88.2 196.7 Q74.5 205.1 73.9 189.0 Q58.8 194.6 61.3 178.7 Q45.4 181.2 51.0 166.1 Q34.9 165.5 43.3 151.8 Q27.7 148.0 38.6 136.2 Q24.0 129.5 37.0 120.0 Q24.0 110.5 38.6 103.8 Q27.7 92.0 43.3 88.2 Q34.9 74.5 51.0 73.9 Q45.4 58.8 61.3 61.3 Q58.8 45.4 73.9 51.0 Q74.5 34.9 88.2 43.3 Q92.0 27.7 103.8 38.6 Q110.5 24.0 120.0 37.0 Q129.5 24.0 136.2 38.6 Q148.0 27.7 151.8 43.3 Q165.5 34.9 166.1 51.0 Q181.2 45.4 178.7 61.3 Q194.6 58.8 189.0 73.9 Q205.1 74.5 196.7 88.2 Q212.3 92.0 201.4 103.8 Q216.0 110.5 203.0 120.0 Z" stroke="var(--accent)" stroke-width="0.72" opacity="0.74"/>',
-          '<circle cx="120" cy="120" r="82" stroke="var(--line-strong)" stroke-width="0.62" opacity="0.78"/>',
-          '<circle cx="120" cy="120" r="76" stroke="var(--line)" stroke-width="0.5" stroke-dasharray="1.6 3.2"/>',
-          '<circle cx="216.7" cy="129.5" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="213.0" cy="148.2" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="205.7" cy="165.8" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="195.1" cy="181.7" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="181.7" cy="195.1" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="165.8" cy="205.7" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="148.2" cy="213.0" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="129.5" cy="216.7" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="110.5" cy="216.7" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="91.8" cy="213.0" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="74.2" cy="205.7" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="58.3" cy="195.1" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="44.9" cy="181.7" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="34.3" cy="165.8" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="27.0" cy="148.2" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="23.3" cy="129.5" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="23.3" cy="110.5" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="27.0" cy="91.8" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="34.3" cy="74.2" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="44.9" cy="58.3" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="58.3" cy="44.9" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="74.2" cy="34.3" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="91.8" cy="27.0" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="110.5" cy="23.3" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="129.5" cy="23.3" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="148.2" cy="27.0" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="165.8" cy="34.3" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="181.7" cy="44.9" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="195.1" cy="58.3" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="205.7" cy="74.2" r="0.65" fill="var(--accent)" opacity="0.6"/><circle cx="213.0" cy="91.8" r="1.15" fill="#ffffff" opacity="0.82"/><circle cx="216.7" cy="110.5" r="0.65" fill="var(--accent)" opacity="0.6"/>',
+          '<circle cx="120" cy="120" r="84" stroke="var(--line-strong)" stroke-width="0.75"/>',
+          '<circle cx="120" cy="120" r="79" stroke="#d7e8fc" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="0.2 4.2" opacity="0.56"/>',
+          '<circle cx="120" cy="120" r="73" stroke="var(--line-strong)" stroke-width="0.6" stroke-dasharray="1.4 2.7"/>',
         '</g>',
-        // Engraved Rococo acanthus scrolls framing the lower wreath + 3 teardrop silver pendants
-        '<g fill="none">',
-          '<path d="M38 158 C58 202 88 214 120 212 C152 214 182 202 202 158" stroke="var(--accent)" stroke-width="0.85" opacity="0.8"/>',
-          '<path d="M56 184 C78 212 98 220 120 218 C142 220 162 212 184 184" stroke="var(--line-strong)" stroke-width="0.62"/>',
-          // Acanthus scroll curls left & right
-          '<path d="M50 176 Q40 184 48 192 Q56 196 62 188 M190 176 Q200 184 192 192 Q184 196 178 188" stroke="var(--accent)" stroke-width="0.68" opacity="0.7"/>',
-          // Three hanging teardrop pearl & diamond pendants
-          '<line x1="120" y1="212" x2="120" y2="231" stroke="var(--accent)" stroke-width="0.72" opacity="0.82"/>',
-          '<polygon points="120,226.5 123,232 120,237.5 117,232" fill="#ffffff" stroke="var(--accent)" stroke-width="0.55" opacity="0.92"/>',
-          '<line x1="88" y1="208" x2="88" y2="221" stroke="var(--line-strong)" stroke-width="0.58"/>',
-          '<circle cx="88" cy="222.5" r="1.4" fill="#ffffff" opacity="0.75"/>',
-          '<line x1="152" y1="208" x2="152" y2="221" stroke="var(--line-strong)" stroke-width="0.58"/>',
-          '<circle cx="152" cy="222.5" r="1.4" fill="#ffffff" opacity="0.75"/>',
+        '<g fill="none" stroke-linecap="round">',
+          '<use href="#silver-ribbon-line" stroke="url(#silver-ribbon)" stroke-width="3.8" opacity="0.8"/>',
+          '<use href="#silver-ribbon-line" stroke="#eaf3ff" stroke-width="0.58" opacity="0.38"/>',
+          '<use href="#silver-sprig"/><use href="#silver-sprig" transform="rotate(180 120 120)"/>',
+          '<use href="#silver-blossom" transform="translate(75 195) rotate(-34) scale(.83)"/>',
+          '<use href="#silver-blossom" transform="translate(162 50) rotate(42) scale(.68)"/>',
+          '<path d="M61 198 Q117 231 177 197 M78 203 Q120 226 162 202" stroke="#c7d8ed" stroke-width=".66" opacity=".72"/>',
+          '<path d="M91 210v8 M120 216v15 M149 210v10" stroke="#c7d8ed" stroke-width=".7" stroke-dasharray=".3 1.6"/>',
+          '<path d="M120 226l2.5 4.5-2.5 4.5-2.5-4.5Z" fill="#e2effe"/>',
+          '<circle cx="91" cy="218" r="1.35" fill="#d8e8fa"/><circle cx="149" cy="220" r="1.35" fill="#d8e8fa"/>',
         '</g>',
-        // Detailed veined translucent swallowtail butterflies perched gracefully on the wreath
         '<g class="bfly-group">',
-          '<g transform="translate(49 63) rotate(-26) scale(0.95)"><path d="M0 0 C-3 -10 -15 -9 -12 -1 C-10 4 -4 3 0 1 C-4 3 -10 7 -7 11 C-4 12 -1 7 0 2 C1 7 4 12 7 11 C10 7 4 3 0 1 C4 3 10 4 12 -1 C15 -9 3 -10 0 0 Z" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="0.72" stroke-linejoin="round"/><path d="M-1 -1 Q-7 -5 -9 -2 M1 -1 Q7 -5 9 -2 M-1 2 Q-5 6 -5 8 M1 2 Q5 6 5 8" fill="none" stroke="rgba(255,255,255,0.62)" stroke-width="0.4"/><path d="M0 -1 Q-2 -6 -4 -7 M0 -1 Q2 -6 4 -7" fill="none" stroke="#ffffff" stroke-width="0.45" stroke-linecap="round"/></g>',
-          '<g transform="translate(192 77) rotate(24) scale(0.74)"><path d="M0 0 C-3 -10 -15 -9 -12 -1 C-10 4 -4 3 0 1 C-4 3 -10 7 -7 11 C-4 12 -1 7 0 2 C1 7 4 12 7 11 C10 7 4 3 0 1 C4 3 10 4 12 -1 C15 -9 3 -10 0 0 Z" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="0.72" stroke-linejoin="round"/><path d="M-1 -1 Q-7 -5 -9 -2 M1 -1 Q7 -5 9 -2 M-1 2 Q-5 6 -5 8 M1 2 Q5 6 5 8" fill="none" stroke="rgba(255,255,255,0.62)" stroke-width="0.4"/><path d="M0 -1 Q-2 -6 -4 -7 M0 -1 Q2 -6 4 -7" fill="none" stroke="#ffffff" stroke-width="0.45" stroke-linecap="round"/></g>',
-          '<g transform="translate(190 174) rotate(34) scale(0.54)" opacity="0.82"><path d="M0 0 C-3 -10 -15 -9 -12 -1 C-10 4 -4 3 0 1 C-4 3 -10 7 -7 11 C-4 12 -1 7 0 2 C1 7 4 12 7 11 C10 7 4 3 0 1 C4 3 10 4 12 -1 C15 -9 3 -10 0 0 Z" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="0.72" stroke-linejoin="round"/><path d="M-1 -1 Q-7 -5 -9 -2 M1 -1 Q7 -5 9 -2 M-1 2 Q-5 6 -5 8 M1 2 Q5 6 5 8" fill="none" stroke="rgba(255,255,255,0.62)" stroke-width="0.4"/><path d="M0 -1 Q-2 -6 -4 -7 M0 -1 Q2 -6 4 -7" fill="none" stroke="#ffffff" stroke-width="0.45" stroke-linecap="round"/></g>',
-          '<path d="M35 96 L36.1 99.6 L39.8 100.7 L36.1 101.8 L35 105.4 L33.9 101.8 L30.2 100.7 L33.9 99.6 Z" fill="#ffffff" opacity="0.88"/>',
-          '<path d="M204 146 L205 149 L208 150 L205 151 L204 154 L203 151 L200 150 L203 149 Z" fill="#ffffff" opacity="0.78"/>',
-        '</g>'
+          '<use href="#silver-butterfly" transform="translate(50 48) rotate(-26) scale(.89)"/>',
+          '<use href="#silver-butterfly" transform="translate(187 65) rotate(32) scale(.66)"/>',
+          '<use href="#silver-butterfly" transform="translate(184 184) rotate(23) scale(.56)" opacity=".8"/>',
+        '</g>',
       ].join('');
 
       const disc = node('div', 'filigree-disc' + (isPlaying ? ' playing' : ''));
@@ -5156,5 +5186,5 @@
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
   void loadPreferences().catch(() => {});
-  console.info('[桃桃 · 余音] v0.2.13 全主题精雕 SVG × 专属悬浮挂饰典藏版已加载');
+  console.info('[桃桃 · 余音] v0.2.14 已加载');
 })();
