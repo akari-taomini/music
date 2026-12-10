@@ -27,6 +27,9 @@
     refresh: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.4-3.5M13 2.8v2.6h-2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
 
+  // A swept wing, small beak and two separate tail tips read at charm size.
+  const SWALLOW_SVG = '<path d="M23-10 20-7.4C19.4-5.5 17.8-4.7 15.6-3.9C14.7.1 12.5 3.6 9 6.3C9.8 3.6 9.5 1.9 8.2.3L.3 8.1 2.8 2.6-2 3.9 5.5-1.1C2.8-3.6.9-7.3-.5-11C4.1-8.3 7.4-6.1 11.4-6.2C13.7-6.2 14.2-8.8 16.3-9.7C17.5-10.2 18.6-9.9 19.5-9.1Z"/>';
+
   // Dedicated, cohesive architectural & artistic SVG backdrops for every theme
   // Inactive layers are display:none so the browser only renders the active artwork.
   const BACKDROP_SVG = [
@@ -48,10 +51,11 @@
           '<circle r="20" stroke="var(--art-accent)" stroke-width="0.75" opacity="0.48"/>',
           '<circle r="9" stroke="var(--art-accent)" stroke-width="0.55" opacity="0.38"/>',
           '<path d="M20.0 0.0L72.0 0.0 M17.3 10.0L62.4 36.0 M10.0 17.3L36.0 62.4 M0.0 20.0L0.0 72.0 M-10.0 17.3L-36.0 62.4 M-17.3 10.0L-62.4 36.0 M-20.0 0.0L-72.0 0.0 M-17.3 -10.0L-62.4 -36.0 M-10.0 -17.3L-36.0 -62.4 M-0.0 -20.0L-0.0 -72.0 M10.0 -17.3L36.0 -62.4 M17.3 -10.0L62.4 -36.0" stroke="var(--art-stroke-soft)" stroke-width="0.5"/><path d="M48.0 1.7Q67.6 18.1 42.4 22.5 M40.7 25.4Q49.5 49.5 25.4 40.7 M22.5 42.4Q18.1 67.6 1.7 48.0 M-1.7 48.0Q-18.1 67.6 -22.5 42.4 M-25.4 40.7Q-49.5 49.5 -40.7 25.4 M-42.4 22.5Q-67.6 18.1 -48.0 1.7 M-48.0 -1.7Q-67.6 -18.1 -42.4 -22.5 M-40.7 -25.4Q-49.5 -49.5 -25.4 -40.7 M-22.5 -42.4Q-18.1 -67.6 -1.7 -48.0 M1.7 -48.0Q18.1 -67.6 22.5 -42.4 M25.4 -40.7Q49.5 -49.5 40.7 -25.4 M42.4 -22.5Q67.6 -18.1 48.0 -1.7" stroke="var(--art-stroke)" stroke-width="0.68"/><circle cx="60.9" cy="16.3" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/><circle cx="44.5" cy="44.5" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/><circle cx="16.3" cy="60.9" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/><circle cx="-16.3" cy="60.9" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/><circle cx="-44.5" cy="44.5" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/><circle cx="-60.9" cy="16.3" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/><circle cx="-60.9" cy="-16.3" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/><circle cx="-44.5" cy="-44.5" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/><circle cx="-16.3" cy="-60.9" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/><circle cx="16.3" cy="-60.9" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/><circle cx="44.5" cy="-44.5" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/><circle cx="60.9" cy="-16.3" r="3.4" stroke="var(--art-stroke-soft)" stroke-width="0.55"/>',
-          // Three sculpted Klein-blue swallows in flight with forked tails
-          '<path d="M-64 28 C-56 20 -46 21 -39 27 C-46 27 -50 31 -52 38 C-54 32 -57 29 -64 28 Z M-46 28 L-37 33 L-43 29" fill="var(--art-accent)" opacity="0.6"/>',
-          '<path d="M-42 48 C-36 42 -29 43 -24 47 C-29 47 -32 50 -33 55 C-35 51 -37 49 -42 48 Z" fill="var(--art-accent)" opacity="0.44"/>',
-          '<path d="M-76 46 C-72 42 -66 43 -63 46 C-66 46 -68 48 -69 51 C-70 48 -72 47 -76 46 Z" fill="var(--art-accent)" opacity="0.34"/>',
+          '<g fill="var(--art-accent)">',
+            '<g transform="translate(-63 31) scale(.85)" opacity=".6">', SWALLOW_SVG, '</g>',
+            '<g transform="translate(-39 49) rotate(-13) scale(.57)" opacity=".44">', SWALLOW_SVG, '</g>',
+            '<g transform="translate(-76 51) rotate(12) scale(.42)" opacity=".34">', SWALLOW_SVG, '</g>',
+          '</g>',
         '</g>',
         // Classical Gallery Colonnade Arches with Capitals & Archivolts
         '<g opacity="0.58">',
@@ -3270,7 +3274,9 @@
           '<g class="ball-charm bc-swallow">',
             '<circle class="bc-spin" cx="27" cy="27" r="25.2" stroke="var(--line-strong)" stroke-width="0.65" stroke-dasharray="2 3.8"/>',
             '<path d="M27 -1.5v4.5M27 51v4.5M-1.5 27h4.5M51 27h4.5" stroke="var(--accent)" stroke-width="0.95"/>',
-            '<path class="bc-float" d="M35 5 C41 0 48 1 52 5 C47 5 44 8 43 13 C42 8 39 6 35 5 Z" fill="var(--accent)"/>',
+            '<g transform="translate(36 7)">',
+              '<g class="bc-float" fill="var(--accent)" stroke="var(--bg)" stroke-width=".65" stroke-linejoin="round" paint-order="stroke">', SWALLOW_SVG, '</g>',
+            '</g>',
             '<circle cx="8" cy="46" r="1.5" fill="var(--accent)" opacity="0.72"/>',
           '</g>',
 
@@ -5317,5 +5323,5 @@
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
   void loadPreferences().catch(() => {});
-  console.info('[桃桃 · 余音] v0.2.16 已加载');
+  console.info('[桃桃 · 余音] v0.2.17 已加载');
 })();
