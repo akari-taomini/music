@@ -1985,12 +1985,13 @@
       border: 1px solid var(--line-strong);
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.12);
     }
-    .stage-gallery::before {
-      content: '';
+    .gallery-mount {
       position: absolute;
-      inset: -8px;
-      border: 1px dashed var(--line);
+      inset: -11px;
+      width: calc(100% + 22px);
+      height: calc(100% + 22px);
       pointer-events: none;
+      overflow: visible;
     }
     .stage-gallery.is-playing {
       border-color: var(--accent);
@@ -2028,7 +2029,7 @@
     .gallery-caption b { color: var(--accent); font-weight: 600; }
     .gallery-plumb {
       position: absolute;
-      right: -18px;
+      right: -22px;
       top: 8px;
       width: 14px;
       height: 82%;
@@ -2054,7 +2055,8 @@
       aspect-ratio: 1;
       display: flex;
       border-radius: 3px;
-      background: var(--bg-card);
+      padding: 3px 4px 4px 0;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.48), var(--bg-card) 43%, var(--accent-soft));
       border: 1px solid var(--line-strong);
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.32) inset;
       overflow: hidden;
@@ -2064,6 +2066,7 @@
       width: 14px;
       flex-shrink: 0;
       border-right: 1px solid var(--line-strong);
+      box-shadow: 1px 0 rgba(255, 255, 255, 0.55);
       background:
         repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.22) 0px, rgba(255, 255, 255, 0.22) 1px, transparent 1px, transparent 3.5px),
         linear-gradient(to right, rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0.05));
@@ -2097,7 +2100,9 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(125deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 34%, transparent 38%, transparent 72%, rgba(255, 255, 255, 0.14) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      box-shadow: inset -2px -2px 0 rgba(255, 255, 255, 0.28);
+      background: linear-gradient(125deg, rgba(255, 255, 255, 0.25), transparent 36% 74%, rgba(255, 255, 255, 0.14));
       pointer-events: none;
     }
     /* Holographic metallic CD disc peeking cleanly out to the right */
@@ -2110,9 +2115,10 @@
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.45);
       background:
-        radial-gradient(circle at center, transparent 0 18%, rgba(255, 255, 255, 0.42) 18.5% 25%, transparent 25.5%),
-        conic-gradient(from 25deg, #e7e4ee, #f8d8e0, #d4e8f8, #f7eed6, #dcd6f2, #e7e4ee, #f2d4df, #d2e4f4, #e7e4ee);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+        radial-gradient(circle closest-side, transparent 31%, rgba(255, 255, 255, 0.72) 32%, transparent 34% 91%, rgba(255, 255, 255, 0.54) 92%, transparent 95%),
+        repeating-radial-gradient(circle, rgba(137, 122, 170, 0.15) 0 0.45px, transparent 0.75px 1.95px),
+        conic-gradient(from 10deg, #eae0f3, #fff6f8 10%, #ffccd7 17%, #bbdff5 31%, #f9efd9 44%, #dedbf0 57%, #fff8fb 68%, #e9c7df 78%, #cbecf1 91%, #eae0f3);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18), inset 0 0 0 3px rgba(255, 255, 255, 0.26);
       display: grid;
       place-items: center;
       animation: spin-record 14s linear infinite;
@@ -2136,25 +2142,27 @@
     .stage-film {
       width: min(88%, 250px);
       padding: 17px 11px 22px;
-      border-radius: 3px;
+      border-radius: 4px;
       background: #141518;
       border: 1px solid var(--line-strong);
       box-shadow: 0 16px 36px rgba(0, 0, 0, 0.3);
       color: #e4e6ea;
     }
-    /* Top & bottom 35mm sprocket holes via lightweight CSS gradient */
+    /* Rounded perforations on each edge of the negative. */
     .stage-film::before,
     .stage-film::after {
       content: '';
       position: absolute;
-      left: 10px;
-      right: 10px;
+      left: 11px;
+      right: 11px;
       height: 6px;
-      background-image: repeating-linear-gradient(to right, rgba(255, 255, 255, 0.22) 0 9px, transparent 9px 18px);
+      background: #a4a5ac;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='6'%3E%3Crect x='4' y='1' width='8' height='4' rx='1' fill='white'/%3E%3C/svg%3E") center / 16px 6px repeat-x;
+      opacity: 0.46;
       pointer-events: none;
     }
     .stage-film::before { top: 5px; }
-    .stage-film::after { bottom: 13px; opacity: 0.45; height: 4px; }
+    .stage-film::after { bottom: 12px; }
     .film-window {
       position: relative;
       width: 100%;
@@ -2169,7 +2177,6 @@
       object-fit: cover;
       display: block;
     }
-    /* Subtle rangefinder brackets overlay */
     .film-hud {
       position: absolute;
       inset: 0;
@@ -2177,6 +2184,22 @@
       background:
         linear-gradient(to bottom, rgba(0, 0, 0, 0.42) 0%, transparent 30%),
         radial-gradient(circle, transparent 58%, rgba(0, 0, 0, 0.32) 100%);
+    }
+    .film-brackets {
+      position: absolute;
+      inset: 22px 9px 9px;
+      background:
+        linear-gradient(currentColor 0 0) left top / 9px 1px,
+        linear-gradient(currentColor 0 0) left top / 1px 9px,
+        linear-gradient(currentColor 0 0) right top / 9px 1px,
+        linear-gradient(currentColor 0 0) right top / 1px 9px,
+        linear-gradient(currentColor 0 0) left bottom / 9px 1px,
+        linear-gradient(currentColor 0 0) left bottom / 1px 9px,
+        linear-gradient(currentColor 0 0) right bottom / 9px 1px,
+        linear-gradient(currentColor 0 0) right bottom / 1px 9px;
+      background-repeat: no-repeat;
+      color: #f8ebd7;
+      opacity: 0.68;
     }
     .film-hud-top {
       position: absolute;
@@ -2234,8 +2257,11 @@
       position: relative;
       width: 100%;
       aspect-ratio: 1;
-      padding: 13px;
-      background: var(--bg-card);
+      padding: 13%;
+      background:
+        repeating-linear-gradient(0deg, var(--line) 0 0.4px, transparent 0.4px 3px),
+        repeating-linear-gradient(90deg, var(--accent-soft) 0 0.5px, transparent 0.5px 4px),
+        linear-gradient(140deg, var(--bg), var(--accent-soft));
       border: 1px solid var(--line-strong);
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.09);
       display: grid;
@@ -2266,6 +2292,13 @@
       object-fit: cover;
       display: block;
     }
+    .fan-tracery {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
     .fan-face::after {
       content: '';
       position: absolute;
@@ -2291,11 +2324,11 @@
     }
     .fan-pendant {
       position: absolute;
-      bottom: -2px;
+      bottom: -5px;
       left: 50%;
-      width: 16px;
-      height: 28px;
-      margin-left: -8px;
+      width: 26px;
+      height: 34px;
+      margin-left: -13px;
       transform-origin: 50% 0;
       pointer-events: none;
     }
@@ -4217,6 +4250,17 @@
     }
 
     if (stageMode === 'gallery') {
+      const mount = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      mount.setAttribute('viewBox', '0 0 200 216');
+      mount.setAttribute('preserveAspectRatio', 'none');
+      mount.setAttribute('class', 'gallery-mount');
+      mount.setAttribute('aria-hidden', 'true');
+      mount.innerHTML = [
+        '<rect x="2" y="2" width="196" height="212" fill="none" stroke="var(--line-strong)" stroke-width=".65"/>',
+        '<path d="M2 21V2h19m158 0h19v19M2 195v19h19m158 0h19v-19" fill="none" stroke="var(--accent)" stroke-width="1.2"/>',
+        '<path d="M9 25V9h16m150 0h16v16M9 191v16h16m150 0h16v-16" fill="none" stroke="var(--line-strong)" stroke-width=".65"/>',
+        '<path d="M100 0l2.5 2-2.5 2-2.5-2Zm0 212 2.5 2-2.5 2-2.5-2Z" fill="var(--accent)"/>',
+      ].join('');
       const crop = node('div', 'gallery-crop');
       const img = node('img');
       image(img, current.cover);
@@ -4228,7 +4272,7 @@
       plumb.setAttribute('class', 'gallery-plumb' + (isPlaying ? ' playing' : ''));
       plumb.setAttribute('aria-hidden', 'true');
       plumb.innerHTML = '<line x1="7" y1="0" x2="7" y2="128" stroke="var(--accent)" stroke-width="0.85" opacity="0.65"/><circle cx="7" cy="36" r="2.2" fill="var(--accent)"/><circle cx="7" cy="84" r="1.4" fill="var(--accent)" opacity="0.6"/><path d="M4.5 122 L7 130 L9.5 122" fill="none" stroke="var(--accent)" stroke-width="0.9"/>';
-      stage.append(crop, cap, plumb);
+      stage.append(mount, crop, cap, plumb);
       return stage;
     }
 
@@ -4251,11 +4295,13 @@
       const img = node('img');
       image(img, current.cover);
       const hud = node('div', 'film-hud');
+      const brackets = node('div', 'film-brackets');
+      brackets.setAttribute('aria-hidden', 'true');
       const hudTop = node('div', 'film-hud-top');
       const led = node('span', 'film-led' + (isPlaying ? ' playing' : ''));
       led.innerHTML = '<i></i><span>' + (isPlaying ? 'PLAY' : 'HOLD') + '</span>';
       hudTop.append(led, node('span', '', 'FRAME ' + posNum));
-      hud.append(hudTop);
+      hud.append(brackets, hudTop);
       win.append(img, hud);
       const stripMeta = node('div', 'film-strip-meta');
       stripMeta.innerHTML = '<span>35MM · ISO 400</span><span>F/1.4 · ECHO</span>';
@@ -4265,16 +4311,29 @@
 
     if (stageMode === 'scroll') {
       const mat = node('div', 'fan-mat');
+      const tracery = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      tracery.setAttribute('viewBox', '0 0 200 200');
+      tracery.setAttribute('class', 'fan-tracery');
+      tracery.setAttribute('aria-hidden', 'true');
+      tracery.innerHTML = [
+        '<path d="M100 12 C120 12 126 29 144 31 C160 32 168 40 169 56 C171 74 188 80 188 100 C188 120 171 126 169 144 C168 160 160 168 144 169 C126 171 120 188 100 188 C80 188 74 171 56 169 C40 168 32 160 31 144 C29 126 12 120 12 100 C12 80 29 74 31 56 C32 40 40 32 56 31 C74 29 80 12 100 12Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width=".95"/>',
+        '<circle cx="100" cy="100" r="78" fill="none" stroke="var(--line-strong)" stroke-width=".75"/>',
+        '<path d="M16 34V16h18m132 0h18v18M16 166v18h18m132 0h18v-18" fill="none" stroke="var(--accent)" stroke-width=".8" opacity=".66"/>',
+      ].join('');
       const face = node('div', 'fan-face');
       const img = node('img');
       image(img, current.cover);
       face.append(img);
-      mat.append(face, node('span', 'fan-seal', '余音'));
+      mat.append(tracery, face, node('span', 'fan-seal', '余音'));
       const pendant = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      pendant.setAttribute('viewBox', '0 0 16 28');
+      pendant.setAttribute('viewBox', '0 0 26 34');
       pendant.setAttribute('class', 'fan-pendant' + (isPlaying ? ' playing' : ''));
       pendant.setAttribute('aria-hidden', 'true');
-      pendant.innerHTML = '<line x1="8" y1="0" x2="8" y2="10" stroke="var(--accent)" stroke-width="0.85"/><circle cx="8" cy="11.5" r="2.1" fill="var(--bg)" stroke="var(--accent)" stroke-width="1"/><path d="M8 13.8 L6.2 26 M8 13.8 L8 27.5 M8 13.8 L9.8 26" stroke="var(--accent)" stroke-width="0.7" stroke-linecap="round" opacity="0.72"/>';
+      pendant.innerHTML = [
+        '<path d="M13 0v6m0 15v4m0 0-3 7m3-7v8m0-8 3 7" fill="none" stroke="#a85c50" stroke-width=".9" stroke-linecap="round"/>',
+        '<path d="M13 6 C16 6 16 9 18 10 C21 11 21 16 18 17 C16 18 16 21 13 21 C10 21 10 18 8 17 C5 16 5 11 8 10 C10 9 10 6 13 6Z" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.2"/>',
+        '<circle cx="13" cy="13.5" r="2.5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width=".65"/>',
+      ].join('');
       stage.append(mat, pendant);
       return stage;
     }
@@ -5186,5 +5245,5 @@
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
   void loadPreferences().catch(() => {});
-  console.info('[桃桃 · 余音] v0.2.14 已加载');
+  console.info('[桃桃 · 余音] v0.2.15 已加载');
 })();
