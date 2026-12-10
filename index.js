@@ -880,7 +880,16 @@
       height: 27px;
       flex-shrink: 0;
     }
-    .ball[data-ball-charm="capsule"] .ball-eq { display: inline-flex; }
+    .ball[data-ball-charm="capsule"] .ball-eq {
+      display: inline-flex;
+      gap: 2px;
+      padding: 3px;
+      height: 18px;
+      margin-right: -4px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: var(--accent-soft);
+    }
 
     /* Docked Edge Bookmark Ribbon (Clean & Elegant for ALL Charms!) */
     .ball.dock-left,
@@ -916,6 +925,10 @@
     .ball.dock-right .ball-eq {
       display: inline-flex !important;
       height: 14px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
     }
 
     @keyframes gentle-pulse {
@@ -3280,81 +3293,102 @@
             '<circle cx="8" cy="46" r="1.5" fill="var(--accent)" opacity="0.72"/>',
           '</g>',
 
-          // 2. Nocturne Astrolabe — 浑天星仪 (Armillary Sphere + Crescent Moon Node)
+          // 2. 浑天星仪
           '<g class="ball-charm bc-astrolabe">',
-            '<circle class="bc-spin" cx="27" cy="27" r="25.5" stroke="var(--line-strong)" stroke-width="0.6" stroke-dasharray="1.5 3.5"/>',
-            '<ellipse class="bc-spin" cx="27" cy="27" rx="29" ry="11" transform="rotate(-28 27 27)" stroke="var(--accent)" stroke-width="0.78" opacity="0.78"/>',
-            '<path d="M44 8a4.2 4.2 0 1 0 4.6 6.2a3.3 3.3 0 1 1-4.6-6.2z" fill="var(--accent)"/>',
-            '<path d="M9 44L10 46.5L12.5 47.5L10 48.5L9 51L8 48.5L5.5 47.5L8 46.5Z" fill="#ffffff" opacity="0.88"/>',
+            '<circle cx="27" cy="27" r="24.7" stroke="var(--accent)" stroke-opacity=".48" stroke-width="1"/>',
+            '<circle cx="27" cy="27" r="26.9" stroke="var(--accent)" stroke-opacity=".54" stroke-width=".8" stroke-dasharray=".8 3.9"/>',
+            '<g class="bc-spin">',
+              '<g transform="rotate(-32 27 27)">',
+                '<ellipse cx="27" cy="27" rx="30.5" ry="13.2" stroke="var(--accent)" stroke-width="1"/>',
+                '<circle cx="-3.5" cy="27" r="2.1" fill="var(--accent)" stroke="var(--bg)" stroke-width=".7"/>',
+              '</g>',
+            '</g>',
+            '<path d="M48 0C44 4 47 9 52 8.3C48.6 12.4 42 10 42 5.7C42 2.8 44.4.4 48 0Z" fill="var(--accent)" stroke="var(--bg)" stroke-width=".85"/>',
+            '<path d="M7 45l1 2.7 2.7 1-2.7 1L7 52.4 6 49.7l-2.7-1 2.7-1Z" fill="#f4efff"/>',
           '</g>',
 
-          // 3. Misty Silver Lace — 银蕾蝶框 (16-Scallop Lace Bezel + Veined Butterfly + Pearl Drop)
+          // 3. 银蕾蝶框
           '<g class="ball-charm bc-lace">',
-            '<path class="bc-spin" d="M48.2 27.0 Q52.9 32.2 46.6 35.1 Q49.0 41.7 42.0 42.0 Q41.7 49.0 35.1 46.6 Q32.2 52.9 27.0 48.2 Q21.8 52.9 18.9 46.6 Q12.3 49.0 12.0 42.0 Q5.0 41.7 7.4 35.1 Q1.1 32.2 5.8 27.0 Q1.1 21.8 7.4 18.9 Q5.0 12.3 12.0 12.0 Q12.3 5.0 18.9 7.4 Q21.8 1.1 27.0 5.8 Q32.2 1.1 35.1 7.4 Q41.7 5.0 42.0 12.0 Q49.0 12.3 46.6 18.9 Q52.9 21.8 48.2 27.0 Z" stroke="var(--accent)" stroke-width="0.78" opacity="0.82"/>',
-            '<g class="bc-float" transform="translate(9 10) rotate(-26) scale(0.68)"><path d="M0 0 C-3 -10 -15 -9 -12 -1 C-10 4 -4 3 0 1 C-4 3 -10 7 -7 11 C-4 12 -1 7 0 2 C1 7 4 12 7 11 C10 7 4 3 0 1 C4 3 10 4 12 -1 C15 -9 3 -10 0 0 Z" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="0.72" stroke-linejoin="round"/><path d="M-1 -1 Q-7 -5 -9 -2 M1 -1 Q7 -5 9 -2 M-1 2 Q-5 6 -5 8 M1 2 Q5 6 5 8" fill="none" stroke="rgba(255,255,255,0.62)" stroke-width="0.4"/><path d="M0 -1 Q-2 -6 -4 -7 M0 -1 Q2 -6 4 -7" fill="none" stroke="#ffffff" stroke-width="0.45" stroke-linecap="round"/></g>',
-            '<line x1="27" y1="50" x2="27" y2="57" stroke="var(--accent)" stroke-width="0.75"/>',
-            '<polygon points="27,54.5 29.2,57.8 27,61 24.8,57.8" fill="#ffffff" stroke="var(--accent)" stroke-width="0.5"/>',
+            '<circle cx="27" cy="27" r="23.8" stroke="var(--accent)" stroke-width="2.4" stroke-opacity=".24"/>',
+            '<circle cx="27" cy="27" r="25" stroke="#e5f1fc" stroke-width="1.5" stroke-linecap="round" stroke-dasharray=".25 4.65" opacity=".9"/>',
+            '<path d="M3.5 27C.5 21 4.5 16 9 14C11 8 16 5 22 6C27 2 33 4.5 37 8C43 8 47 12 47.6 17.2C52 21 53 27 49.9 32C51 38 47 43 42 45C39 50 33 51 27 48.6C22 52 16 50 12 45.5C6 45 3.5 40 4.5 34.7C1 32 1 30 3.5 27Z" stroke="#c8ddf3" stroke-width=".85" opacity=".82"/>',
+            '<g transform="translate(9 9) rotate(-26)">',
+              '<g class="bc-float" stroke="#edf6ff" stroke-width=".8" stroke-linejoin="round">',
+                '<path d="M0 1C-5 1-10-2-9-7C-8-11-3-9 0-1C4-7 9-9 10-5C10-1 4 1 0 1Z" fill="#a5c7e3" fill-opacity=".78"/>',
+                '<path d="M0 1C-5-1-9 2-7 5C-5 8-2 4 0 1C4 0 8 2 6 5C4 7 1 4 0 1Z" fill="#d6e8fa" fill-opacity=".63"/>',
+                '<path d="M0 4v-5q-1-2-2-3m2 3q1-2 2-3" stroke-linecap="round"/>',
+              '</g>',
+            '</g>',
+            '<path d="M27 50v5" stroke="#dcecff" stroke-width=".8"/>',
+            '<path d="M27 54 30 58 27 62 24 58Z" fill="#e8f3ff" stroke="#9bb7d4" stroke-width=".65"/>',
           '</g>',
 
-          // 4. Starlight Glitter — 羽翼星环 (Paired Feathered Angel Wings + Top Diamond Star)
+          // 4. 羽翼星环
           '<g class="ball-charm bc-wings">',
-            '<g class="bc-float">',
-              // Left feathered wing
-              '<path d="M4 22 C-2 17 -6 17 -6 21 C-3 22 0 23 3 25 M3 25 C-3 24 -6 26 -5 29 C-2 29 1 28 4 28 M4 28 C-1 30 -3 33 -1 35 C2 34 4 32 6 31" fill="rgba(217,231,255,0.22)" stroke="#ffffff" stroke-width="0.82" stroke-linecap="round" stroke-linejoin="round"/>',
-              // Right feathered wing
-              '<path d="M50 22 C56 17 60 17 60 21 C57 22 54 23 51 25 M51 25 C57 24 60 26 59 29 C56 29 53 28 50 28 M50 28 C55 30 57 33 55 35 C52 34 50 32 48 31" fill="rgba(217,231,255,0.22)" stroke="#ffffff" stroke-width="0.82" stroke-linecap="round" stroke-linejoin="round"/>',
+            '<circle cx="27" cy="27" r="24.5" stroke="#acccff" stroke-width="1.1" opacity=".57"/>',
+            '<g class="bc-float" stroke="#e8f3ff" stroke-width=".9" stroke-linejoin="round" stroke-linecap="round">',
+              '<g id="tm-charm-wing">',
+                '<path d="M9.5 25C10 20 4 20 .6 19.3C-2 18.7-4.4 16.2-5.4 16.7C-7.1 17.5-5 22-2.7 23C-4 25-1.6 27.5.7 27.2C.1 29.5 3 31.5 5.5 29.7C8 30.8 10.4 28.5 9.5 25Z" fill="#9ab9ed" fill-opacity=".4"/>',
+                '<path d="M-2.7 23Q-.1 24 1.8 23.8M.7 27.2Q2.6 27.5 3.9 26.6M5.5 29.7C3.7 28.1 5.3 25 7.3 25.4" fill="none" stroke-opacity=".84"/>',
+              '</g>',
+              '<use href="#tm-charm-wing" transform="translate(54 0) scale(-1 1)"/>',
             '</g>',
-            '<path class="bc-blink" d="M27 -3.5L28.4 0.6L32.5 2L28.4 3.4L27 7.5L25.6 3.4L21.5 2L25.6 0.6Z" fill="#ffffff"/>',
-            '<circle cx="27" cy="54" r="1.2" fill="#ffffff" opacity="0.8"/>',
-            '<circle cx="22" cy="52" r="0.8" fill="var(--accent)" opacity="0.7"/>',
-            '<circle cx="32" cy="52" r="0.8" fill="var(--accent)" opacity="0.7"/>',
+            '<path class="bc-blink" d="M27-4l1.5 4.5L33 2l-4.5 1.5L27 8l-1.5-4.5L21 2l4.5-1.5Z" fill="#f0f7ff"/>',
+            '<path d="M21 51h.1m5.9 3h.1m5.9-3h.1" stroke="#e2edff" stroke-width="1.6" stroke-linecap="round"/>',
           '</g>',
 
-          // 5. Song Ru-Ware Celadon — 海棠玉佩 (Four-Lobed Song Begonia Frame + Cinnabar Knot + Swaying Tassel)
+          // 5. 海棠玉佩
           '<g class="ball-charm bc-jade">',
-            '<path d="M12 3 Q27 -3 42 3 Q57 12 51 27 Q57 42 42 51 Q27 57 12 51 Q-3 42 3 27 Q-3 12 12 3 Z" stroke="var(--accent)" stroke-width="0.95" opacity="0.78"/>',
-            '<circle cx="27" cy="1.5" r="2.2" fill="#b64b3c"/>',
+            '<path d="M27 2C34 2 34.5 8 41.5 9C47 10 46 15 48.5 19C52.5 24 52.5 30 48.5 35C46 39 47 44 41.5 45C34.5 46 34 52 27 52C20 52 19.5 46 12.5 45C7 44 8 39 5.5 35C1.5 30 1.5 24 5.5 19C8 15 7 10 12.5 9C19.5 8 20 2 27 2Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>',
+            '<circle cx="27" cy="27" r="21" stroke="var(--accent)" stroke-width=".7" opacity=".52"/>',
+            '<path d="M27 3C24.8 2 22-.4 23.6-2.2C25-3.6 27-1.4 27 1C27-1.4 29-3.6 30.4-2.2C32-.4 29.2 2 27 3Z" fill="#a75549" stroke="var(--bg)" stroke-width=".45"/>',
             '<g class="bc-sway">',
-              '<line x1="27" y1="51.5" x2="27" y2="55.5" stroke="var(--accent)" stroke-width="0.85"/>',
-              '<circle cx="27" cy="56.2" r="1.5" fill="#b64b3c"/>',
-              '<path d="M27 57.5L25.4 64M27 57.5L27 65M27 57.5L28.6 64" stroke="var(--accent)" stroke-width="0.72" stroke-linecap="round"/>',
+              '<path d="M27 51v4m0 2.4-2.4 6m2.4-6V64m0-6.6 2.4 6" stroke="#a75549" stroke-width=".9" stroke-linecap="round"/>',
+              '<path d="M27 53.5 29 56 27 58.5 25 56Z" fill="var(--bg)" stroke="var(--accent)" stroke-width=".85"/>',
             '</g>',
           '</g>',
 
-          // 6. Velvet Baroque Gothic — 哥特怀表 (Antique Gold Pocket-Watch Crown, Bail & Filigree Bezel)
+          // 6. 哥特怀表
           '<g class="ball-charm bc-watch">',
-            // Pocket watch suspension bail ring + ribbed crown stem at top
-            '<circle cx="27" cy="-2.2" r="4.2" stroke="var(--accent)" stroke-width="1.05"/>',
-            '<rect x="24.2" y="1.4" width="5.6" height="3.2" rx="1" fill="var(--bg)" stroke="var(--accent)" stroke-width="0.95"/>',
-            '<circle cx="27" cy="27" r="25.2" stroke="var(--accent)" stroke-width="0.75" stroke-dasharray="1.2 2.4" opacity="0.82"/>',
-            '<polygon points="27,50 29,53.5 27,57 25,53.5" fill="var(--accent)"/>',
-            '<circle cx="2" cy="27" r="1.4" fill="var(--accent)"/><circle cx="52" cy="27" r="1.4" fill="var(--accent)"/>',
+            '<circle cx="27" cy="-2" r="3.7" fill="var(--bg)" stroke="#dac091" stroke-width="1.1"/>',
+            '<rect x="23.6" y="1" width="6.8" height="4.4" rx="1.2" fill="#a78353" stroke="#f0ddb8" stroke-width=".65"/>',
+            '<path d="M25.5 1.8v2.4m3-2.4v2.4" stroke="#795d42" stroke-width=".75"/>',
+            '<circle cx="27" cy="27" r="25" stroke="#b89865" stroke-width="2"/>',
+            '<circle cx="27" cy="27" r="25.7" stroke="#f3dcad" stroke-width=".55" opacity=".85"/>',
+            '<circle cx="27" cy="27" r="22.9" stroke="#dfc290" stroke-width=".85" stroke-dasharray=".6 2.4"/>',
+            '<path d="M27 5.4v3.6M27 45v3.6M5.4 27H9m36 0h3.6" stroke="#ffe5b8" stroke-width="1.15"/>',
+            '<path d="M27 52.3 29.5 56 27 59.7 24.5 56Z" fill="#b99964" stroke="#f6dca9" stroke-width=".7"/>',
           '</g>',
 
-          // 7. Summer Peach Glasshouse — 白桃繁花 (Sunlit Ripple Halo + 5-Petal Peach Blossom & Leaves)
+          // 7. 白桃繁花
           '<g class="ball-charm bc-blossom">',
-            '<circle cx="27" cy="27" r="25.6" stroke="var(--accent)" stroke-width="0.6" stroke-dasharray="2.4 3.6" opacity="0.62"/>',
-            '<path d="M35 8 Q30 2 24 6 Q29 10 35 8 Z M46 17 Q53 19 50 25 Q45 22 46 17 Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="0.65"/>',
-            '<g transform="translate(42 11)" stroke="var(--accent)" stroke-width=".46" stroke-linejoin="round">',
-              '<path d="M0 1C-4 0-6-3-3.8-4.8C-2.6-5.8-1.7-4.7-1.3-4.3C-.7-6 1.7-5.3 2-3C3.3-5 6-4 6-2.2C6-.9 5.1-.4 4.4-.2C6.8.8 6 3.1 4.2 3.7C3.1 4 2 3.2 1.7 2.8C2 5.3-.3 6.1-2 4.6C-2.6 4-2.5 2.7-2.3 2.1C-4.2 3.4-6.3 1.9-5.9.2C-5.5-1.2-3.9-1.3-2.9-.7Z" fill="var(--bg)"/>',
-              '<path d="M0 1l-2.2-2.7M0 1l.6-3M0 1l2.8-1.4M0 1l2.2 1.2M0 1l-1.1 2.1" stroke-linecap="round"/>',
-              '<circle cy="1" r=".85" fill="var(--accent)" stroke="none"/>',
+            '<circle cx="27" cy="27" r="24.3" stroke="#c9667b" stroke-width=".95" opacity=".48"/>',
+            '<path d="M5 42a26 26 0 0 0 35 9m-33-14a23.4 23.4 0 0 0 29 12" stroke="#c9667b" stroke-width=".8" stroke-linecap="round" opacity=".62"/>',
+            '<path d="M43 13C39 9 32 10 29 5C35 3 41 5 43 13ZM47 16C51 15 55 17 56 22C51 22 48 20 47 16Z" fill="#adc195" stroke="#768957" stroke-width=".65"/>',
+            '<path d="M32 5q6 2 10 6m7 6 5 3" stroke="#768957" stroke-width=".55"/>',
+            '<g transform="translate(45 9) rotate(13) scale(1.22)" stroke="#a75d71" stroke-width=".48" stroke-linejoin="round">',
+              '<path d="M0 1C-4 1-7-2-5-4C-4-6-1-5 0-3C0-6 4-7 5-4C6-3 5-1 4 0C7-.3 9 2 7 4C6 6 3 5 2 3C2 6-1 7-3 5C-4 4-3 2-2 1C-4 3-6 3-7 1C-7-1-4-2-2-.7Z" fill="#f5bccb"/>',
+              '<path d="M0 1l-2.4-2.4M0 1l1-3.3M0 1l3.1-.4M0 1l2 2.5M0 1l-1.4 2.6" stroke-linecap="round"/>',
+              '<circle cy="1" r=".9" fill="#a75d71" stroke="none"/>',
             '</g>',
-            '<path class="bc-blink" d="M8 42L9 44.5L11.5 45.5L9 46.5L8 49L7 46.5L4.5 45.5L7 44.5Z" fill="var(--accent)" opacity="0.75"/>',
+            '<path d="M8 46C6 43 8 40 11 41C13 43 11 45 8 46Z" fill="#d78297"/>',
           '</g>',
 
-          // 8. Silver Halide 35mm Film — 35mm 镜头 (Rangefinder Knurled Lens Ring + Glowing REC Tally Light)
+          // 8. 35mm 镜头
           '<g class="ball-charm bc-lens">',
-            '<circle cx="27" cy="27" r="25.8" stroke="rgba(237,240,242,0.42)" stroke-width="0.8"/>',
-            '<path class="bc-spin" d="M49.8 27.0L52.4 27.0 M49.8 33.1L51.5 33.6 M47.4 38.8L49.0 39.7 M43.7 43.7L45.0 45.0 M38.8 47.4L39.7 49.0 M33.1 49.8L33.6 51.5 M27.0 49.8L27.0 52.4 M20.9 49.8L20.4 51.5 M15.2 47.4L14.3 49.0 M10.3 43.7L9.0 45.0 M6.6 38.8L5.0 39.7 M4.2 33.1L2.5 33.6 M4.2 27.0L1.6 27.0 M4.2 20.9L2.5 20.4 M6.6 15.2L5.0 14.3 M10.3 10.3L9.0 9.0 M15.2 6.6L14.3 5.0 M20.9 4.2L20.4 2.5 M27.0 4.2L27.0 1.6 M33.1 4.2L33.6 2.5 M38.8 6.6L39.7 5.0 M43.7 10.3L45.0 9.0 M47.4 15.2L49.0 14.3 M49.8 20.9L51.5 20.4" stroke="rgba(237,240,242,0.55)" stroke-width="0.65"/>',
-            '<circle class="bc-blink" cx="44" cy="9" r="2.6" fill="var(--accent)" stroke="#141518" stroke-width="0.8"/>',
+            '<circle cx="27" cy="27" r="25.5" stroke="#9da5ae" stroke-width="2.6" stroke-opacity=".62"/>',
+            '<circle cx="27" cy="27" r="26.3" stroke="#e3e6eb" stroke-width="1.15" stroke-dasharray=".75 2.24" opacity=".83"/>',
+            '<circle cx="27" cy="27" r="22.8" stroke="#d1d6df" stroke-width=".75" opacity=".57"/>',
+            '<path d="M7.5 23.5v-3m0 13v-3m39-7v-3m0 13v-3M24 6.5h6m-6 41h6" stroke="#e0ddd7" stroke-width="1" stroke-linecap="round"/>',
+            '<rect x="42" y="5.3" width="9.1" height="5.6" rx="1.4" fill="#201b1c" stroke="#b78e7b" stroke-width=".8"/>',
+            '<circle class="bc-blink" cx="46.55" cy="8.1" r="1.7" fill="#fa7753"/>',
           '</g>',
 
-          // 9. Crimson Editorial Paper — 朱砂篆印 (Fluted Wax-Seal Ring)
+          // 9. 朱砂印盘
           '<g class="ball-charm bc-seal">',
-            '<circle cx="27" cy="27" r="25.4" stroke="var(--accent)" stroke-width="0.85" stroke-dasharray="3 2" opacity="0.78"/>',
-            '<polygon points="27,0.5 29,3.5 27,5.5 25,3.5" fill="var(--accent)"/>',
-            '<polygon points="27,53.5 29,50.5 27,48.5 25,50.5" fill="var(--accent)"/>',
+            '<path d="M27 1.2C31 .3 34 3.6 38 3C42 3 44 7 47 9C51 11 50 15 52 19C54 22 52 25 53 29C53.8 33 50.2 35 50 39C49.5 43 46 44 43 47C39 51 35.5 49.5 32.5 52C29.5 54 26 52 23 52C19 53 17 50 13 49C9 48 8 44 5.3 42C2.7 39 4 35 2.4 31C.5 27 3 24.5 2.6 20.7C2 16.7 6 15 7 11C8 7 12.5 7 15.5 4C18.5 1 22.5 3 27 1.2Z" fill="#a74138" fill-opacity=".2" stroke="#a74138" stroke-width="1.4"/>',
+            '<circle cx="27" cy="27" r="23.1" stroke="#a74138" stroke-width=".75"/>',
+            '<path d="M27 3.8 29.7 6.5 27 9.2 24.3 6.5Zm0 41 2.7 2.7-2.7 2.7-2.7-2.7Z" fill="#a74138"/>',
           '</g>',
         '</svg>',
         '<span class="ball-art">',
@@ -5323,5 +5357,5 @@
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
   void loadPreferences().catch(() => {});
-  console.info('[桃桃 · 余音] v0.2.17 已加载');
+  console.info('[桃桃 · 余音] v0.2.18 已加载');
 })();
