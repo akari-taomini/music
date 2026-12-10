@@ -53,7 +53,7 @@ function upstreamError(name, error) {
 }
 const playbackEndpoint = 'https://music.163.com/weapi/song/enhance/player/url/v1';
 const levels = ['standard', 'higher', 'exhigh', 'lossless'];
-const skins = ['auto', 'paper', 'astrolabe', 'tavern', 'netease'];
+const appearanceId = /^[a-z][a-z0-9-]{0,39}$/;
 const modes = ['order', 'list', 'one', 'shuffle'];
 const playbackName = '网页播放接口';
 const cdnAliases = new Map([
@@ -348,7 +348,9 @@ async function readSettings(state) {
 
 function normalizeSettings(input) {
   const settings = {};
-  if (skins.includes(input.skinMode)) settings.skinMode = input.skinMode;
+  for (const key of ['skinMode', 'stageMode']) {
+    if (typeof input[key] === 'string' && appearanceId.test(input[key])) settings[key] = input[key];
+  }
   if (modes.includes(input.mode)) settings.mode = input.mode;
   if (levels.includes(input.level)) settings.level = input.level;
   if (typeof input.syncListening === 'boolean') settings.syncListening = input.syncListening;
@@ -364,11 +366,11 @@ function normalizeSettings(input) {
   return settings;
 }
 
-function saveSettings(state, patch, migrate) {
+function saveSettings(state, patch, migrate, fillMissing) {
   const task = state.settingsWrite.then(async () => {
     const existing = await readSettings(state);
     if (migrate && existing !== null) return existing;
-    const settings = { ...existing, ...patch };
+    const settings = fillMissing ? { ...patch, ...existing } : { ...existing, ...patch };
     try {
       await writeJson(state.settingsFile, settings);
     } catch {
@@ -524,7 +526,7 @@ async function init(router) {
     const migrate = b.migrate === true;
     const patch = normalizeSettings(b.patch);
     if (!migrate && Object.keys(patch).length !== Object.keys(b.patch).length) throw fail('无效的播放器设置或背景过大');
-    return { settings: await saveSettings(s, patch, migrate) };
+    return { settings: await saveSettings(s, patch, migrate, b.fillMissing === true) };
   });
   route('status', async s => {
     if (!s.cookie) return { profile: null };
