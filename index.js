@@ -27,8 +27,19 @@
     refresh: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.4-3.5M13 2.8v2.6h-2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
 
-  // A swept wing, small beak and two separate tail tips read at charm size.
-  const SWALLOW_SVG = '<path d="M23-10 20-7.4C19.4-5.5 17.8-4.7 15.6-3.9C14.7.1 12.5 3.6 9 6.3C9.8 3.6 9.5 1.9 8.2.3L.3 8.1 2.8 2.6-2 3.9 5.5-1.1C2.8-3.6.9-7.3-.5-11C4.1-8.3 7.4-6.1 11.4-6.2C13.7-6.2 14.2-8.8 16.3-9.7C17.5-10.2 18.6-9.9 19.5-9.1Z"/>';
+  // The raised wing, swept wing and long fork keep the side-on flight pose legible.
+  const SWALLOW_SVG = '<path d="' +
+    'M0 1.6 1 .7 C.9-1.1 2.1-2.5 3.6-2.5 ' +
+    'C4.1-5.7 2.6-8.3 3.7-11.2 C4.9-14.3 8.2-17.3 10.6-18.4 ' +
+    'C10.5-17.5 9.8-16.8 9.3-16.2 L10-16.5 Q9.8-15.5 8.7-14.3 L9.3-14.5 ' +
+    'C7.7-12.3 7.7-8.1 8.4-4.6 C12.1-7.4 15.7-8.9 21.5-9.5 ' +
+    'C24.3-9.8 27.2-10 30-11.3 C29.4-9.9 26.1-9.1 24-8.4 ' +
+    'Q22.2-7.8 20.8-6.6 L21.3-6.7 Q19.2-5.1 16.7-4.8 L17.1-4.6 ' +
+    'Q15.5-3.4 13.7-3.4 Q12.2-1.4 10.5-.7 Q10 1.1 8.9 2.1 ' +
+    'C9.8 4.9 12.4 7.3 16.3 10.2 C18.7 12 22.7 14.4 25.9 15.5 ' +
+    'C23.1 15.4 18.9 13.5 15.3 11.2 L10.4 7.8 ' +
+    'C11 10.4 13.2 15.2 14.7 19 C13.4 18.7 12 15.4 10.7 12.7 ' +
+    'C9.6 10.2 8.8 7.5 7.2 6.7 C4.9 5.6 2.5 4.6 1.5 2.5 Q.8 1.7 0 1.6Z"/>';
 
   // Dedicated, cohesive architectural & artistic SVG backdrops for every theme
   // Inactive layers are display:none so the browser only renders the active artwork.
@@ -3287,7 +3298,7 @@
           '<g class="ball-charm bc-swallow">',
             '<circle class="bc-spin" cx="27" cy="27" r="25.2" stroke="var(--line-strong)" stroke-width="0.65" stroke-dasharray="2 3.8"/>',
             '<path d="M27 -1.5v4.5M27 51v4.5M-1.5 27h4.5M51 27h4.5" stroke="var(--accent)" stroke-width="0.95"/>',
-            '<g transform="translate(36 7)">',
+            '<g transform="translate(35 10.5) scale(.79)">',
               '<g class="bc-float" fill="var(--accent)" stroke="var(--bg)" stroke-width=".65" stroke-linejoin="round" paint-order="stroke">', SWALLOW_SVG, '</g>',
             '</g>',
             '<circle cx="8" cy="46" r="1.5" fill="var(--accent)" opacity="0.72"/>',
@@ -5357,5 +5368,5 @@
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
   void loadPreferences().catch(() => {});
-  console.info('[桃桃 · 余音] v0.2.18 已加载');
+  console.info('[桃桃 · 余音] v0.2.19 已加载');
 })();
