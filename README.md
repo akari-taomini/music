@@ -99,14 +99,13 @@ CDN 拒绝余音本地串流时，提示下方会显示「在余音内打开官�
 
 在余音的「搜索」页点「切换到 QQ 音乐」。还没登录网易云时，也可以直接从余音登录页选择「使用 QQ 音乐」。支持 QQ 或微信扫码、搜歌、查看自建歌单和标准音质播放。QQ 音乐使用自己的账号权限，凭证在本地按酒馆用户单独保存。
 
-QQ 音乐的后端依赖独立安装。Termux 执行一次：
+在 Termux 停止酒馆后，更新服务端并安装 QQ 音乐依赖：
 
 ```bash
-pkg install python python-pip
-python -m venv "$HOME/.taomini-music/qq-venv"
-"$HOME/.taomini-music/qq-venv/bin/python" -m pip install qqmusic-api-python==0.9.0
+git -C "$HOME/SillyTavern/plugins/taomini-music" pull --ff-only &&
+bash "$HOME/SillyTavern/plugins/taomini-music/install-qq-termux.sh"
 ```
 
-如果 pip 提示需要在本机编译依赖，可先安装 `rust clang pkg-config libffi openssl`，再重新执行最后一行。若 Python 是从其他方式安装的，使用对应 Python 的虚拟环境功能即可。这些依赖只在使用 QQ 音乐时加载。
+脚本在专用的 Debian 环境中安装预编译依赖，避免在 Android 上编译 Rust 扩展。启动酒馆时仍用原来的 Termux 命令。已安装的原生 QQ 音乐虚拟环境也可继续使用。Linux 原生安装可用 `python3 -m venv "$HOME/.taomini-music/qq-venv"` 创建环境，再用该环境的 Python 执行 `-m pip install qqmusic-api-python==0.9.0`。
 
 QQ 音乐通过 [QQMusicApi](https://github.com/L-1124/QQMusicApi) 对接，实际播放权限由 QQ 音乐决定。更新前后端后重启酒馆并刷新。网易云部分仍可独立使用。

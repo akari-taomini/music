@@ -527,15 +527,17 @@ function playlistPage(state, playlistId, cookie, options) {
 }
 
 const qqPython = path.join(store, 'qq-venv', 'bin', 'python');
+const qqLauncher = path.join(store, 'qq-python');
 
 function requireQQ(state) {
   if (!state.qqCredential?.musickey) throw fail('请先扫码登录 QQ 音乐', 401);
   return state.qqCredential;
 }
 
-function qqRequest(operation, input = {}) {
+async function qqRequest(operation, input = {}) {
+  const runner = await fs.access(qqLauncher, fs.constants.X_OK).then(() => qqLauncher, () => qqPython);
   return new Promise((resolve, reject) => {
-    const process = spawn(qqPython, [path.join(__dirname, 'qqmusic.py')], {
+    const process = spawn(runner, [path.join(__dirname, 'qqmusic.py')], {
       stdio: ['pipe', 'pipe', 'ignore'],
       timeout: 25000,
       killSignal: 'SIGKILL',
