@@ -79,17 +79,9 @@ git -C plugins/taomini-music pull --ff-only
 
 ### 随启动自动同步余音
 
-酒馆默认会在本地服务启动时更新 Git 安装的服务端插件。停掉酒馆，执行下面两行，给余音启用前端同步：
+每次启动酒馆时，酒馆默认先更新服务端插件，余音再把找到的前端安装快进到本次加载的服务端提交。同步默认开启。若酒馆一直在后台运行，重启服务后刷新网页即可拿到新版。新增依赖时，按该版说明安装一次。
 
-```bash
-git -C "$HOME/SillyTavern/plugins/taomini-music" pull --ff-only &&
-install -d -m 700 "$HOME/.taomini-music" &&
-touch "$HOME/.taomini-music/auto-update-frontend"
-```
-
-以后照常启动酒馆。余音会把干净的前端 `main` 安装快进到本次加载的服务端提交，包括默认的数据目录、通过酒馆配置指定的数据目录和全局扩展目录。网页已经开着时，重新启动服务后刷新网页即可看到新版。依赖有变动时仍按该版说明安装。
-
-关闭余音前端同步可删除 `~/.taomini-music/auto-update-frontend`。若需固定旧版，也可以在两份余音安装目录切到指定提交。若要同时关闭酒馆对所有服务端插件的更新，把 `enableServerPluginsAutoUpdate` 设为 `false`。
+同步仅处理来源为本仓库、处在 `main` 分支且没有本地改动的 Git 安装。要关闭余音前端同步，可执行 `touch "$HOME/.taomini-music/disable-frontend-sync"`。若需固定旧版，也可以在两份余音安装目录切到指定提交。若要关闭酒馆对所有服务端插件的更新，把 `enableServerPluginsAutoUpdate` 设为 `false`。
 
 ### 3. 登录并听歌
 

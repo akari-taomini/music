@@ -5528,5 +5528,5 @@
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
   void loadPreferences().catch(() => {});
-  console.info('[桃桃 · 余音] v0.2.23 已加载');
+  console.info('[桃桃 · 余音] v0.2.24 已加载');
 })();
