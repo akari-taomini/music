@@ -3,6 +3,7 @@ import asyncio
 import base64
 import json
 import sys
+from contextlib import aclosing
 from urllib.parse import urljoin, urlsplit
 
 from qqmusic_api import Client, Credential
@@ -21,6 +22,13 @@ def track(song):
         "duration": song.interval * 1000,
         "fee": int(bool(song.pay.pay_play or song.pay.pay_month)),
     }
+
+
+def qr_result(result):
+    reply = {"state": result.event.name}
+    if result.credential:
+        reply["credential"] = result.credential.model_dump(mode="json", by_alias=True)
+    return reply
 
 
 async def play(client, mid):
@@ -55,11 +63,14 @@ async def run(request):
             return {"image": f"data:{mime};base64," + base64.b64encode(qr.data).decode(), "key": qr.identifier}
         if operation == "qr-check":
             qr = QR(b"", QRLoginType(request["channel"]), "image/png", request["key"])
-            result = await client.login.check_qrcode(qr)
-            reply = {"state": result.event.name}
-            if result.credential:
-                reply["credential"] = result.credential.model_dump(mode="json", by_alias=True)
-            return reply
+            if qr.qr_type != QRLoginType.MOBILE:
+                return qr_result(await client.login.check_qrcode(qr))
+            deadline = asyncio.get_running_loop().time() + 140
+            async with aclosing(client.login.checking_mobile_qrcode(qr, deadline=deadline)) as events:
+                async for result in events:
+                    if result.event.name in {"DONE", "REFUSE", "TIMEOUT"}:
+                        return qr_result(result)
+            return {"state": "TIMEOUT"}
         if not credential.is_valid() or (credential.key_expires_in and credential.is_expired()):
             return {"error": "请重新扫码登录 QQ 音乐", "status": 401}
         if operation == "search":

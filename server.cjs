@@ -535,12 +535,13 @@ function requireQQ(state) {
   return state.qqCredential;
 }
 
-async function qqRequest(operation, input = {}) {
+async function qqRequest(operation, input = {}, { timeout = 25000, signal } = {}) {
   const runner = await fs.access(qqLauncher, fs.constants.X_OK).then(() => qqLauncher, () => qqPython);
   return new Promise((resolve, reject) => {
     const process = spawn(runner, [path.join(__dirname, 'qqmusic.py')], {
       stdio: ['pipe', 'pipe', 'ignore'],
-      timeout: 25000,
+      timeout,
+      signal,
       killSignal: 'SIGKILL',
     });
     let output = '';
@@ -583,13 +584,21 @@ async function init(router) {
   route('qq/status', s => ({ loggedIn: Boolean(s.qqCredential?.musickey) }));
   route('qq/qr/start', async (s, b) => {
     if (s.qqBusy || Date.now() - (s.qqLastStart || 0) < 4000) throw fail('请勿频繁生成 QQ 音乐二维码', 429);
-    const channel = b.channel === 'wx' ? 'wx' : 'qq';
+    const channel = ['qq', 'wx', 'mobile'].includes(b.channel) ? b.channel : 'qq';
     s.qqLastStart = Date.now();
     s.qqBusy = true;
+    s.qqQr?.controller?.abort();
+    s.qqQr = null;
     try {
       const result = await qqRequest('qr-start', { channel });
       if (!result.key || !/^data:image\/(?:png|jpeg);base64,/.test(result.image)) throw fail('QQ 音乐未返回二维码', 502);
-      s.qqQr = { channel, key: result.key, until: Date.now() + 150000 };
+      const qr = { channel, key: result.key, until: Date.now() + 150000 };
+      s.qqQr = qr;
+      if (channel === 'mobile') {
+        qr.controller = new AbortController();
+        void qqRequest('qr-check', { channel, key: qr.key }, { timeout: 148000, signal: qr.controller.signal })
+          .then(reply => { qr.reply = reply; }, error => { qr.error = error; });
+      }
       return { image: result.image };
     } finally { s.qqBusy = false; }
   });
@@ -599,7 +608,9 @@ async function init(router) {
     if (s.qqBusy) return { state: 'SCAN' };
     s.qqBusy = true;
     try {
-      const result = await qqRequest('qr-check', qr);
+      if (qr.error) throw qr.error;
+      const result = qr.channel === 'mobile' ? qr.reply : await qqRequest('qr-check', { channel: qr.channel, key: qr.key });
+      if (!result) return { state: 'SCAN' };
       if (s.qqQr !== qr) return { state: 'TIMEOUT' };
       if (result.state === 'DONE' && result.credential?.musickey) {
         await writeJson(s.qqFile, result.credential);
@@ -613,6 +624,7 @@ async function init(router) {
   });
   route('qq/logout', async s => {
     if (s.qqBusy) throw fail('QQ 音乐正在授权，请稍后再退出', 409);
+    s.qqQr?.controller?.abort();
     s.qqQr = null;
     s.qqCredential = null;
     s.qqAudio.clear();

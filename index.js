@@ -4649,6 +4649,7 @@
       frame.append(qr);
       const methods = node('div', 'now-actions');
       const start = async channel => {
+        const app = { mobile: 'QQ 音乐 App', qq: '手机 QQ', wx: '微信' }[channel];
         for (const b of methods.querySelectorAll('button')) b.disabled = true;
         status.textContent = '正在生成二维码…';
         frame.hidden = true;
@@ -4657,7 +4658,7 @@
           if (!active()) return;
           qr.src = image;
           frame.hidden = false;
-          status.textContent = '请用对应的手机 App 扫码确认，也可以截图后从扫一扫的相册选取。';
+          status.textContent = '请用' + app + '的「扫一扫」授权。同一台手机可截图后，从该 App 的扫一扫里选相册。';
           while (active()) {
             await new Promise(resolve => setTimeout(resolve, 2400));
             if (!active()) return;
@@ -4681,7 +4682,11 @@
           for (const b of methods.querySelectorAll('button')) b.disabled = false;
         }
       };
-      methods.append(button('QQ 扫码', () => start('qq'), 'primary'), button('微信扫码', () => start('wx'), 'now-switch'));
+      methods.append(
+        button('QQ 音乐 App 扫码', () => start('mobile'), 'primary'),
+        button('手机 QQ 扫码', () => start('qq'), 'now-switch'),
+        button('微信扫码', () => start('wx'), 'now-switch'),
+      );
       box.append(methods, frame, status);
       return;
     }
@@ -5507,5 +5512,5 @@
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
   void loadPreferences().catch(() => {});
-  console.info('[桃桃 · 余音] v0.2.20 已加载');
+  console.info('[桃桃 · 余音] v0.2.21 已加载');
 })();
