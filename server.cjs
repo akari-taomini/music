@@ -569,6 +569,17 @@ async function qqRequest(operation, input = {}, { timeout = 25000, signal } = {}
   });
 }
 
+async function finishQQLogin(state, qr, result) {
+  if (state.qqQr !== qr) return { state: 'TIMEOUT' };
+  if (result.state !== 'DONE') return { state: result.state };
+  if (!result.credential?.musickey) throw fail('QQ 音乐已确认授权，但没有返回登录凭证', 502);
+  await writeJson(state.qqFile, result.credential);
+  state.qqCredential = result.credential;
+  state.qqAudio.clear();
+  state.qqQr = null;
+  return { state: 'DONE' };
+}
+
 async function init(router) {
   await syncFrontend(__dirname, globalThis.DATA_ROOT, store);
   const imported = await import('@neteasecloudmusicapienhanced/api');
@@ -581,10 +592,14 @@ async function init(router) {
       res.json(result);
     } catch (e) { res.status(Number.isInteger(e.status) && e.status >= 400 && e.status < 600 ? e.status : 500).json({ error: e.status ? e.message : '本地音乐服务发生错误' }); }
   });
-  route('qq/status', s => ({ loggedIn: Boolean(s.qqCredential?.musickey) }));
+  route('qq/status', s => {
+    const qr = s.qqQr;
+    const pending = qr?.channel === 'mobile' && !qr.reply && !qr.error && Date.now() < qr.until;
+    return { loggedIn: Boolean(s.qqCredential?.musickey), ...(pending ? { image: qr.image } : {}) };
+  });
   route('qq/qr/start', async (s, b) => {
     if (s.qqBusy || Date.now() - (s.qqLastStart || 0) < 4000) throw fail('请勿频繁生成 QQ 音乐二维码', 429);
-    const channel = ['qq', 'wx', 'mobile'].includes(b.channel) ? b.channel : 'qq';
+    const channel = ['qq', 'wx', 'mobile'].includes(b.channel) ? b.channel : 'mobile';
     s.qqLastStart = Date.now();
     s.qqBusy = true;
     s.qqQr?.controller?.abort();
@@ -592,34 +607,33 @@ async function init(router) {
     try {
       const result = await qqRequest('qr-start', { channel });
       if (!result.key || !/^data:image\/(?:png|jpeg);base64,/.test(result.image)) throw fail('QQ 音乐未返回二维码', 502);
-      const qr = { channel, key: result.key, until: Date.now() + 150000 };
+      const qr = { channel, key: result.key, image: result.image, until: Date.now() + 150000 };
       s.qqQr = qr;
       if (channel === 'mobile') {
         qr.controller = new AbortController();
         void qqRequest('qr-check', { channel, key: qr.key }, { timeout: 148000, signal: qr.controller.signal })
-          .then(reply => { qr.reply = reply; }, error => { qr.error = error; });
+          .then(async reply => {
+            if (s.qqQr !== qr) return;
+            s.qqBusy = true;
+            try { qr.reply = await finishQQLogin(s, qr, reply); }
+            finally { s.qqBusy = false; }
+          })
+          .catch(error => { qr.error = error.status ? error : fail('QQ 音乐已授权，但本地保存登录失败', 500); });
       }
       return { image: result.image };
     } finally { s.qqBusy = false; }
   });
   route('qq/qr/check', async s => {
     const qr = s.qqQr;
-    if (!qr || Date.now() >= qr.until) return { state: 'TIMEOUT' };
+    if (!qr) return { state: s.qqCredential?.musickey ? 'DONE' : 'TIMEOUT' };
+    if (Date.now() >= qr.until) return { state: 'TIMEOUT' };
     if (s.qqBusy) return { state: 'SCAN' };
     s.qqBusy = true;
     try {
       if (qr.error) throw qr.error;
       const result = qr.channel === 'mobile' ? qr.reply : await qqRequest('qr-check', { channel: qr.channel, key: qr.key });
       if (!result) return { state: 'SCAN' };
-      if (s.qqQr !== qr) return { state: 'TIMEOUT' };
-      if (result.state === 'DONE' && result.credential?.musickey) {
-        await writeJson(s.qqFile, result.credential);
-        s.qqCredential = result.credential;
-        s.qqAudio.clear();
-        s.qqQr = null;
-        return { state: 'DONE' };
-      }
-      return { state: result.state === 'DONE' ? 'REFUSE' : result.state };
+      return qr.channel === 'mobile' ? result : await finishQQLogin(s, qr, result);
     } finally { s.qqBusy = false; }
   });
   route('qq/logout', async s => {

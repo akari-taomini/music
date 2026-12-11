@@ -4625,22 +4625,22 @@
 
   let qqLogged = null;
 
+  listen(document, 'visibilitychange', () => {
+    if (document.hidden || dead || !opened || tab !== 'qq' || qqLogged) return;
+    const revision = viewRev;
+    void api('qq/status').then(({ loggedIn }) => {
+      if (loggedIn && !qqLogged && !dead && opened && tab === 'qq' && viewRev === revision) {
+        qqLogged = true;
+        renderView();
+      }
+    }).catch(() => {});
+  });
+
   function renderQQ() {
     const box = node('div', 'qq-view');
     body.append(box);
     const active = () => opened && !dead && box.isConnected;
     const status = node('p', 'small');
-    if (qqLogged === null) {
-      status.textContent = '正在读取 QQ 音乐登录状态…';
-      box.append(status);
-      void api('qq/status').then(result => {
-        if (!active()) return;
-        qqLogged = result.loggedIn;
-        renderView();
-      }).catch(error => { status.textContent = error.message; });
-      return;
-    }
-
     if (!qqLogged) {
       const frame = node('div', 'qr-frame');
       const qr = node('img');
@@ -4648,46 +4648,57 @@
       frame.hidden = true;
       frame.append(qr);
       const methods = node('div', 'now-actions');
-      const start = async channel => {
-        const app = { mobile: 'QQ 音乐 App', qq: '手机 QQ', wx: '微信' }[channel];
-        for (const b of methods.querySelectorAll('button')) b.disabled = true;
+      const start = button('扫码登录', () => void authorize(), 'primary');
+      methods.append(start);
+      box.append(methods, frame, status);
+
+      function showLoggedIn() {
+        if (!active()) return;
+        qqLogged = true;
+        renderView();
+      }
+
+      async function waitForAuthorization(image) {
+        qr.src = image;
+        frame.hidden = false;
+        status.textContent = '用 QQ 音乐 App 的「扫一扫」授权。同一台手机可截图，再从扫一扫里选相册。';
+        while (active()) {
+          const { state } = await api('qq/qr/check');
+          if (!active()) return;
+          if (state === 'DONE') {
+            showLoggedIn();
+            return;
+          }
+          if (state === 'REFUSE' || state === 'TIMEOUT') {
+            status.textContent = state === 'REFUSE' ? '已取消授权' : '二维码已过期，可重新获取';
+            frame.hidden = true;
+            return;
+          }
+          if (state === 'CONF') status.textContent = '已扫码，等待授权完成…';
+          await new Promise(resolve => setTimeout(resolve, 2000));
+        }
+      }
+
+      async function authorize() {
+        start.disabled = true;
         status.textContent = '正在生成二维码…';
         frame.hidden = true;
         try {
-          const { image } = await api('qq/qr/start', { channel });
-          if (!active()) return;
-          qr.src = image;
-          frame.hidden = false;
-          status.textContent = '请用' + app + '的「扫一扫」授权。同一台手机可截图后，从该 App 的扫一扫里选相册。';
-          while (active()) {
-            await new Promise(resolve => setTimeout(resolve, 2400));
-            if (!active()) return;
-            const { state } = await api('qq/qr/check');
-            if (!active()) return;
-            if (state === 'DONE') {
-              qqLogged = true;
-              renderView();
-              return;
-            }
-            if (state === 'REFUSE' || state === 'TIMEOUT') {
-              status.textContent = state === 'REFUSE' ? '已取消授权' : '二维码已过期，可重新获取';
-              frame.hidden = true;
-              break;
-            }
-            if (state === 'CONF') status.textContent = '已扫码，请在手机上确认授权。';
-          }
+          const { image } = await api('qq/qr/start', { channel: 'mobile' });
+          if (active()) await waitForAuthorization(image);
         } catch (error) {
-          if (active()) status.textContent = error.message;
-        } finally {
-          for (const b of methods.querySelectorAll('button')) b.disabled = false;
-        }
-      };
-      methods.append(
-        button('QQ 音乐 App 扫码', () => start('mobile'), 'primary'),
-        button('手机 QQ 扫码', () => start('qq'), 'now-switch'),
-        button('微信扫码', () => start('wx'), 'now-switch'),
-      );
-      box.append(methods, frame, status);
+          if (active()) { frame.hidden = true; status.textContent = error.message; }
+        } finally { start.disabled = false; }
+      }
+
+      start.disabled = true;
+      void api('qq/status').then(async state => {
+        if (!active()) return;
+        if (state.loggedIn) showLoggedIn();
+        else if (state.image) await waitForAuthorization(state.image);
+      }).catch(error => {
+        if (active()) { frame.hidden = true; status.textContent = error.message; }
+      }).finally(() => { start.disabled = false; });
       return;
     }
 
@@ -5512,5 +5523,5 @@
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
   void loadPreferences().catch(() => {});
-  console.info('[桃桃 · 余音] v0.2.21 已加载');
+  console.info('[桃桃 · 余音] v0.2.22 已加载');
 })();
