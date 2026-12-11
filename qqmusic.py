@@ -31,6 +31,22 @@ def qr_result(result):
     return reply
 
 
+async def mobile_login(client):
+    qr = await client.login.get_qrcode(QRLoginType.MOBILE)
+    deadline = asyncio.get_running_loop().time() + 140
+    async with aclosing(client.login.checking_mobile_qrcode(qr, deadline=deadline)) as events:
+        async for result in events:
+            state = result.event.name
+            if state == "SCAN":
+                image = base64.b64encode(qr.data).decode()
+                print(json.dumps({"progress": "READY", "image": f"data:image/png;base64,{image}"}), flush=True)
+            elif state == "CONF":
+                print(json.dumps({"progress": "CONF"}), flush=True)
+            elif state in {"DONE", "REFUSE", "TIMEOUT"}:
+                return qr_result(result)
+    return {"state": "TIMEOUT"}
+
+
 async def play(client, mid):
     details = await client.song.query_song([SongQueryInfo(mid=mid)])
     song = next((song for song in details.tracks if song.mid == mid), None)
@@ -57,20 +73,15 @@ async def run(request):
     operation = request["operation"]
     credential = Credential.model_validate(request["credential"]) if request.get("credential") else Credential()
     async with Client(credential=credential) as client:
+        if operation == "qr-mobile":
+            return await mobile_login(client)
         if operation == "qr-start":
             qr = await client.login.get_qrcode(QRLoginType(request["channel"]))
             mime = "image/jpeg" if qr.mimetype in {"image/jpeg", "image/jpg"} else "image/png"
             return {"image": f"data:{mime};base64," + base64.b64encode(qr.data).decode(), "key": qr.identifier}
         if operation == "qr-check":
             qr = QR(b"", QRLoginType(request["channel"]), "image/png", request["key"])
-            if qr.qr_type != QRLoginType.MOBILE:
-                return qr_result(await client.login.check_qrcode(qr))
-            deadline = asyncio.get_running_loop().time() + 140
-            async with aclosing(client.login.checking_mobile_qrcode(qr, deadline=deadline)) as events:
-                async for result in events:
-                    if result.event.name in {"DONE", "REFUSE", "TIMEOUT"}:
-                        return qr_result(result)
-            return {"state": "TIMEOUT"}
+            return qr_result(await client.login.check_qrcode(qr))
         if not credential.is_valid() or (credential.key_expires_in and credential.is_expired()):
             return {"error": "请重新扫码登录 QQ 音乐", "status": 401}
         if operation == "search":

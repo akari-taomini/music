@@ -4669,19 +4669,24 @@
             showLoggedIn();
             return;
           }
-          if (state === 'REFUSE' || state === 'TIMEOUT') {
-            status.textContent = state === 'REFUSE' ? '已取消授权' : '二维码已过期，可重新获取';
+          const endMessage = {
+            REFUSE: '已取消授权',
+            TIMEOUT: '余音未收到扫码通知，二维码已过期',
+            AUTH_TIMEOUT: '余音收到扫码通知，但等到超时仍没拿到 QQ 音乐凭证',
+          }[state];
+          if (endMessage) {
+            status.textContent = endMessage;
             frame.hidden = true;
             return;
           }
-          if (state === 'CONF') status.textContent = '已扫码，等待授权完成…';
+          if (state === 'CONF') status.textContent = '余音已收到扫码通知，正在等 QQ 音乐返回授权凭证…';
           await new Promise(resolve => setTimeout(resolve, 2000));
         }
       }
 
       async function authorize() {
         start.disabled = true;
-        status.textContent = '正在生成二维码…';
+        status.textContent = '正在连接 QQ 音乐授权服务…';
         frame.hidden = true;
         try {
           const { image } = await api('qq/qr/start', { channel: 'mobile' });
@@ -5523,5 +5528,5 @@
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
   void loadPreferences().catch(() => {});
-  console.info('[桃桃 · 余音] v0.2.22 已加载');
+  console.info('[桃桃 · 余音] v0.2.23 已加载');
 })();
