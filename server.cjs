@@ -1,5 +1,6 @@
 'use strict';
 const fs = require('node:fs/promises');
+const { spawn } = require('node:child_process');
 const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
@@ -162,15 +163,24 @@ const audioTypes = new Map([
   ['ogg', 'audio/ogg'], ['wav', 'audio/wav'],
 ]);
 
-async function fetchAudio(source, headers, signal) {
-  let url = audioUrl(source);
+function qqAudioUrl(value, base) {
+  let url;
+  try { url = new URL(value, base); } catch { throw fail('QQ 音乐返回了无效的音频地址', 502); }
+  if (url.protocol !== 'https:' || url.username || url.password || url.port ||
+      !/^([a-z0-9-]+\.)+(qqmusic\.qq\.com|music\.tc\.qq\.com)$/.test(url.hostname)) {
+    throw fail('QQ 音乐没有返回受支持的 HTTPS 音频节点', 502);
+  }
+  return url;
+}
+async function fetchAudio(source, headers, signal, validateUrl = audioUrl) {
+  let url = validateUrl(source);
   for (let hop = 0; hop < 4; hop++) {
     const response = await fetch(url, { headers, signal, redirect: 'manual' });
     if (![301, 302, 303, 307, 308].includes(response.status)) return { response, url };
     await response.body?.cancel();
     const location = response.headers.get('location');
     if (!location) break;
-    const next = audioUrl(location, url);
+    const next = validateUrl(location, url);
     if (url.protocol === 'https:' && next.protocol === 'http:') {
       throw fail('网易云音频 CDN 重定向到了非加密地址', 502);
     }
@@ -179,7 +189,8 @@ async function fetchAudio(source, headers, signal) {
   throw fail('网易云音频 CDN 重定向异常', 502);
 }
 
-async function streamAudio(req, res) {
+async function streamAudio(req, res, qq = false) {
+  const provider = qq ? 'QQ 音乐' : '网易云';
   res.set('Cache-Control', 'private, no-store');
   res.set('Cross-Origin-Resource-Policy', 'same-origin');
   const controller = new AbortController();
@@ -188,27 +199,28 @@ async function streamAudio(req, res) {
   let response;
   try {
     const state = await session(req);
-    requireLogin(state);
-    const ticket = state.audio.get(req.params.ticket);
+    if (qq) requireQQ(state);
+    else requireLogin(state);
+    const ticket = (qq ? state.qqAudio : state.audio).get(req.params.ticket);
     if (!ticket || Date.now() >= ticket.expires) throw fail('播放地址已过期，请重新点播', 404);
     if (ticket.refusal) throw fail(ticket.refusal, 403);
 
     const range = req.get('range');
     if (range && !/^bytes=(?:\d{1,15}-\d{0,15}|-\d{1,15})$/.test(range)) throw fail('无效的音频范围', 416);
     const headers = {
-      Referer: 'https://music.163.com/',
+      Referer: qq ? 'https://y.qq.com/' : 'https://music.163.com/',
       'Accept-Encoding': 'identity',
       ...(range ? { Range: range } : {}),
     };
     const timer = setTimeout(onClose, 15000);
     let finalUrl;
     try {
-      ({ response, url: finalUrl } = await fetchAudio(ticket.source, headers, controller.signal));
+      ({ response, url: finalUrl } = await fetchAudio(ticket.source, headers, controller.signal, qq ? qqAudioUrl : audioUrl));
     } finally {
       clearTimeout(timer);
     }
     if (response.status === 403) {
-      ticket.refusal = '网易云音频 CDN 拒绝播放（HTTP 403 · ' + finalUrl.protocol.slice(0, -1).toUpperCase() +
+      ticket.refusal = provider + '音频 CDN 拒绝播放（HTTP 403 · ' + finalUrl.protocol.slice(0, -1).toUpperCase() +
         ' · ' + finalUrl.hostname + '）';
       throw fail(ticket.refusal, 403);
     }
@@ -217,17 +229,17 @@ async function streamAudio(req, res) {
       if (size) res.set('Content-Range', size);
       throw fail('音频范围超出歌曲长度', 416);
     }
-    if (![200, 206].includes(response.status) || !response.body) throw fail('网易云音频 CDN 返回 HTTP ' + response.status, 502);
+    if (![200, 206].includes(response.status) || !response.body) throw fail(provider + '音频 CDN 返回 HTTP ' + response.status, 502);
     const contentType = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
     const encoding = response.headers.get('content-encoding');
     const genericType = ['', 'application/octet-stream', 'binary/octet-stream', 'video/mp4'].includes(contentType);
     const mime = genericType ? audioTypes.get(ticket.type) : contentType;
     if (!mime?.startsWith('audio/') || (encoding && encoding.toLowerCase() !== 'identity')) {
-      throw fail('网易云 CDN 返回了无法播放的音频格式', 502);
+      throw fail(provider + ' CDN 返回了无法播放的音频格式', 502);
     }
     const contentRange = response.headers.get('content-range');
     if (response.status === 206 && !/^bytes \d+-\d+\/(?:\d+|\*)$/.test(contentRange || '')) {
-      throw fail('网易云 CDN 返回了无效的音频范围', 502);
+      throw fail(provider + ' CDN 返回了无效的音频范围', 502);
     }
     if (req.method === 'GET' && ticket.trackListening && !ticket.streamStartedAt) {
       ticket.streamStartedAt = Date.now();
@@ -247,7 +259,7 @@ async function streamAudio(req, res) {
   } catch (error) {
     if (!res.destroyed && !res.headersSent) {
       res.status(error.status || 502).json({
-        error: error.status ? error.message : controller.signal.aborted ? '连接网易云音频 CDN 超时' : 'Termux 无法连接网易云音频 CDN',
+        error: error.status ? error.message : controller.signal.aborted ? '连接' + provider + '音频 CDN 超时' : 'Termux 无法连接' + provider + '音频 CDN',
       });
     }
   } finally {
@@ -315,7 +327,12 @@ async function session(req) {
   if (!states.has(key)) {
     const state = { file: path.join(store, key + '.json'), settingsFile: path.join(store, key + '.settings.json'), settingsWrite: Promise.resolve(), audio: new Map(), playlists: new Map(), playlistCache: path.join(store, key + '.playlists'), playlistWrites: Promise.resolve(), cookie: '', qr: null, lastQr: 0, lastPoll: 0, busy: false, profile: null, profileAt: 0, profileRequest: null };
     states.set(key, state);
-    state.ready = fs.readFile(state.file, 'utf8').then(x => { state.cookie = cookieString(JSON.parse(x).cookie); }).catch(() => {});
+    state.qqFile = path.join(store, key + '.qq.json');
+    state.qqAudio = new Map();
+    state.ready = Promise.all([
+      fs.readFile(state.file, 'utf8').then(x => { state.cookie = cookieString(JSON.parse(x).cookie); }).catch(() => {}),
+      fs.readFile(state.qqFile, 'utf8').then(x => { state.qqCredential = JSON.parse(x); }).catch(() => {}),
+    ]);
   }
   const state = states.get(key);
   await state.ready;
@@ -509,6 +526,45 @@ function playlistPage(state, playlistId, cookie, options) {
   return task;
 }
 
+const qqPython = path.join(store, 'qq-venv', 'bin', 'python');
+
+function requireQQ(state) {
+  if (!state.qqCredential?.musickey) throw fail('请先扫码登录 QQ 音乐', 401);
+  return state.qqCredential;
+}
+
+function qqRequest(operation, input = {}) {
+  return new Promise((resolve, reject) => {
+    const process = spawn(qqPython, [path.join(__dirname, 'qqmusic.py')], {
+      stdio: ['pipe', 'pipe', 'ignore'],
+      timeout: 25000,
+      killSignal: 'SIGKILL',
+    });
+    let output = '';
+    process.stdin.on('error', () => {});
+    process.stdout.setEncoding('utf8');
+    process.stdout.on('data', chunk => {
+      output += chunk;
+      if (output.length > 1024 * 1024) process.kill('SIGKILL');
+    });
+    process.once('error', () => reject(fail('QQ 音乐依赖未安装，请按仓库说明安装', 503)));
+    process.once('close', (status, signal) => {
+      if (status !== 0) {
+        reject(fail(signal ? 'QQ 音乐请求超时' : 'QQ 音乐依赖不可用，请按仓库说明重新安装', signal ? 504 : 503));
+        return;
+      }
+      try {
+        const reply = JSON.parse(output);
+        if (reply.error) reject(fail(reply.error, reply.status || 502));
+        else resolve(reply);
+      } catch {
+        reject(fail('QQ 音乐返回了无法读取的数据', 502));
+      }
+    });
+    process.stdin.end(JSON.stringify({ operation, ...input }));
+  });
+}
+
 async function init(router) {
   const imported = await import('@neteasecloudmusicapienhanced/api');
   api = { ...(imported.default || {}), ...imported };
@@ -520,6 +576,68 @@ async function init(router) {
       res.json(result);
     } catch (e) { res.status(Number.isInteger(e.status) && e.status >= 400 && e.status < 600 ? e.status : 500).json({ error: e.status ? e.message : '本地音乐服务发生错误' }); }
   });
+  route('qq/status', s => ({ loggedIn: Boolean(s.qqCredential?.musickey) }));
+  route('qq/qr/start', async (s, b) => {
+    if (s.qqBusy || Date.now() - (s.qqLastStart || 0) < 4000) throw fail('请勿频繁生成 QQ 音乐二维码', 429);
+    const channel = b.channel === 'wx' ? 'wx' : 'qq';
+    s.qqLastStart = Date.now();
+    s.qqBusy = true;
+    try {
+      const result = await qqRequest('qr-start', { channel });
+      if (!result.key || !/^data:image\/(?:png|jpeg);base64,/.test(result.image)) throw fail('QQ 音乐未返回二维码', 502);
+      s.qqQr = { channel, key: result.key, until: Date.now() + 150000 };
+      return { image: result.image };
+    } finally { s.qqBusy = false; }
+  });
+  route('qq/qr/check', async s => {
+    const qr = s.qqQr;
+    if (!qr || Date.now() >= qr.until) return { state: 'TIMEOUT' };
+    if (s.qqBusy) return { state: 'SCAN' };
+    s.qqBusy = true;
+    try {
+      const result = await qqRequest('qr-check', qr);
+      if (s.qqQr !== qr) return { state: 'TIMEOUT' };
+      if (result.state === 'DONE' && result.credential?.musickey) {
+        await writeJson(s.qqFile, result.credential);
+        s.qqCredential = result.credential;
+        s.qqAudio.clear();
+        s.qqQr = null;
+        return { state: 'DONE' };
+      }
+      return { state: result.state === 'DONE' ? 'REFUSE' : result.state };
+    } finally { s.qqBusy = false; }
+  });
+  route('qq/logout', async s => {
+    if (s.qqBusy) throw fail('QQ 音乐正在授权，请稍后再退出', 409);
+    s.qqQr = null;
+    s.qqCredential = null;
+    s.qqAudio.clear();
+    await fs.rm(s.qqFile, { force: true });
+    return { ok: true };
+  });
+  route('qq/search', (s, b) => {
+    const query = typeof b.query === 'string' ? b.query.trim().slice(0, 120) : '';
+    if (!query) throw fail('请输入歌名或歌手');
+    return qqRequest('search', { query, credential: requireQQ(s) });
+  });
+  route('qq/playlists', s => qqRequest('playlists', { credential: requireQQ(s) }));
+  route('qq/playlist', (s, b) => qqRequest('playlist', {
+    id: id(b.id), dirid: number(b.dirid, 0, 1000000000),
+    page: Math.max(1, number(b.page, 1, 2000)), credential: requireQQ(s),
+  }));
+  route('qq/play', async (s, b) => {
+    if (typeof b.id !== 'string' || !/^[a-zA-Z0-9]{8,32}$/.test(b.id)) throw fail('无效的 QQ 音乐歌曲 ID');
+    const credential = requireQQ(s);
+    const result = await qqRequest('play', { mid: b.id, credential });
+    if (s.qqCredential !== credential) throw fail('QQ 音乐登录状态已改变', 401);
+    const ticket = crypto.randomBytes(24).toString('hex');
+    const source = qqAudioUrl(result.source).href;
+    for (const [key, item] of s.qqAudio) if (item.expires <= Date.now()) s.qqAudio.delete(key);
+    if (s.qqAudio.size >= 32) s.qqAudio.delete(s.qqAudio.keys().next().value);
+    s.qqAudio.set(ticket, { source, type: 'mp3', expires: Date.now() + (number(result.expires, 900, 3600) || 900) * 1000 });
+    return { url: '/api/plugins/' + info.id + '/qq/audio/' + ticket };
+  });
+  router.get('/qq/audio/:ticket', (req, res) => streamAudio(req, res, true));
   route('settings', async s => ({ settings: await readSettings(s) }));
   route('settings/save', async (s, b) => {
     if (!b.patch || typeof b.patch !== 'object' || Array.isArray(b.patch)) throw fail('无效的播放器设置');
@@ -613,7 +731,7 @@ async function init(router) {
       ...(syncListening === true ? { listenId: ticket } : {}),
     };
   });
-  router.get('/audio/:ticket', streamAudio);
+  router.get('/audio/:ticket', (req, res) => streamAudio(req, res));
   route('listening', async (s, b) => {
     const cookie = requireLogin(s);
     const settings = await readSettings(s);

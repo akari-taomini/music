@@ -1048,6 +1048,8 @@
     .panel[data-page="now"] .astro-lunar { opacity: 0.22; }
     .panel[data-page="lyrics"] .art-layer { opacity: 0.34; }
     .panel.custom-wallpaper .art-layer { opacity: 0.22; }
+    .qq-view { display: grid; gap: 12px; margin-top: 10px; }
+    .qq-view .now-actions { flex-wrap: wrap; }
     .panel[data-page="official"] .art-backdrop { opacity: 0; }
 
     /* ========== Editorial Masthead Header ========== */
@@ -3901,8 +3903,8 @@
       console.warn('[余音] 原生弹窗不可用，使用固定面板', e);
     }
     try {
-      if (profile) { render(); }
-      else { renderLogin(); void refreshAccount(); }
+      render();
+      if (!profile && tab !== 'qq' && current?.source !== 'qq') void refreshAccount();
     } catch (e) {
       body.textContent = '播放器界面初始化失败：' + e.message;
       console.error('[余音]', e);
@@ -3942,6 +3944,7 @@
       render();
     } catch (e) {
       if (dead || !opened) return;
+      if (tab === 'qq') return;
       renderLogin(e.message);
       message(e.message, true);
     }
@@ -4024,12 +4027,12 @@
       }
     }, 'primary');
 
-    box.append(start, frame, status, node('p', 'small', '同一台手机可截图二维码，在网易云扫一扫中从相册识别；若不支持，请使用另一块屏幕扫码。'));
+    box.append(start, button('使用 QQ 音乐', () => switchTab('qq'), 'now-switch'), frame, status, node('p', 'small', '同一台手机可截图二维码，在网易云扫一扫中从相册识别；若不支持，请使用另一块屏幕扫码。'));
     body.append(box);
   }
 
   function render() {
-    if (!profile) { renderLogin(); return; }
+    if (!profile) { renderView(); return; }
     $('.account').textContent = profile.name;
     $('.nav').hidden = false;
     $('.player').hidden = false;
@@ -4059,7 +4062,7 @@
       renderView();
       return;
     }
-    switchTab(tab === 'lyrics' ? 'now' : returnTab);
+    switchTab(tab === 'lyrics' ? 'now' : current?.source === 'qq' && ['now', 'queue'].includes(tab) ? 'qq' : returnTab);
   });
   listen($('.playing-info'), 'click', () => switchTab('now'));
   listen($('.playing-info'), 'keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); switchTab('now'); } });
@@ -4074,7 +4077,8 @@
     queue: ['LIST*', '播放队列'],
     now: ['NOW*', '正在播放'],
     lyrics: ['TEXT*', '词页'],
-    settings: ['PREF*', '外观与设置']
+    settings: ['PREF*', '外观与设置'],
+    qq: ['QQ', 'QQ 音乐']
   };
 
   let officialFrame = null;
@@ -4097,15 +4101,19 @@
   });
 
   function renderView() {
-    if (!profile) return;
+    if (!profile && tab !== 'qq' && !(current?.source === 'qq' && ['now', 'queue', 'lyrics'].includes(tab))) {
+      renderLogin();
+      return;
+    }
     const official = Boolean(officialFrame);
     const back = $('.back');
     const backLabel = official ? '停止网页播放并返回' : '返回';
     back.setAttribute('aria-label', backLabel);
     back.title = backLabel;
     body.hidden = official;
-    $('.nav').hidden = official;
-    $('.player').hidden = official;
+    $('.nav').hidden = official || !profile;
+    $('.player').hidden = official || (!profile && current?.source !== 'qq');
+    $('.account').textContent = tab === 'qq' ? (qqLogged ? '已登录 QQ 音乐' : '') : (profile?.name || 'QQ 音乐');
     if (official) {
       panel.dataset.page = 'official';
       $('.settings-entry').hidden = true;
@@ -4115,7 +4123,7 @@
       return;
     }
     panel.dataset.page = tab;
-    $('.settings-entry').hidden = tab === 'settings' || tab === 'now' || tab === 'lyrics';
+    $('.settings-entry').hidden = !profile || tab === 'settings' || tab === 'now' || tab === 'lyrics' || tab === 'qq';
     $('.back').hidden = ['home', 'search'].includes(tab) || (tab === 'lists' && !selected);
     const [vol, title] = TAB_META[tab] || ['VOL.01', '余音'];
     $('.head-vol').textContent = vol;
@@ -4132,6 +4140,7 @@
     }
     else if (tab === 'lyrics') renderLyrics();
     else if (tab === 'settings') renderSettings();
+    else if (tab === 'qq') renderQQ();
   }
 
   function openList(p) {
@@ -4571,7 +4580,7 @@
   }
 
   function trackRow(t, collection, i) {
-    const isCur = current?.id === t.id;
+    const isCur = current?.id === t.id && current?.source === t.source;
     const b = node('button', 'item' + (isCur ? ' current' : ''));
     b.type = 'button';
     const idx = node('span', 'item-idx');
@@ -4614,7 +4623,135 @@
 
   const SEARCH_MOODS = ['City Pop', '纯音乐', 'J-Rock', '爵士', '后摇', '电影原声', '古典钢琴', '民谣', '夜雨'];
 
+  let qqLogged = null;
+
+  function renderQQ() {
+    const box = node('div', 'qq-view');
+    body.append(box);
+    const active = () => opened && !dead && box.isConnected;
+    const status = node('p', 'small');
+    if (qqLogged === null) {
+      status.textContent = '正在读取 QQ 音乐登录状态…';
+      box.append(status);
+      void api('qq/status').then(result => {
+        if (!active()) return;
+        qqLogged = result.loggedIn;
+        renderView();
+      }).catch(error => { status.textContent = error.message; });
+      return;
+    }
+
+    if (!qqLogged) {
+      const frame = node('div', 'qr-frame');
+      const qr = node('img');
+      qr.alt = 'QQ 音乐授权二维码';
+      frame.hidden = true;
+      frame.append(qr);
+      const methods = node('div', 'now-actions');
+      const start = async channel => {
+        for (const b of methods.querySelectorAll('button')) b.disabled = true;
+        status.textContent = '正在生成二维码…';
+        frame.hidden = true;
+        try {
+          const { image } = await api('qq/qr/start', { channel });
+          if (!active()) return;
+          qr.src = image;
+          frame.hidden = false;
+          status.textContent = '请用对应的手机 App 扫码确认，也可以截图后从扫一扫的相册选取。';
+          while (active()) {
+            await new Promise(resolve => setTimeout(resolve, 2400));
+            if (!active()) return;
+            const { state } = await api('qq/qr/check');
+            if (!active()) return;
+            if (state === 'DONE') {
+              qqLogged = true;
+              renderView();
+              return;
+            }
+            if (state === 'REFUSE' || state === 'TIMEOUT') {
+              status.textContent = state === 'REFUSE' ? '已取消授权' : '二维码已过期，可重新获取';
+              frame.hidden = true;
+              break;
+            }
+            if (state === 'CONF') status.textContent = '已扫码，请在手机上确认授权。';
+          }
+        } catch (error) {
+          if (active()) status.textContent = error.message;
+        } finally {
+          for (const b of methods.querySelectorAll('button')) b.disabled = false;
+        }
+      };
+      methods.append(button('QQ 扫码', () => start('qq'), 'primary'), button('微信扫码', () => start('wx'), 'now-switch'));
+      box.append(methods, frame, status);
+      return;
+    }
+
+    const form = node('form', 'search');
+    const input = node('input');
+    input.placeholder = '搜索 QQ 音乐歌曲';
+    input.required = true;
+    input.maxLength = 120;
+    const submit = node('button', 'primary', '搜索');
+    submit.type = 'submit';
+    form.append(input, submit);
+    const results = node('div');
+    let action = 0;
+    async function load(route, args, display) {
+      const request = ++action;
+      results.replaceChildren();
+      status.textContent = '正在读取…';
+      try {
+        const reply = await api('qq/' + route, args);
+        if (!active() || request !== action) return;
+        status.textContent = '';
+        display(reply);
+      } catch (error) {
+        if (active() && request === action) status.textContent = error.message;
+      }
+    }
+    function showList(list, page) {
+      void load('playlist', { id: list.id, dirid: list.dirid, page }, ({ tracks, more }) => {
+        results.append(node('h3', '', list.name));
+        renderTracks(results, tracks);
+        const paging = node('div', 'now-actions');
+        if (page > 1) paging.append(button('上一页', () => showList(list, page - 1), 'now-switch'));
+        if (more) paging.append(button('下一页', () => showList(list, page + 1), 'now-switch'));
+        results.append(paging);
+      });
+    }
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      void load('search', { query: input.value.trim() }, ({ tracks }) => renderTracks(results, tracks));
+    });
+    const actions = node('div', 'now-actions');
+    actions.append(button('我的自建歌单', () => {
+      void load('playlists', {}, ({ playlists }) => {
+        if (!playlists.length) results.append(node('p', 'small', '暂无歌单'));
+        for (const list of playlists) {
+          results.append(button(list.name + ' · ' + list.count + ' 首', () => showList(list, 1), 'item'));
+        }
+      });
+    }, 'now-switch'), button('退出 QQ 音乐', () => {
+      void load('logout', {}, () => {
+        qqLogged = false;
+        if (current?.source === 'qq') {
+          playRev++;
+          audio.pause();
+          audio.removeAttribute('src');
+          audio.load();
+          current = null;
+          queue = [];
+          lyrics = [];
+          paintPlayer();
+        }
+        renderView();
+      });
+    }, 'now-switch'));
+    box.append(form, actions, status, results);
+  }
+
   function renderSearch() {
+    body.append(button('切换到 QQ 音乐', () => switchTab('qq'), 'now-switch'));
     const f = node('form', 'search');
     const ic = node('span', 'search-ic');
     ic.innerHTML = ICONS.search;
@@ -5157,7 +5294,7 @@
     paintPlayer();
     let detail = '音频加载失败，请点击播放重试';
     let cdnRefused = false;
-    if (source?.startsWith('/api/plugins/taomini-music/audio/')) {
+    if (/^\/api\/plugins\/taomini-music\/(?:qq\/)?audio\//.test(source || '')) {
       try {
         const res = await fetch(source, {
           headers: { Range: 'bytes=0-0' },
@@ -5203,7 +5340,7 @@
     }
     message('正在获取播放地址…');
     try {
-      const d = await api('play', { id: current.id });
+      const d = await api(current.source === 'qq' ? 'qq/play' : 'play', { id: current.id });
       if (rev !== playRev || dead) return;
       listenId = d.listenId || null;
       audio.src = d.url;
@@ -5225,7 +5362,7 @@
     } finally {
       if (startingAudio === rev) startingAudio = 0;
     }
-    if (rev !== playRev || dead) return;
+    if (rev !== playRev || dead || current.source === 'qq') return;
     try {
       const d = await api('lyric', { id: current.id });
       if (rev !== playRev || dead) return;
@@ -5289,7 +5426,9 @@
     if (audio.getAttribute('src') && startingAudio !== playRev) void reportMediaError(playRev);
   });
   listen(audio, 'loadedmetadata', () => {
-    if (current?.duration > 60000 && Number.isFinite(audio.duration) && audio.duration * 1000 < current.duration - 15000) {
+    const qq = current?.source === 'qq';
+    if (current?.duration > (qq ? 0 : 60000) &&
+        Number.isFinite(audio.duration) && audio.duration * 1000 < current.duration - (qq ? 6000 : 15000)) {
       listenId = null;
       audio.pause();
       audio.removeAttribute('src');
@@ -5368,5 +5507,5 @@
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
   void loadPreferences().catch(() => {});
-  console.info('[桃桃 · 余音] v0.2.19 已加载');
+  console.info('[桃桃 · 余音] v0.2.20 已加载');
 })();
