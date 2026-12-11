@@ -6,6 +6,7 @@ const os = require('node:os');
 const crypto = require('node:crypto');
 const { Readable } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
+const syncFrontend = require('./sync-frontend.cjs');
 const { weapi } = require('@neteasecloudmusicapienhanced/api/util/crypto.js');
 const store = path.join(os.homedir(), '.taomini-music');
 const states = new Map();
@@ -568,6 +569,7 @@ async function qqRequest(operation, input = {}) {
 }
 
 async function init(router) {
+  await syncFrontend(__dirname, globalThis.DATA_ROOT, store);
   const imported = await import('@neteasecloudmusicapienhanced/api');
   api = { ...(imported.default || {}), ...imported };
   const route = (name, handler) => router.post('/' + name, async (req, res) => {
