@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const KEY = '__taominiMusic';
-  const version = '0.2.28';
+  const version = '0.2.29';
   const source = new URL(import.meta.url);
   const onlineUpdate = source.searchParams.get('taominiUpdate');
   if (onlineUpdate && (source.searchParams.get('expected') !== version || !window[KEY]?.canReplace?.())) return;
@@ -5652,7 +5652,15 @@
     try {
       const qq = current.source === 'qq';
       const args = { id: current.id, mediaMid: current.mediaMid };
-      let d = await api(qq ? 'qq/play' : 'play', args);
+      let d;
+      try {
+        d = await api(qq ? 'qq/play' : 'play', args);
+      } catch (error) {
+        if (!qq || !error.message.includes('未提供该账号可播的标准音质整曲')) throw error;
+        const status = await api('qq/status');
+        if (!status.playbackApi) throw new Error('余音后端仍是旧版，请在 Termux 更新后端并重启酒馆。');
+        throw new Error('QQ 音乐网页取歌未成功，备用程序仍是旧版。请检查后端的 qqmusic.py。');
+      }
       if (rev !== playRev || dead) return;
       listenId = d.listenId || null;
       let candidates = [d.url, ...(d.alternatives || [])];

@@ -68,13 +68,17 @@ enableServerPlugins: true
 
 ### 更新已安装的插件
 
-从旧版首次升级到 0.2.26 时，开启了酒馆服务端插件自动更新的用户只需重启酒馆，再刷新网页。若启动时拉取失败，可停止酒馆后执行 `git -C ~/SillyTavern/plugins/taomini-music pull --ff-only`，再正常启动。
+从旧版升级时，若管理扩展只更新了前端，可停止酒馆后执行以下命令，再正常启动并刷新网页。该命令允许余音独立更新，不改变其他插件的设置。
+
+```bash
+git -C ~/SillyTavern/plugins/taomini-music pull --ff-only origin main && mkdir -p ~/.taomini-music && touch ~/.taomini-music/auto-update
+```
 
 ### 进入酒馆自动更新
 
-默认用户或管理员每次打开或刷新酒馆网页时，余音会在后台检查一次 GitHub 主分支。普通前后端更新会直接加载，保留登录、播放会话和聊天页面。若余音已经打开或已选歌，前端留到下次加载网页时切换。切回已打开的标签页不会重复检查。网络故障时保留当前版本。
+启动酒馆后，以及默认用户或管理员每次打开或刷新酒馆网页时，余音会在后台检查一次 GitHub 主分支。普通前后端更新会直接加载，保留登录、播放会话和聊天页面。若余音已经打开或已选歌，前端留到下次加载网页时切换。切回已打开的标签页不会重复检查。网络故障时保留当前版本。
 
-更新程序自身或依赖变动需要重启，新增依赖按该版说明安装。启动时的前端同步仍然保留。关闭酒馆的 `enableServerPluginsAutoUpdate` 会一并关闭网页进入时的在线更新。
+更新程序自身或依赖变动需要重启，新增依赖按该版说明安装。启动时的前端同步仍然保留。默认跟随酒馆的 `enableServerPluginsAutoUpdate`。创建 `~/.taomini-music/auto-update` 可为余音单独开启，删除该文件后恢复跟随。
 
 同步仅处理来源为本仓库、处在 `main` 分支且没有本地改动的 Git 安装。要关闭余音的网页在线更新和启动时前端同步，可执行 `touch "$HOME/.taomini-music/disable-frontend-sync"`。若需固定旧版，也可以在两份余音安装目录切到指定提交。若要关闭酒馆对所有服务端插件的更新，把 `enableServerPluginsAutoUpdate` 设为 `false`。
 
@@ -109,4 +113,4 @@ bash "$HOME/SillyTavern/plugins/taomini-music/install-qq-termux.sh"
 
 脚本在专用的 Debian 环境中安装预编译依赖，避免在 Android 上编译 Rust 扩展。启动酒馆时仍用原来的 Termux 命令。已安装的原生 QQ 音乐虚拟环境也可继续使用。Linux 原生安装可用 `python3 -m venv "$HOME/.taomini-music/qq-venv"` 创建环境，再用该环境的 Python 执行 `-m pip install qqmusic-api-python==0.9.0`。
 
-QQ 音乐通过 [QQMusicApi](https://github.com/L-1124/QQMusicApi) 对接，实际播放权限由 QQ 音乐决定。更新前后端后重启酒馆并刷新。网易云部分仍可独立使用。
+余音优先通过 QQ 音乐网页接口申请播放地址，备用播放方式和曲库通过 [QQMusicApi](https://github.com/L-1124/QQMusicApi) 对接，实际播放权限由 QQ 音乐决定。更新前后端后重启酒馆并刷新。网易云部分仍可独立使用。

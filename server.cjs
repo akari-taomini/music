@@ -191,6 +191,48 @@ async function fetchAudio(source, headers, signal, validateUrl = audioUrl) {
   throw fail('网易云音频 CDN 重定向异常', 502);
 }
 
+// Ask the QQ Music web player service directly, without launching PRoot.
+// Credentials are sent only to this fixed API. The CDN gets the signed path alone.
+async function qqWebPlayback(mid, credential) {
+  const uin = String(credential.str_musicid || credential.musicid);
+  const key = credential.musickey;
+  if (!/^\d+$/.test(uin) || typeof key !== 'string' || /[;\s]/.test(key)) return null;
+  let token = 5381;
+  for (const c of key) token = (Math.imul(token, 33) + c.charCodeAt(0)) & 0x7fffffff;
+  const response = await fetch('https://u.y.qq.com/cgi-bin/musicu.fcg', {
+    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(7500),
+    headers: {
+      'Content-Type': 'application/json', Referer: 'https://y.qq.com/', Origin: 'https://y.qq.com',
+      Cookie: 'uin=' + uin + '; qqmusic_uin=' + uin + '; qm_keyst=' + key + '; qqmusic_key=' + key,
+    },
+    body: JSON.stringify({
+      comm: { ct: 24, cv: 4747474, platform: 'yqq.json', format: 'json', uin,
+        g_tk: token, g_tk_new_20200303: token, tmeLoginType: credential.loginType },
+      req_0: { module: 'vkey.GetVkeyServer', method: 'CgiGetVkey', param: {
+        guid: String(crypto.randomInt(1000000000, 10000000000)), uin, songmid: [mid],
+        songtype: [0], loginflag: 1, platform: '20',
+      } },
+    }),
+  });
+  if (!response.ok) { await response.body?.cancel(); return null; }
+  const reply = await response.json();
+  if (reply.code !== 0 || reply.req_0?.code !== 0) return null;
+  const data = reply.req_0.data;
+  const item = data.midurlinfo?.find(x => x.songmid === mid && x.result === 0 && x.purl && !x.ekey);
+  if (!item) return null;
+  const sources = [];
+  const roots = Array.isArray(data.sip) ? data.sip.slice(0, 8) : [];
+  roots.push('https://dl.stream.qqmusic.qq.com/', 'https://isure.stream.qqmusic.qq.com/');
+  for (const root of roots) {
+    try {
+      const url = qqAudioUrl(item.purl, root);
+      const match = url.pathname.match(/\/(?:M500|M800|C400|C600)[a-z0-9]+\.(mp3|m4a)$/i);
+      if (match) sources.push({ url: url.href, type: match[1].toLowerCase() });
+    } catch { /* Ignore unusable nodes. */ }
+  }
+  return sources.length ? { sources, expires: data.expiration, web: true } : null;
+}
+
 async function fetchQQAudio(ticket, headers, signal) {
   let failure;
   for (const source of ticket.sources || [ticket.source]) {
@@ -711,7 +753,7 @@ async function mount(router, sessions) {
   route('qq/status', s => {
     const qr = s.qqQr;
     const pending = qr?.channel === 'mobile' && qr.image && !qr.reply && !qr.error && Date.now() < qr.until;
-    return { loggedIn: Boolean(s.qqCredential?.musickey), ...(pending ? { image: qr.image } : {}) };
+    return { playbackApi: 2, loggedIn: Boolean(s.qqCredential?.musickey), ...(pending ? { image: qr.image } : {}) };
   });
   route('qq/qr/start', async (s, b) => {
     if (s.qqBusy || Date.now() - (s.qqLastStart || 0) < 4000) throw fail('请勿频繁生成 QQ 音乐二维码', 429);
@@ -782,7 +824,9 @@ async function mount(router, sessions) {
     if (typeof b.id !== 'string' || !/^[a-zA-Z0-9]{8,32}$/.test(b.id)) throw fail('无效的 QQ 音乐歌曲 ID');
     const credential = requireQQ(s);
     const mediaMid = typeof b.mediaMid === 'string' && /^[a-zA-Z0-9]{8,32}$/.test(b.mediaMid) ? b.mediaMid : undefined;
-    const result = await qqRequest('play', { mid: b.id, mediaMid, nativeOnly: b.nativeOnly === true, credential }, { timeout: 38000 });
+    const web = b.nativeOnly === true ? null : await qqWebPlayback(b.id, credential).catch(() => null);
+    if (s.qqCredential !== credential) throw fail('QQ 音乐登录状态已改变', 401);
+    const result = web || await qqRequest('play', { mid: b.id, mediaMid, nativeOnly: true, credential }, { timeout: 38000 });
     if (s.qqCredential !== credential) throw fail('QQ 音乐登录状态已改变', 401);
     const ticket = crypto.randomBytes(24).toString('hex');
     const groups = new Map();
@@ -953,20 +997,35 @@ async function init(router) {
   }
 
   let pending;
-  router.post('/update-on-entry', async (req, res) => {
-    res.set('Cache-Control', 'no-store');
-    if (!loaded || !req.user?.profile?.admin) return res.json({});
+  async function checkForUpdate() {
+    if (!loaded) return {};
     try {
-      const { getConfigValue } = await import(require('node:url').pathToFileURL(path.join(tavern, 'src/util.js')).href);
-      if (!getConfigValue('enableServerPluginsAutoUpdate', true, 'boolean')) return res.json({});
+      // A user can opt in for this plugin alone when global updates are off.
+      const optedIn = await fs.access(path.join(store, 'auto-update')).then(() => true, () => false);
+      if (!optedIn) {
+        const { getConfigValue } = await import(require('node:url').pathToFileURL(path.join(tavern, 'src/util.js')).href);
+        if (!getConfigValue('enableServerPluginsAutoUpdate', true, 'boolean')) return {};
+      }
       pending ??= syncFrontend.updateOnEntry(__dirname, globalThis.DATA_ROOT, store, activate)
         .finally(() => { pending = null; });
-      res.json(await pending);
-    } catch {
-      console.warn('[余音] 本次在线更新未完成，继续使用已加载的版本。');
-      res.json({});
+      const result = await pending;
+      if (result.restart) console.info('[余音] 新版已下载，需重启酒馆加载。');
+      else if (result.revision) console.info('[余音] 后端已同步 ' + result.version + ' · ' + result.revision.slice(0, 7));
+      else console.warn('[余音] 跳过后端更新，请检查同步开关、仓库来源、main 分支和本地改动。');
+      return result;
+    } catch (error) {
+      console.warn('[余音] 后端自动更新未完成，保留当前版本。', error.killed ? 'Git 超时' : error.code || 'Git 请求失败');
+      return { failed: true };
     }
+  }
+  router.post('/update-on-entry', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (!req.user?.profile?.admin) return res.json({});
+    res.json(await checkForUpdate());
   });
+  // Do not depend on a particular front-end release or block Tavern startup.
+  console.info('[余音] 当前后端 ' + require('./manifest.json').version + ' · ' + (loaded?.slice(0, 7) || '本地安装'));
+  void checkForUpdate();
   router.use((req, res, next) => active(req, res, next));
   console.log('[桃桃 · 余音] 本地音乐服务已启动');
 }
