@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const KEY = '__taominiMusic';
-  const version = '0.2.27';
+  const version = '0.2.28';
   const source = new URL(import.meta.url);
   const onlineUpdate = source.searchParams.get('taominiUpdate');
   if (onlineUpdate && (source.searchParams.get('expected') !== version || !window[KEY]?.canReplace?.())) return;
@@ -1142,6 +1142,10 @@
     }
     .head .account {
       min-width: 0;
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:5px 7px;
+      background:var(--bg-card);
       max-width: 28%;
       flex: 0 1 auto;
       text-align: right;
@@ -3470,7 +3474,7 @@
       '<header part="header" class="head">',
         '<button class="back icon-btn" hidden aria-label="返回" title="返回">', ICONS.back, '</button>',
         '<div class="head-brand"><span class="head-vol">VOL.01</span><strong>余音 · ECHO</strong></div>',
-        '<span class="account">未登录</span>',
+        '<button type="button" class="account">网易云 ⇄</button>',
         '<button class="theme-toggle icon-btn" aria-label="切换昼夜主题" title="切换昼夜主题">', ICONS.moon, '</button>',
         '<button class="settings-entry icon-btn" hidden aria-label="设置" title="设置">', ICONS.settings, '</button>',
         '<button class="close icon-btn" aria-label="收起" title="收起">', ICONS.close, '</button>',
@@ -3827,7 +3831,14 @@
           if (settings.stageMode === undefined && appearance.stageMode) patch.stageMode = appearance.stageMode;
           if (Object.keys(patch).length) ({ settings } = await api('settings/save', { patch, fillMissing: true }));
         }
-        if (!dead) applyPreferences(settings || {}, true);
+        if (!dead) {
+          if (!providerChosen && settings?.provider === 'qq' && !current) {
+            provider = 'qq';
+            tab = 'qq';
+            if (opened) { message(); renderView(); }
+          }
+          applyPreferences(settings || {}, true);
+        }
       })().catch(error => {
         settingsLoad = null;
         throw error;
@@ -3955,7 +3966,7 @@
     }
     try {
       render();
-      if (!profile && tab !== 'qq' && current?.source !== 'qq') void refreshAccount();
+      if (!profile && provider === 'netease') void refreshAccount();
     } catch (e) {
       body.textContent = '播放器界面初始化失败：' + e.message;
       console.error('[余音]', e);
@@ -3990,12 +4001,12 @@
     message('正在连接本地网易云…');
     try {
       profile = (await api('status')).profile;
-      if (dead || !opened) return;
+      if (dead || !opened || provider === 'qq') return;
       message();
       render();
     } catch (e) {
       if (dead || !opened) return;
-      if (tab === 'qq') return;
+      if (provider === 'qq') return;
       renderLogin(e.message);
       message(e.message, true);
     }
@@ -4015,7 +4026,7 @@
     panel.dataset.page = 'login';
     $('.head-vol').textContent = '[ 00* ]';
     $('.head strong').textContent = '余音 · ECHO';
-    $('.account').textContent = '未登录';
+    providerButton();
     body.replaceChildren();
 
     const box = node('div', 'login');
@@ -4078,17 +4089,40 @@
       }
     }, 'primary');
 
-    box.append(start, button('使用 QQ 音乐', () => switchTab('qq'), 'now-switch'), frame, status, node('p', 'small', '同一台手机可截图二维码，在网易云扫一扫中从相册识别；若不支持，请使用另一块屏幕扫码。'));
+    box.append(start, button('使用 QQ 音乐', () => chooseProvider('qq'), 'now-switch'), frame, status, node('p', 'small', '同一台手机可截图二维码，在网易云扫一扫中从相册识别；若不支持，请使用另一块屏幕扫码。'));
     body.append(box);
   }
 
   function render() {
     if (!profile) { renderView(); return; }
-    $('.account').textContent = profile.name;
+    providerButton();
     $('.nav').hidden = false;
     $('.player').hidden = false;
     renderView();
   }
+
+  let providerChosen = false;
+  let provider = 'netease';
+  let neteasePage = 'home';
+  function chooseProvider(next) {
+    providerChosen = true;
+    cancelQr();
+    if (['home', 'search', 'lists'].includes(tab)) neteasePage = tab;
+    provider = next;
+    void savePreferences({ provider: next });
+    message();
+    switchTab(next === 'qq' ? 'qq' : neteasePage);
+    if (next === 'netease' && !profile) void refreshAccount();
+  }
+  function providerButton() {
+    const el = $('.account');
+    const next = provider === 'qq' ? '网易云' : 'QQ 音乐';
+    el.textContent = (provider === 'qq' ? 'QQ' : '网易云') + ' ⇄';
+    el.title = '切换到' + next;
+    el.setAttribute('aria-label', el.title);
+    el.hidden = Boolean(officialFrame);
+  }
+  listen($('.account'), 'click', () => chooseProvider(provider === 'qq' ? 'netease' : 'qq'));
 
   function switchTab(t) {
     if (['home', 'search', 'lists'].includes(tab)) returnTab = tab;
@@ -4111,6 +4145,7 @@
       renderView();
       return;
     }
+    if (tab === 'qq') { chooseProvider('netease'); return; }
     if (tab === 'lists' && selected) {
       selected = null;
       viewRev++;
@@ -4118,7 +4153,7 @@
       renderView();
       return;
     }
-    switchTab(tab === 'lyrics' ? 'now' : current?.source === 'qq' && ['now', 'queue'].includes(tab) ? 'qq' : returnTab);
+    switchTab(tab === 'lyrics' ? 'now' : provider === 'qq' ? 'qq' : returnTab);
   });
   listen($('.playing-info'), 'click', () => switchTab('now'));
   listen($('.playing-info'), 'keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); switchTab('now'); } });
@@ -4157,7 +4192,7 @@
   });
 
   function renderView() {
-    if (!profile && tab !== 'qq' && !(current?.source === 'qq' && ['now', 'queue', 'lyrics'].includes(tab))) {
+    if (!profile && tab !== 'qq' && !(current && ['now', 'queue', 'lyrics'].includes(tab))) {
       renderLogin();
       return;
     }
@@ -4167,9 +4202,9 @@
     back.setAttribute('aria-label', backLabel);
     back.title = backLabel;
     body.hidden = official;
-    $('.nav').hidden = official || !profile;
-    $('.player').hidden = official || (!profile && current?.source !== 'qq');
-    $('.account').textContent = current?.source === 'qq' && ['now', 'queue', 'lyrics'].includes(tab) ? 'QQ 音乐' : tab === 'qq' ? (qqLogged ? '已登录 QQ 音乐' : '') : (profile?.name || 'QQ 音乐');
+    $('.nav').hidden = official || !profile || provider === 'qq';
+    $('.player').hidden = official || (!profile && !current);
+    providerButton();
     if (official) {
       panel.dataset.page = 'official';
       $('.settings-entry').hidden = true;
@@ -4714,6 +4749,21 @@
 
   let qqLogged = null, qqProfile = null, qqDetail = null, qqSaved = false, qqVinyl = false, qqHistory = [];
 
+  const qqMetadata = new Map();
+  function qqRead(route, args = {}, refresh = false) {
+    const key = JSON.stringify([route, args]);
+    const cached = qqMetadata.get(key);
+    if (!refresh && cached?.until > Date.now()) return cached.request;
+    const entry = { until: Date.now() + 24 * 3600000 };
+    entry.request = api('qq/' + route, { ...args, refresh }).catch(error => {
+      if (qqMetadata.get(key) === entry) qqMetadata.delete(key);
+      throw error;
+    });
+    if (qqMetadata.size >= 100) qqMetadata.delete(qqMetadata.keys().next().value);
+    qqMetadata.set(key, entry);
+    return entry.request;
+  }
+
   function resumeQQLogin() {
     if (document.hidden || dead || !opened || tab !== 'qq' || qqLogged) return;
     const revision = viewRev;
@@ -4833,11 +4883,11 @@
       body.scrollTop = 0;
       return ++action;
     }
-    async function load(route, args, display) {
+    async function load(route, args, display, refresh = false) {
       const request = clear();
       status.textContent = '正在读取…';
       try {
-        const reply = await api('qq/' + route, args);
+        const reply = await (route === 'search' ? api('qq/search', args) : qqRead(route, args, refresh));
         if (!active() || request !== action) return;
         status.textContent = '';
         display(reply);
@@ -4876,15 +4926,16 @@
       qqDetail = { title, songs, page, more, list };
       const head = node('div', 'qq-name');
       head.append(node('strong', '', title));
+      if (list || title === '我喜欢') head.append(button('刷新', () => openTracks(list, page, true), 'qq-link'));
       if (songs.length) head.append(button(more || page > 1 ? '播放本页' : '播放全部', () => play(songs), 'now-switch'));
       results.append(button('‹ 我的音乐', home, 'qq-link'), head);
       renderTracks(results, songs);
       paging(results, page, more, p => openTracks(list, p));
     }
-    function openTracks(list, page = 1) {
+    function openTracks(list, page = 1, refresh = false) {
       const route = list ? 'playlist' : 'favorites';
       void load(route, { id:list?.id, dirid:list?.dirid, page }, ({tracks, more}) =>
-        songsPage(list?.name || '我喜欢', tracks, page, more, list));
+        songsPage(list?.name || '我喜欢', tracks, page, more, list), refresh);
     }
     form.addEventListener('submit', event => {
       event.preventDefault();
@@ -4899,6 +4950,7 @@
         await api('qq/logout');
         if (dead) return;
         qqLogged = false;
+        qqMetadata.clear();
         qqProfile = qqDetail = null;
         qqHistory = [];
         qqSaved = false;
@@ -4931,7 +4983,7 @@
         card.replaceChildren(thumb(qqProfile?.avatar, 'qq-face'), copy, button('退出登录', logout, 'qq-link'));
       }
       identity();
-      if (!qqProfile) void api('qq/profile').then(data => {
+      if (!qqProfile) void qqRead('profile').then(data => {
         if (active() && request === action) { qqProfile = data; identity(); }
       }).catch(() => {});
       const shortcuts = node('div', 'qq-shortcuts');
@@ -4967,20 +5019,20 @@
       const lists = node('div');
       const created = button('自建歌单', () => show(false));
       const saved = button('收藏歌单', () => show(true));
-      const refresh = button('', () => show(qqSaved));
+      const refresh = button('', () => show(qqSaved, 1, true));
       refresh.innerHTML = ICONS.refresh;
       refresh.setAttribute('aria-label', '刷新歌单');
       tabs.append(created, saved, refresh);
       results.append(tabs, lists);
       let serial = 0;
-      async function show(fav, page = 1) {
+      async function show(fav, page = 1, refresh = false) {
         qqSaved = fav;
         const seq = ++serial;
         created.setAttribute('aria-pressed', String(!fav));
         saved.setAttribute('aria-pressed', String(fav));
         lists.replaceChildren(node('p', 'small', '正在读取歌单…'));
         try {
-          const {playlists, more} = await api(fav ? 'qq/saved' : 'qq/playlists', {page});
+          const {playlists, more} = await qqRead(fav ? 'saved' : 'playlists', {page}, refresh);
           if (!active() || request !== action || seq !== serial) return;
           lists.replaceChildren();
           if (!playlists.length) lists.append(node('p', 'small', fav ? '暂无收藏歌单' : '暂无自建歌单'));
@@ -5005,7 +5057,7 @@
   }
 
   function renderSearch() {
-    body.append(button('切换到 QQ 音乐', () => switchTab('qq'), 'now-switch'));
+    body.append(button('切换到 QQ 音乐', () => chooseProvider('qq'), 'now-switch'));
     const f = node('form', 'search');
     const ic = node('span', 'search-ic');
     ic.innerHTML = ICONS.search;
@@ -5476,9 +5528,13 @@
         try {
           await finishListening(false);
           await api('logout');
-          accountRev++; playRev++; viewRev++;
-          audio.pause(); audio.removeAttribute('src'); audio.load();
-          profile = null; queue = []; at = -1; current = null; lyrics = [];
+          accountRev++; viewRev++;
+          profile = null;
+          if (current?.source !== 'qq') {
+            playRev++;
+            audio.pause(); audio.removeAttribute('src'); audio.load();
+            queue = []; at = -1; current = null; lyrics = [];
+          }
           search = { query: '', tracks: [], total: 0 };
           lists = { items: [], more: true };
           selected = null; recommendations = null; recommendError = ''; recommendLoading = false;
@@ -5594,11 +5650,31 @@
     }
     message('正在获取播放地址…');
     try {
-      const d = await api(current.source === 'qq' ? 'qq/play' : 'play', { id: current.id });
+      const qq = current.source === 'qq';
+      const args = { id: current.id, mediaMid: current.mediaMid };
+      let d = await api(qq ? 'qq/play' : 'play', args);
       if (rev !== playRev || dead) return;
       listenId = d.listenId || null;
-      audio.src = d.url;
-      await audio.play();
+      let candidates = [d.url, ...(d.alternatives || [])];
+      while (candidates.length) {
+        audio.src = candidates.shift();
+        try {
+          await audio.play();
+          break;
+        } catch (error) {
+          if (dead || rev !== playRev) return;
+          if (!qq || ['NotAllowedError', 'AbortError'].includes(error.name)) throw error;
+          if (!candidates.length && d.web) {
+            audio.removeAttribute('src');
+            audio.load();
+            message('正在切换 QQ 音乐播放格式…');
+            d = await api('qq/play', { ...args, nativeOnly: true });
+            if (dead || rev !== playRev) return;
+            candidates = [d.url, ...(d.alternatives || [])];
+          }
+          if (!candidates.length) throw error;
+        }
+      }
       if (rev !== playRev) return;
       message('');
       paintPlayer();

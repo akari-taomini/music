@@ -3,10 +3,12 @@ import asyncio
 import base64
 import json
 import sys
+from secrets import randbelow
 from contextlib import aclosing
 from urllib.parse import urljoin, urlsplit
 
 from qqmusic_api import Client, Credential
+from qqmusic_api.utils import hash33
 from qqmusic_api.models.login import QR, QRLoginType
 from qqmusic_api.modules.login import LoginApi
 from qqmusic_api.modules.song import SongFileInfo, SongFileType, SongQueryInfo
@@ -16,6 +18,7 @@ def track(song):
     return {
         "id": song.mid,
         "source": "qq",
+        "mediaMid": song.file.media_mid,
         "name": song.title or song.name,
         "artist": " / ".join(singer.name for singer in song.singer),
         "album": song.album.name,
@@ -89,31 +92,96 @@ async def mobile_login(client):
     return {"state": "TIMEOUT"}
 
 
-async def play(client, mid):
-    details = await client.song.query_song([SongQueryInfo(mid=mid)])
-    song = next((song for song in details.tracks if song.mid == mid), None)
-    if song is None:
-        return {"error": "QQ 音乐没有返回这首歌的资料", "status": 404}
-    dispatch = await client.song.get_cdn_dispatch()
-    result = await client.song.get_song_urls([
-        SongFileInfo(mid=mid, media_mid=song.file.media_mid or None, file_type=SongFileType.MP3_128),
-    ])
-    granted = next((item for item in result.data if
-                    item.mid == mid and item.result == 0 and item.purl and
-                    not item.ekey and item.filename.startswith("M500")), None)
-    if granted is None:
-        code = next((item.result for item in result.data if item.mid == mid and item.result), None)
-        detail = f"（{code}）" if code else ""
-        return {"error": f"QQ 音乐未提供该账号可播的标准音质整曲{detail}", "status": 403}
-    for cdn in dispatch.sip:
-        if urlsplit(cdn).scheme == "https":
-            return {"source": urljoin(cdn, granted.purl), "duration": song.interval, "expires": result.expiration}
-    return {"error": "QQ 音乐未提供 HTTPS 音频节点", "status": 502}
+async def play(client, mid, credential, media_mid, native_only):
+    # Search and playlist rows usually already contain the file identifier.
+    if not media_mid:
+        try:
+            details = await asyncio.wait_for(client.song.query_song([SongQueryInfo(mid=mid)]), 4)
+            media_mid = next((s.file.media_mid for s in details.tracks if s.mid == mid), None)
+        except Exception:
+            media_mid = None
+
+    uin = credential.str_musicid or str(credential.musicid)
+    formats = [SongFileType.MP3_128, SongFileType.ACC_96, SongFileType.MP3_320]
+    files = [SongFileInfo(mid=mid, media_mid=media_mid or None, file_type=f) for f in formats]
+    if media_mid:
+        files.append(SongFileInfo(mid=mid, file_type=SongFileType.MP3_128))
+    codes = []
+    roots = ["https://dl.stream.qqmusic.qq.com/", "https://isure.stream.qqmusic.qq.com/"]
+    for web in ([False] if native_only else [True, False]):
+        try:
+            if web:
+                # The web endpoint can select the standard file by song MID alone.
+                # HttpExecutor attaches the account cookies, unlike the generic web CGI builder.
+                payload = {
+                    "comm": {"ct": 24, "cv": 4747474, "platform": "yqq.json", "format": "json",
+                             "uin": uin, "g_tk": hash33(credential.musickey, 5381),
+                             "tmeLoginType": credential.login_type},
+                    "req_0": {"module": "vkey.GetVkeyServer", "method": "CgiGetVkey",
+                              "param": {"guid": str(1000000000 + randbelow(9000000000)), "uin": uin,
+                                        "songmid": [mid], "songtype": [0], "loginflag": 1, "platform": "20"}},
+                }
+                reply = await asyncio.wait_for(client.song._build_http(
+                    "POST", "https://u.y.qq.com/cgi-bin/musicu.fcg", json=payload,
+                    headers={"Referer": "https://y.qq.com/", "Origin": "https://y.qq.com"},
+                    credential=credential, allow_redirects=False,
+                ), 7)
+                block = reply.get("req_0") or {}
+                if reply.get("code") != 0 or block.get("code") != 0:
+                    continue
+                data = block.get("data") or {}
+                items = data.get("midurlinfo") or []
+                cdns = data.get("sip") or []
+                expiry = data.get("expiration")
+            else:
+                result = await client.song.get_song_urls(files, credential=credential)
+                items = [dict(songmid=x.mid, result=x.result, filename=x.filename,
+                              purl=x.purl, ekey=x.ekey) for x in result.data]
+                expiry = result.expiration
+                cdns = []
+                if any(x["purl"] for x in items):
+                    try:
+                        cdns = (await asyncio.wait_for(client.song.get_cdn_dispatch(), 3)).sip
+                    except Exception:
+                        pass
+        except Exception:
+            if not web:
+                raise
+            continue
+
+        sources = []
+        for item in items:
+            if not isinstance(item, dict) or item.get("songmid") != mid:
+                continue
+            if item.get("result") != 0 or not item.get("purl") or item.get("ekey"):
+                if item.get("result"):
+                    codes.append(item["result"])
+                continue
+            path = item["purl"]
+            filename = urlsplit(path).path.split("/")[-1] or item.get("filename", "")
+            ext = filename.rsplit(".", 1)[-1].lower()
+            if ext not in ("mp3", "m4a") or filename.startswith(("RS", "L400")):
+                continue
+            for root in list(cdns) + roots:
+                if not isinstance(root, str) or not root:
+                    continue
+                url = urljoin(root.rstrip("/") + "/", path)
+                entry = {"url": url, "type": ext}
+                if entry not in sources:
+                    sources.append(entry)
+        if sources:
+            return {"sources": sources, "expires": expiry or 900, "web": web}
+    code = next(iter(codes), None)
+    reason = {104003: "当前账号没有这首歌的整曲权限", 104013: "当前设备的播放授权受限",
+              104004: "未能取得播放授权"}.get(code, "未返回可播放的 MP3 或 M4A 整曲")
+    return {"error": "QQ 音乐" + reason + (f"（{code}）" if code else ""), "status": 403}
 
 
 async def run(request):
     operation = request["operation"]
     credential = Credential.model_validate(request["credential"]) if request.get("credential") else Credential()
+    if credential.musicid and not credential.str_musicid:
+        credential = credential.model_copy(update={"str_musicid": str(credential.musicid)})
     async with Client(credential=credential) as client:
         if operation == "qr-mobile":
             return await mobile_login(client)
@@ -124,7 +192,7 @@ async def run(request):
         if operation == "qr-check":
             qr = QR(b"", QRLoginType(request["channel"]), "image/png", request["key"])
             return qr_result(await client.login.check_qrcode(qr))
-        if not credential.is_valid() or (credential.key_expires_in and credential.is_expired()):
+        if not credential.is_valid() or (credential.musickey_create_time and credential.key_expires_in and credential.is_expired()):
             return {"error": "请重新扫码登录 QQ 音乐", "status": 401}
         if operation == "search":
             result = await client.search.search_by_type(keyword=request["query"], num=20)
@@ -160,7 +228,7 @@ async def run(request):
                                                       num=50, page=request["page"], onlysong=True)
             return {"tracks": [track(song) for song in result.songs if song.mid], "more": bool(result.hasmore)}
         if operation == "play":
-            return await play(client, request["mid"])
+            return await play(client, request["mid"], credential, request.get("mediaMid"), request.get("nativeOnly"))
         return {"error": "未知的 QQ 音乐操作", "status": 400}
 
 

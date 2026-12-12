@@ -167,6 +167,7 @@ const audioTypes = new Map([
 function qqAudioUrl(value, base) {
   let url;
   try { url = new URL(value, base); } catch { throw fail('QQ 音乐返回了无效的音频地址', 502); }
+  if (url.protocol === 'http:' && !url.port) url.protocol = 'https:';
   if (url.protocol !== 'https:' || url.username || url.password || url.port ||
       !/^([a-z0-9-]+\.)+(qqmusic\.qq\.com|music\.tc\.qq\.com)$/.test(url.hostname)) {
     throw fail('QQ 音乐没有返回受支持的 HTTPS 音频节点', 502);
@@ -188,6 +189,35 @@ async function fetchAudio(source, headers, signal, validateUrl = audioUrl) {
     url = next;
   }
   throw fail('网易云音频 CDN 重定向异常', 502);
+}
+
+async function fetchQQAudio(ticket, headers, signal) {
+  let failure;
+  for (const source of ticket.sources || [ticket.source]) {
+    if (signal.aborted) throw signal.reason;
+    const timeout = AbortSignal.timeout(6500);
+    // Only limit connection time. Once headers arrive, let the song stream.
+    const attempt = new AbortController();
+    const expire = () => attempt.abort();
+    timeout.addEventListener('abort', expire, { once: true });
+    try {
+      const result = await fetchAudio(source, headers, AbortSignal.any([signal, attempt.signal]), qqAudioUrl);
+      const r = result.response;
+      const type = (r.headers.get('content-type') || '').toLowerCase();
+      if ([200, 206].includes(r.status) && r.body && !/text\/|json|html/.test(type)) {
+        ticket.sources = [source, ...(ticket.sources || []).filter(x => x !== source)];
+        return result;
+      }
+      if (r.status === 416) return result;
+      await r.body?.cancel();
+      failure = fail('QQ 音乐音频节点未返回可播文件（HTTP ' + r.status + '）', 502);
+    } catch (error) {
+      failure = error;
+    } finally {
+      timeout.removeEventListener('abort', expire);
+    }
+  }
+  throw failure || fail('QQ 音乐没有可用的音频节点', 502);
 }
 
 async function streamAudio(req, res, qq = false) {
@@ -213,10 +243,12 @@ async function streamAudio(req, res, qq = false) {
       'Accept-Encoding': 'identity',
       ...(range ? { Range: range } : {}),
     };
-    const timer = setTimeout(onClose, 15000);
+    const timer = setTimeout(onClose, qq ? 27000 : 15000);
     let finalUrl;
     try {
-      ({ response, url: finalUrl } = await fetchAudio(ticket.source, headers, controller.signal, qq ? qqAudioUrl : audioUrl));
+      ({ response, url: finalUrl } = await (qq
+        ? fetchQQAudio(ticket, headers, controller.signal)
+        : fetchAudio(ticket.source, headers, controller.signal)));
     } finally {
       clearTimeout(timer);
     }
@@ -369,6 +401,7 @@ function normalizeSettings(input) {
   for (const key of ['skinMode', 'stageMode']) {
     if (typeof input[key] === 'string' && appearanceId.test(input[key])) settings[key] = input[key];
   }
+  if (['qq', 'netease'].includes(input.provider)) settings.provider = input.provider;
   if (modes.includes(input.mode)) settings.mode = input.mode;
   if (levels.includes(input.level)) settings.level = input.level;
   if (typeof input.syncListening === 'boolean') settings.syncListening = input.syncListening;
@@ -589,6 +622,31 @@ async function qqRequest(operation, input = {}, { timeout = 25000, signal, onPro
   });
 }
 
+// Keep only library metadata. No signed audio links or login data go into this cache.
+async function qqLibrary(s, operation, args, refresh) {
+  const credential = requireQQ(s);
+  const key = crypto.createHash('sha256').update(JSON.stringify([credential.musicid, operation, args])).digest('hex');
+  const dir = s.qqFile + '.library';
+  const file = path.join(dir, key + '.json');
+  const pending = s.qqPending ??= new Map();
+  if (pending.has(key)) return pending.get(key);
+  const job = (async () => {
+    if (!refresh) {
+      try {
+        const cached = JSON.parse(await fs.readFile(file, 'utf8'));
+        if (s.qqCredential === credential && cached.until > Date.now()) return cached.data;
+      } catch { /* Cold cache. */ }
+    }
+    const data = await qqRequest(operation, { ...args, credential });
+    if (s.qqCredential !== credential) throw fail('QQ 音乐登录状态已改变', 401);
+    await writeJson(file, { data, until: Date.now() + 24 * 3600000 }).catch(() => {});
+    if (s.qqCredential !== credential) throw fail('QQ 音乐登录状态已改变', 401);
+    return data;
+  })();
+  pending.set(key, job);
+  try { return await job; } finally { pending.delete(key); }
+}
+
 async function finishQQLogin(state, qr, result) {
   if (state.qqQr !== qr) return { state: 'TIMEOUT' };
   if (result.state !== 'DONE') return { state: result.state };
@@ -694,6 +752,8 @@ async function mount(router, sessions) {
     s.qqQr?.controller?.abort();
     s.qqQr = null;
     s.qqCredential = null;
+    s.qqPending = new Map();
+    await fs.rm(s.qqFile + '.library', { recursive: true, force: true }).catch(() => {});
     s.qqAudio.clear();
     await fs.rm(s.qqFile, { force: true });
     return { ok: true };
@@ -703,32 +763,49 @@ async function mount(router, sessions) {
     if (!query) throw fail('请输入歌名或歌手');
     return qqRequest('search', { query, credential: requireQQ(s) });
   });
-  route('qq/profile', s => qqRequest('profile', { credential: requireQQ(s) }));
-  for (const operation of ['favorites', 'saved']) {
-    route('qq/' + operation, (s, b) => qqRequest(operation, {
-      page: Math.max(1, number(b.page, 1, 2000)), credential: requireQQ(s),
-    }));
+  for (const operation of ['profile', 'playlists', 'favorites', 'saved', 'playlist']) {
+    route('qq/' + operation, (s, b) => {
+      const args = {};
+      if (operation === 'playlist') {
+        args.id = id(b.id);
+        args.dirid = number(b.dirid, 0, 1000000000);
+      }
+      if (!['profile', 'playlists'].includes(operation)) args.page = Math.max(1, number(b.page, 1, 2000));
+      return qqLibrary(s, operation, args, b.refresh === true);
+    });
   }
   route('qq/lyric', (s, b) => {
     if (typeof b.id !== 'string' || !/^[a-zA-Z0-9]{8,32}$/.test(b.id)) throw fail('无效的 QQ 音乐歌曲 ID');
     return qqRequest('lyric', { mid: b.id, credential: requireQQ(s) });
   });
-  route('qq/playlists', s => qqRequest('playlists', { credential: requireQQ(s) }));
-  route('qq/playlist', (s, b) => qqRequest('playlist', {
-    id: id(b.id), dirid: number(b.dirid, 0, 1000000000),
-    page: Math.max(1, number(b.page, 1, 2000)), credential: requireQQ(s),
-  }));
   route('qq/play', async (s, b) => {
     if (typeof b.id !== 'string' || !/^[a-zA-Z0-9]{8,32}$/.test(b.id)) throw fail('无效的 QQ 音乐歌曲 ID');
     const credential = requireQQ(s);
-    const result = await qqRequest('play', { mid: b.id, credential });
+    const mediaMid = typeof b.mediaMid === 'string' && /^[a-zA-Z0-9]{8,32}$/.test(b.mediaMid) ? b.mediaMid : undefined;
+    const result = await qqRequest('play', { mid: b.id, mediaMid, nativeOnly: b.nativeOnly === true, credential }, { timeout: 38000 });
     if (s.qqCredential !== credential) throw fail('QQ 音乐登录状态已改变', 401);
     const ticket = crypto.randomBytes(24).toString('hex');
-    const source = qqAudioUrl(result.source).href;
+    const groups = new Map();
+    for (const { url, type } of result.sources || [{ url: result.source, type: 'mp3' }]) {
+      if (!['mp3', 'm4a'].includes(type)) continue;
+      try {
+        const safe = qqAudioUrl(url);
+        const key = type + ':' + safe.pathname;
+        if (!groups.has(key)) groups.set(key, { type, sources: [] });
+        const sources = groups.get(key).sources;
+        if (!sources.includes(safe.href) && sources.length < 4) sources.push(safe.href);
+      } catch { /* Ignore untrusted nodes. */ }
+    }
+    if (!groups.size) throw fail('QQ 音乐未提供可用的 HTTPS 音频地址', 502);
     for (const [key, item] of s.qqAudio) if (item.expires <= Date.now()) s.qqAudio.delete(key);
-    if (s.qqAudio.size >= 32) s.qqAudio.delete(s.qqAudio.keys().next().value);
-    s.qqAudio.set(ticket, { source, type: 'mp3', expires: Date.now() + (number(result.expires, 900, 3600) || 900) * 1000 });
-    return { url: '/api/plugins/' + info.id + '/qq/audio/' + ticket };
+    const urls = [];
+    for (const group of groups.values()) {
+      if (s.qqAudio.size >= 32) s.qqAudio.delete(s.qqAudio.keys().next().value);
+      const key = urls.length ? crypto.randomBytes(24).toString('hex') : ticket;
+      s.qqAudio.set(key, { ...group, expires: Date.now() + (number(result.expires, 900, 3600) || 900) * 1000 });
+      urls.push('/api/plugins/' + info.id + '/qq/audio/' + key);
+    }
+    return { url: urls[0], alternatives: urls.slice(1), web: result.web === true };
   });
   router.get('/qq/audio/:ticket', (req, res) => streamAudio(req, res, true));
   route('settings', async s => ({ settings: await readSettings(s) }));
