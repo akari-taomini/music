@@ -82,49 +82,6 @@ git -C ~/SillyTavern/plugins/taomini-music pull --ff-only origin main && mkdir -
 
 同步仅处理来源为本仓库、处在 `main` 分支且没有本地改动的 Git 安装。要关闭余音的网页在线更新和启动时前端同步，可执行 `touch "$HOME/.taomini-music/disable-frontend-sync"`。若需固定旧版，也可以在两份余音安装目录切到指定提交。若要关闭酒馆对所有服务端插件的更新，把 `enableServerPluginsAutoUpdate` 设为 `false`。
 
-### 余音音乐流量直连
-
-#### 本机专用入口（0.2.34，默认关闭）
-
-1. 在余音的 QQ 音乐页或「外观与设置」展开「音乐直连」。用酒馆管理员账号点「复制覆写脚本」。
-2. 在同一部手机的 Mihomo 客户端新建 JavaScript 覆写，粘贴、应用到当前配置并重载。保留原有订阅和规则。只支持 YAML 的客户端可复制第二项，将列表项合并到顶层 listeners。使用 sing-box 原始配置时，将第三项的 inbound 加进 inbounds、规则放在 route.rules 最前，并确认 direct 指向现有直连出站。不要用片段覆盖整个配置。
-3. 回余音点「检测并启用」，再重新点歌。检测通过本机 127.0.0.1:17863 访问 QQ 音乐首页，不带账号信息，只确认连通性，无法核实最终出口。可在客户端连接记录里查看是否为 DIRECT。
-
-该设置对这台酒馆所有用户生效，保存在 ~/.taomini-music/music-route.json。配置含本机随机密码，请勿公开。入口不可用时不会自动回退，请点「停用入口」恢复。只要配置保留，重启后无需重新复制。停用后可删除对应覆写。
-
-覆盖两个平台的服务端取歌、音频流和曲库 HTTP 请求，不修改聊天、GitHub 或系统代理。浏览器直接加载的封面和独立扫码长连接仍由手机分流。客户端不支持自定义入口时，可使用下方域名规则。
-
-#### 域名规则
-
-从 0.2.33 起，余音的服务端音乐请求使用单独的直连设置。网易云、QQ 音乐的音频、歌词、登录和歌单请求都不继承酒馆的请求代理。保留酒馆聊天和 GitHub 更新的网络设置。新增平台时，服务端复用 `musicFetch`，独立进程用 `musicEnvironment()`，并按实际域名补充分流规则。
-
-安卓 VPN 仍能接管应用的网络连接。要让它直接放行音乐，请在代理客户端使用规则模式，把下面对应的一组加在兜底代理规则前。不要覆盖整个订阅，也不用排除 Termux。匹配同一域名的其他应用也会直连。浏览器载入封面也遵守手机规则。酷狗目前仅预留主域名，未接入播放器。
-
-**Clash Meta / FlClash** 在现有 `rules:` 列表开头加入以下条目。
-
-```yaml
-  - DOMAIN-SUFFIX,music.163.com,DIRECT
-  - DOMAIN-SUFFIX,music.126.net,DIRECT
-  - DOMAIN-SUFFIX,y.qq.com,DIRECT
-  - DOMAIN-SUFFIX,qqmusic.qq.com,DIRECT
-  - DOMAIN-SUFFIX,music.tc.qq.com,DIRECT
-  - DOMAIN-SUFFIX,y.gtimg.cn,DIRECT
-  - DOMAIN-SUFFIX,tencentmusic.com,DIRECT
-  - DOMAIN-SUFFIX,kugou.com,DIRECT
-```
-
-**v2rayNG** 在路由中添加直连规则，出站选择 `direct`，以下内容填入域名栏。
-
-```text
-domain:music.163.com,domain:music.126.net,domain:y.qq.com,domain:qqmusic.qq.com,domain:music.tc.qq.com,domain:y.gtimg.cn,domain:tencentmusic.com,domain:kugou.com
-```
-
-**NekoBox** 在路由中新增直连规则，匹配方式选择域名后缀。支持 sing-box 原始路由配置的版本可把下列单条规则加入现有 `route.rules`。出站名称按本机直连标签填写。
-
-```json
-{"domain_suffix": ["music.163.com", "music.126.net", "y.qq.com", "qqmusic.qq.com", "music.tc.qq.com", "y.gtimg.cn", "tencentmusic.com", "kugou.com"], "outbound": "direct"}
-```
-
 ### 3. 登录并听歌
 
 点击 ♫ 悬浮球，获取二维码，使用网易云 App 扫码并确认。同一台手机可截图，在网易云扫一扫中尝试从相册识别；如果该版本不支持相册扫码，请用另一块屏幕显示二维码。登录后打开「搜索」或「我的」。点击歌曲后，服务端用本地扫码会话向网易云网页播放接口取得该曲的音频地址，再通过酒馆本地服务串流给播放器。点击空白处或 × 收起，音乐会继续播放。
@@ -157,3 +114,11 @@ bash "$HOME/SillyTavern/plugins/taomini-music/install-qq-termux.sh"
 脚本在专用的 Debian 环境中安装预编译依赖，避免在 Android 上编译 Rust 扩展。启动酒馆时仍用原来的 Termux 命令。已安装的原生 QQ 音乐虚拟环境也可继续使用。Linux 原生安装可用 `python3 -m venv "$HOME/.taomini-music/qq-venv"` 创建环境，再用该环境的 Python 执行 `-m pip install qqmusic-api-python==0.9.0`。
 
 余音优先通过 QQ 音乐网页接口申请播放地址，备用播放方式和曲库通过 [QQMusicApi](https://github.com/L-1124/QQMusicApi) 对接，实际播放权限由 QQ 音乐决定。更新前后端后重启酒馆并刷新。网易云部分仍可独立使用。
+
+### QQ 音乐预加载地址
+
+在能正常播放 QQ 音乐的网络下打开「我喜欢」或歌单，点「预加载地址」。余音会从第一页开始分批申请整曲地址，每次最多 2000 首。可以收起播放器继续聊天，重新打开歌单查看进度或停止。有效地址数量会随过期时间变化。未取得地址的歌曲仍可单独点播，届时会尝试备用接口。
+
+同一酒馆用户在不同浏览器里可复用尚未过期的地址。地址只留在服务端内存，最长一小时，退出 QQ 账号或重启酒馆后清空。不会预先下载音频。换网络后，QQ 音乐仍可能拒绝传输，重新点歌会消耗当前网络流量。
+
+如果之前给代理软件加过余音专用覆写，可以移除该覆写。新版不再使用专用端口。

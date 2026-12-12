@@ -2,20 +2,13 @@
 import asyncio
 import base64
 import json
-import os
 import sys
 from secrets import randbelow
 from contextlib import aclosing
 from urllib.parse import urljoin, urlsplit
 
-# PRoot may rebuild the environment after the parent launches the adapter.
-for name in list(os.environ):
-    if name.lower() in {"http_proxy", "https_proxy", "all_proxy", "ws_proxy", "wss_proxy", "socks_proxy"}:
-        del os.environ[name]
-os.environ["NO_PROXY"] = os.environ["no_proxy"] = "*"
-
 from qqmusic_api import Client, Credential
-from qqmusic_api.models.login import QR, QRLoginType
+from qqmusic_api.models.login import QRLoginType
 from qqmusic_api.modules.login import LoginApi
 from qqmusic_api.modules.song import SongFileInfo, SongFileType, SongQueryInfo
 
@@ -217,21 +210,9 @@ async def run(request):
     credential = Credential.model_validate(request["credential"]) if request.get("credential") else Credential()
     if credential.musicid and not credential.str_musicid:
         credential = credential.model_copy(update={"str_musicid": str(credential.musicid)})
-    proxy = request.get("musicProxy")
-    transport = None
-    if proxy:
-        from qqmusic_api.core.transport import NiquestsTransport
-        transport = NiquestsTransport(proxies={"http": proxy, "https": proxy})
-    async with Client(credential=credential, transport=transport) as client:
+    async with Client(credential=credential) as client:
         if operation == "qr-mobile":
             return await mobile_login(client)
-        if operation == "qr-start":
-            qr = await client.login.get_qrcode(QRLoginType(request["channel"]))
-            mime = "image/jpeg" if qr.mimetype in {"image/jpeg", "image/jpg"} else "image/png"
-            return {"image": f"data:{mime};base64," + base64.b64encode(qr.data).decode(), "key": qr.identifier}
-        if operation == "qr-check":
-            qr = QR(b"", QRLoginType(request["channel"]), "image/png", request["key"])
-            return qr_result(await client.login.check_qrcode(qr))
         if not credential.is_valid() or (credential.musickey_create_time and credential.key_expires_in and credential.is_expired()):
             return {"error": "请重新扫码登录 QQ 音乐", "status": 401}
         if operation == "search":

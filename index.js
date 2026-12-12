@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const KEY = '__taominiMusic';
-  const version = '0.2.34';
+  const version = '0.2.35';
   const source = new URL(import.meta.url);
   const onlineUpdate = source.searchParams.get('taominiUpdate');
   if (onlineUpdate && (source.searchParams.get('expected') !== version || !window[KEY]?.canReplace?.())) return;
@@ -1054,10 +1054,6 @@
     .panel.custom-wallpaper .art-layer { opacity: 0.22; }
     .qq-welcome { text-align:center; padding:22px 0 8px }
     .qq-welcome strong { display:block; margin-top:9px; font-size:22px; font-weight:500; letter-spacing:.08em }
-    .music-route { min-width:0; font-size:13px; line-height:1.6 }
-    .music-route summary { cursor:pointer; padding:5px 0 }
-    .music-route .now-actions { flex-wrap:wrap; margin:8px 0; gap:6px }
-    .music-route textarea { width:100%; box-sizing:border-box; color:inherit; background:transparent; font-size:12px; user-select:text }
     .qq-view { display:grid; grid-template-columns:minmax(0,1fr); gap:14px }
     .qq-results { display:grid; grid-template-columns:minmax(0,1fr); gap:10px }
     .qq-results > .qq-link { justify-self:start }
@@ -4782,59 +4778,6 @@
   listen(window, 'focus', resumeQQLogin);
   listen(window, 'pageshow', resumeQQLogin);
 
-  function networkPanel() {
-    const panel = node('details', 'music-route');
-    const title = node('summary', '', '音乐直连');
-    const status = node('p', 'small');
-    const controls = node('div', 'now-actions');
-    const config = node('textarea');
-    config.readOnly = true;
-    config.hidden = true;
-    config.rows = 5;
-    config.setAttribute('aria-label', '本机直连配置');
-    function display(enabled) {
-      title.textContent = '音乐直连 · ' + (enabled ? '已启用' : '未启用');
-      status.textContent = enabled ? '新请求使用本机 17863。关闭梯子前请停用此入口。' : '使用原有网络。';
-    }
-    panel.ontoggle = async () => {
-      config.value = '';
-      config.hidden = true;
-      if (!panel.open) return;
-      try { display((await api('network')).enabled); }
-      catch (error) { status.textContent = error.message; }
-    };
-    for (const [format, label] of [['js', '复制覆写脚本'], ['yaml', 'Mihomo YAML'], ['sing-box', 'sing-box']]) {
-      controls.append(button(label, async () => {
-        try {
-          const data = await api('network', { format });
-          if (!panel.open || !panel.isConnected) return;
-          config.value = data.config;
-          config.hidden = false;
-          try {
-            await navigator.clipboard.writeText(data.config);
-            status.textContent = '已复制。应用配置后，回这里点「检测并启用」。';
-          } catch {
-            config.select();
-            status.textContent = '请长按上方配置复制。';
-          }
-        } catch (error) { status.textContent = error.message; }
-      }, 'stage-pill'));
-    }
-    const actions = node('div', 'now-actions');
-    for (const enabled of [true, false]) {
-      actions.append(button(enabled ? '检测并启用' : '停用入口', async () => {
-        for (const control of actions.children) control.disabled = true;
-        status.textContent = enabled ? '正在通过本机入口连接 QQ 音乐…' : '正在停用…';
-        try { display((await api('network', { enabled })).enabled); }
-        catch (error) { status.textContent = error.message; }
-        finally { for (const control of actions.children) control.disabled = false; }
-      }, 'stage-pill'));
-    }
-    panel.append(title, node('p', 'small', '开着梯子听歌？在支持 Mihomo 的客户端新建脚本覆写，粘贴并应用，再回来启用。其他格式需合并进现有配置。含本机密码，请勿分享。'),
-      controls, config, actions, status);
-    return panel;
-  }
-
   function renderQQ() {
     const box = node('div', 'qq-view');
     body.append(box);
@@ -4851,7 +4794,7 @@
       methods.append(start);
       const welcome = node('div', 'qq-welcome');
       welcome.append(node('span', 'meta-tag', 'QQ MUSIC  /  余音'), node('strong', '', '我的音乐'));
-      box.append(welcome, methods, frame, status, networkPanel());
+      box.append(welcome, methods, frame, status);
 
       function showLoggedIn() {
         if (!active()) return;
@@ -4903,7 +4846,7 @@
         status.textContent = '正在连接 QQ 音乐授权服务…';
         frame.hidden = true;
         try {
-          const { image } = await api('qq/qr/start', { channel: 'mobile' });
+          const { image } = await api('qq/qr/start');
           if (active()) await waitForAuthorization(image);
         } catch (error) {
           if (active()) { frame.hidden = true; status.textContent = error.message; }
@@ -4932,7 +4875,7 @@
     submit.type = 'submit';
     form.append(icon, input, submit);
     const results = node('div', 'qq-results');
-    box.append(form, networkPanel(), status, results);
+    box.append(form, status, results);
     let action = 0;
     function clear() {
       results.replaceChildren();
@@ -4979,6 +4922,35 @@
       if (more) bar.append(button('下一页', () => jump(page + 1), 'now-switch'));
       parent.append(bar);
     }
+    function preparePanel(list) {
+      const panel = node('div', 'qq-name');
+      const label = node('span', 'small', '临时地址 · 不下载歌曲');
+      const toggle = button('预加载地址', () => void update(running ? 'stop' : 'start'), 'now-switch');
+      let running = false;
+      panel.append(label, toggle);
+      async function update(action) {
+        if (!active() || !panel.isConnected) return;
+        toggle.disabled = true;
+        try {
+          const job = await api('qq/prepare', { id: list?.id, dirid: list?.dirid, action });
+          if (!active() || !panel.isConnected) return;
+          running = Boolean(job.running);
+          toggle.textContent = running ? '停止' : '预加载地址';
+          toggle.disabled = Boolean(job.busy);
+          if (job.busy) label.textContent = '另一张歌单正在准备中';
+          else if (job.list) {
+            const state = job.note || (running ? '准备中' : '本次完成');
+            label.textContent = state + ' · 有效地址 ' + job.ready + ' 首' + (job.skipped ? ' · 跳过 ' + job.skipped : '');
+          } else label.textContent = '临时地址 · 不下载歌曲';
+          if (running || job.busy) setTimeout(() => update(), 1500);
+        } catch (error) {
+          toggle.disabled = false;
+          label.textContent = error.message;
+        }
+      }
+      results.append(panel);
+      void update();
+    }
     function songsPage(title, songs, page = 1, more = false, list) {
       qqDetail = { title, songs, page, more, list };
       const head = node('div', 'qq-name');
@@ -4986,6 +4958,7 @@
       if (list || title === '我喜欢') head.append(button('刷新', () => openTracks(list, page, true), 'qq-link'));
       if (songs.length) head.append(button(more || page > 1 ? '播放本页' : '播放全部', () => play(songs), 'now-switch'));
       results.append(button('‹ 我的音乐', home, 'qq-link'), head);
+      if (songs.length && (list || title === '我喜欢')) preparePanel(list);
       renderTracks(results, songs);
       paging(results, page, more, p => openTracks(list, p));
     }
@@ -5567,7 +5540,6 @@
 
     box.append(
       node('p', 'meta-tag', '[ ACCOUNT · ' + profile.name + ' ]'),
-      networkPanel(),
       node('div', 'settings-group-label', '视觉主题典藏（顶栏日月图标可快速切换昼夜）'),
       skinGrid,
       node('div', 'settings-group-label', '播放页载体形态（也可在播放页点「形态 ↻」随时换）'),
@@ -5732,7 +5704,14 @@
         } catch (error) {
           if (dead || rev !== playRev) return;
           if (!qq || ['NotAllowedError', 'AbortError'].includes(error.name)) throw error;
-          if (!candidates.length && d.web) {
+          if (!candidates.length && d.cached) {
+            audio.removeAttribute('src');
+            audio.load();
+            message('正在更新 QQ 音乐播放地址…');
+            d = await api('qq/play', { ...args, refresh: true });
+            if (dead || rev !== playRev) return;
+            candidates = [d.url, ...(d.alternatives || [])];
+          } else if (!candidates.length && d.web) {
             audio.removeAttribute('src');
             audio.load();
             message('正在切换 QQ 音乐播放格式…');

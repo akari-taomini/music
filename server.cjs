@@ -4,103 +4,11 @@ const { spawn } = require('node:child_process');
 const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
+const { Readable } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 const syncFrontend = require('./sync-frontend.cjs');
 const { weapi } = require('@neteasecloudmusicapienhanced/api/util/crypto.js');
 const store = path.join(os.homedir(), '.taomini-music');
-// Use private agents for music only. Never alter Tavern's proxy or the chat process environment.
-const directAgents = {
-  'https:': new (require('node:https').Agent)({ keepAlive: true, proxyEnv: {} }),
-  'http:': new (require('node:http').Agent)({ keepAlive: true, proxyEnv: {} }),
-};
-const routeFile = path.join(store, 'music-route.json');
-const routePort = 17863;
-let musicRoute, routeAgent;
-function localProxy(secret) {
-  return 'http://yuyin:' + secret + '@127.0.0.1:' + routePort;
-}
-function localAgent(secret) {
-  const fromTavern = require('node:module').createRequire(path.resolve(__dirname, '../../package.json'));
-  const { ProxyAgent } = fromTavern('proxy-agent');
-  const endpoint = localProxy(secret);
-  return new ProxyAgent({ getProxyForUrl: () => endpoint });
-}
-async function loadRoute() {
-  try {
-    const saved = JSON.parse(await fs.readFile(routeFile, 'utf8'));
-    if (!/^[0-9a-f]{32}$/.test(saved.secret)) throw Error('无效的音乐直连设置');
-    musicRoute = { enabled: saved.enabled === true, secret: saved.secret };
-    if (musicRoute.enabled) routeAgent = localAgent(saved.secret);
-  } catch (err) {
-    if (err.code !== 'ENOENT') throw err;
-    musicRoute = { enabled: false, secret: crypto.randomBytes(16).toString('hex') };
-    await writeJson(routeFile, musicRoute);
-  }
-}
-function routeConfig(format) {
-  const users = [{ username: 'yuyin', password: musicRoute.secret }];
-  const listener = { name: 'taomini-music', type: 'http', listen: '127.0.0.1', port: routePort, proxy: 'DIRECT', users };
-  if (format === 'yaml') return 'listeners:\n  - ' + JSON.stringify(listener);
-  if (format === 'sing-box') return JSON.stringify({
-    inbounds: [{ type: 'http', tag: listener.name, listen: listener.listen, listen_port: routePort, users }],
-    route: { rules: [{ inbound: [listener.name], action: 'route', outbound: 'direct' }] }
-  }, null, 2);
-  return [
-    'function main(config) {',
-    '  var entry = ' + JSON.stringify(listener) + ';',
-    '  var list = (config.listeners || []).filter(function(x) { return x.name !== entry.name; });',
-    '  list.push(entry);',
-    '  config.listeners = list;',
-    '  return config;',
-    '}'
-  ].join('\n');
-}
-let changingRoute = false;
-async function changeRoute(enabled) {
-  if (changingRoute) throw fail('正在切换，请稍等');
-  changingRoute = true;
-  try {
-    const next = { ...musicRoute, enabled };
-    const agent = enabled ? localAgent(next.secret) : null;
-    if (enabled) {
-      try {
-        const response = await musicFetch('https://y.qq.com/', {
-          method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(7000)
-        }, agent);
-        response.body?.destroy();
-        if (response.status === 407) throw Error();
-      } catch {
-        agent.destroy();
-        throw fail('连不上本机 17863。请确认已应用配置并重载梯子，原设置未变。', 502);
-      }
-    }
-    await writeJson(routeFile, next);
-    musicRoute = next;
-    routeAgent = agent;
-  } finally { changingRoute = false; }
-}
-
-let musicClient;
-async function musicFetch(url, options, via = routeAgent) {
-  if (!musicClient) {
-    const fromTavern = require('node:module').createRequire(path.resolve(__dirname, '../../package.json'));
-    musicClient = (await import(require('node:url').pathToFileURL(fromTavern.resolve('node-fetch')).href)).default;
-  }
-  const target = new URL(url);
-  const agent = directAgents[target.protocol];
-  if (!agent) throw fail('无效的音乐地址', 502);
-  return musicClient(target, { ...options, agent: via || agent, compress: options.redirect !== 'manual' });
-}
-
-function musicEnvironment() {
-  const env = { ...process.env };
-  for (const name of Object.keys(env)) {
-    if (/^(?:(?:http|https|all|ws|wss|socks|ftp)_proxy|node_use_env_proxy)$/i.test(name)) delete env[name];
-  }
-  env.no_proxy = env.NO_PROXY = '*';
-  return env;
-}
-
 let states = new Map();
 const info = { id: 'taomini-music', name: '桃桃 · 余音', description: 'Personal NetEase Cloud Music player' };
 let api;
@@ -190,7 +98,7 @@ async function playback(songId, level, savedCookie) {
   let response;
   let data;
   try {
-    response = await musicFetch(url, {
+    response = await fetch(url, {
       method: 'POST',
       body: new URLSearchParams(form),
       headers: {
@@ -269,9 +177,9 @@ function qqAudioUrl(value, base) {
 async function fetchAudio(source, headers, signal, validateUrl = audioUrl) {
   let url = validateUrl(source);
   for (let hop = 0; hop < 4; hop++) {
-    const response = await musicFetch(url, { headers, signal, redirect: 'manual' });
+    const response = await fetch(url, { headers, signal, redirect: 'manual' });
     if (![301, 302, 303, 307, 308].includes(response.status)) return { response, url };
-    response.body?.destroy();
+    await response.body?.cancel();
     const location = response.headers.get('location');
     if (!location) break;
     const next = validateUrl(location, url);
@@ -285,17 +193,23 @@ async function fetchAudio(source, headers, signal, validateUrl = audioUrl) {
 
 // Ask the QQ Music web player service directly, without launching PRoot.
 // Credentials are sent only to this fixed API. The CDN gets the signed path alone.
-async function qqWebPlayback(mid, credential, mediaMid, diagnostic) {
+async function qqWebPlayback(tracks, credential, diagnostic) {
   const uin = String(credential.str_musicid || credential.musicid);
   const key = credential.musickey;
   if (!/^\d+$/.test(uin) || typeof key !== 'string' || /[;\s]/.test(key)) return null;
   // Full stream filenames use two consecutive identifiers, even when they match.
-  const fileId = mid + (mediaMid || mid);
-  const filename = ['M500' + fileId + '.mp3', 'C400' + fileId + '.m4a', 'M800' + fileId + '.mp3'];
-  const songs = filename.map(() => mid);
+  const files = new Map();
+  for (const { id, mediaMid } of tracks) {
+    const fileId = id + (/^[a-zA-Z0-9]{8,32}$/.test(mediaMid) ? mediaMid : id);
+    for (const name of ['M500' + fileId + '.mp3', 'C400' + fileId + '.m4a', 'M800' + fileId + '.mp3']) {
+      files.set(name, id);
+    }
+  }
+  const filename = [...files.keys()];
+  const songs = [...files.values()];
   let token = 5381;
   for (const c of key) token = (Math.imul(token, 33) + c.charCodeAt(0)) & 0x7fffffff;
-  const response = await musicFetch('https://u.y.qq.com/cgi-bin/musicu.fcg', {
+  const response = await fetch('https://u.y.qq.com/cgi-bin/musicu.fcg', {
     method: 'POST', redirect: 'error', signal: AbortSignal.timeout(7500),
     headers: {
       'Content-Type': 'application/json', Referer: 'https://y.qq.com/',
@@ -314,7 +228,7 @@ async function qqWebPlayback(mid, credential, mediaMid, diagnostic) {
   });
   if (!response.ok) {
     diagnostic.web = 'HTTP ' + response.status;
-    response.body?.destroy();
+    await response.body?.cancel();
     return null;
   }
   const reply = await response.json();
@@ -325,22 +239,24 @@ async function qqWebPlayback(mid, credential, mediaMid, diagnostic) {
   }
   diagnostic.web = '无整曲';
   const data = reply.req_0.data;
-  const sources = [];
+  const results = new Map();
   const roots = Array.isArray(data.sip) ? data.sip.slice(0, 6) : [];
   roots.push('https://ws.stream.qqmusic.qq.com/', 'https://dl.stream.qqmusic.qq.com/', 'https://isure.stream.qqmusic.qq.com/');
   for (const item of data.midurlinfo || []) {
-    if (item.songmid !== mid || (item.filename && !filename.includes(item.filename))) continue;
+    if (item.filename && files.get(item.filename) !== item.songmid) continue;
     if (Number.isInteger(item.result) && item.result !== 0) diagnostic.web = item.result;
     if (Number(item.result) !== 0 || !item.purl || item.ekey || item.freeTrialInfo) continue;
     for (const root of roots) {
       try {
         const url = qqAudioUrl(item.purl, root);
         const match = url.pathname.match(/\/(?:M500|M800|C400|C600)[a-z0-9_-]+\.(mp3|m4a)$/i);
-        if (match && filename.includes(match[0].slice(1))) sources.push({ url: url.href, type: match[1].toLowerCase() });
+        if (!match || !item.songmid || files.get(match[0].slice(1)) !== item.songmid) continue;
+        if (!results.has(item.songmid)) results.set(item.songmid, { sources: [], expires: data.expiration, web: true });
+        results.get(item.songmid).sources.push({ url: url.href, type: match[1].toLowerCase() });
       } catch { /* Ignore unusable nodes. */ }
     }
   }
-  return sources.length ? { sources, expires: data.expiration, web: true } : null;
+  return results;
 }
 
 async function qqLyrics(mid, credential) {
@@ -356,13 +272,13 @@ async function qqLyrics(mid, credential) {
       .replace(/&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
   };
   try {
-    const res = await musicFetch(url, { redirect: 'error', signal: AbortSignal.timeout(4500),
+    const res = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(4500),
       headers: { Referer: 'https://y.qq.com/portal/player.html' } });
     if (res.ok) {
       const data = await res.json();
       const lyric = decode(data.lyric);
       if (/\[\d+:\d+/.test(lyric)) return { lyric, translation: decode(data.trans || data.tlyric) };
-    } else res.body?.destroy();
+    } else await res.body?.cancel();
   } catch { /* Use the signed-in lyric API below. */ }
   return qqRequest('lyric', { mid, credential });
 }
@@ -385,7 +301,7 @@ async function fetchQQAudio(ticket, headers, signal) {
         return result;
       }
       if (r.status === 416) return result;
-      r.body?.destroy();
+      await r.body?.cancel();
       failure = fail('QQ 音乐音频节点未返回可播文件（HTTP ' + r.status + '）', 502);
     } catch (error) {
       failure = error;
@@ -464,7 +380,7 @@ async function streamAudio(req, res, qq = false) {
       res.end();
       return;
     }
-    await pipeline(response.body, res);
+    await pipeline(Readable.fromWeb(response.body), res);
   } catch (error) {
     if (!res.destroyed && !res.headersSent) {
       res.status(error.status || 502).json({
@@ -472,7 +388,7 @@ async function streamAudio(req, res, qq = false) {
       });
     }
   } finally {
-    response?.body?.destroy();
+    if (response?.body && !response.body.locked) await response.body.cancel().catch(() => {});
     res.off('close', onClose);
   }
 }
@@ -492,7 +408,7 @@ async function reportListening(songId, seconds, ended, savedCookie) {
   }]);
   let response, data;
   try {
-    response = await musicFetch(url, {
+    response = await fetch(url, {
       method: 'POST',
       body: new URLSearchParams(weapi({ logs, ...(csrf ? { csrf_token: csrf } : {}) })),
       headers: {
@@ -518,8 +434,7 @@ async function call(name, args = {}, cookie = '') {
   let r, timer;
   try {
     r = await Promise.race([
-      Promise.resolve(api[name]({ ...args, // API 4.41.1 selects tunnel.httpsOverHttp for the https: prefix.
-        proxy: routeAgent ? localProxy(musicRoute.secret).replace(/^http:/, 'https:') : false, ...(cookie ? { cookie } : {}) })),
+      Promise.resolve(api[name]({ ...args, ...(cookie ? { cookie } : {}) })),
       new Promise((_, reject) => { timer = setTimeout(() => reject(fail('网易云请求超时', 504)), 18000); }),
     ]);
   } catch (e) { const err=upstreamError(name,e); console.warn('[余音]',err.message); throw err; }
@@ -750,7 +665,6 @@ async function qqRequest(operation, input = {}, { timeout = 25000, signal, onPro
   return new Promise((resolve, reject) => {
     const process = spawn(runner, [path.join(__dirname, 'qqmusic.py')], {
       stdio: ['pipe', 'pipe', 'ignore'],
-      env: musicEnvironment(),
       timeout,
       signal,
       killSignal: 'SIGKILL',
@@ -796,7 +710,7 @@ async function qqRequest(operation, input = {}, { timeout = 25000, signal, onPro
         reject(fail('QQ 音乐返回了无法读取的数据', 502));
       }
     });
-    process.stdin.end(JSON.stringify({ operation, ...input, musicProxy: routeAgent ? localProxy(musicRoute.secret) : null }));
+    process.stdin.end(JSON.stringify({ operation, ...input }));
   });
 }
 
@@ -832,6 +746,8 @@ async function finishQQLogin(state, qr, result) {
   await writeJson(state.qqFile, result.credential);
   state.qqCredential = result.credential;
   state.qqAudio.clear();
+  state.qqLinks?.clear();
+  state.qqJob = null;
   state.qqQr = null;
   return { state: 'DONE' };
 }
@@ -874,46 +790,115 @@ function startMobileQQ(state, qr) {
   });
 }
 
+// Signed URLs stay in this user's memory. Audio tickets are minted only on play.
+const qqCacheLimit = 2000;
+function qqCached(s, mid) {
+  const hit = s.qqLinks?.get(mid);
+  if (hit && hit.expires > Date.now() + 10000) return hit;
+  s.qqLinks?.delete(mid);
+}
+function rememberQQ(s, mid, result) {
+  const groups = new Map();
+  for (const { url, type } of result.sources || [{ url: result.source, type: 'mp3' }]) {
+    if (!['mp3', 'm4a'].includes(type)) continue;
+    try {
+      const safe = qqAudioUrl(url);
+      const key = type + ':' + safe.pathname;
+      if (!groups.has(key)) groups.set(key, { type, sources: [] });
+      const sources = groups.get(key).sources;
+      if (!sources.includes(safe.href) && sources.length < 4) sources.push(safe.href);
+    } catch { /* Ignore untrusted nodes. */ }
+  }
+  if (!groups.size) throw fail('QQ 音乐未提供可用的 HTTPS 音频地址', 502);
+  const expires = Date.now() + (number(result.expires, 900, 3600) || 900) * 1000;
+  const entry = { groups: [...groups.values()], expires, web: result.web === true };
+  const links = s.qqLinks ??= new Map();
+  links.delete(mid);
+  if (links.size >= qqCacheLimit) links.delete(links.keys().next().value);
+  links.set(mid, entry);
+  return entry;
+}
+
+async function prepareQQ(s, job, args) {
+  const credential = requireQQ(s);
+  const active = () => s.qqCredential === credential && s.qqJob === job && job.running;
+  const seen = new Set();
+  let empty = 0;
+  let batchSize = 6;
+  for (let page = 1; active(); page++) {
+    const data = await qqLibrary(s, args.id ? 'playlist' : 'favorites', { ...args, page }, false);
+    const tracks = [];
+    for (const song of data.tracks) {
+      if (!/^[a-zA-Z0-9]{8,32}$/.test(song.id) || seen.has(song.id)) continue;
+      if (seen.size >= qqCacheLimit) break;
+      seen.add(song.id);
+      tracks.push(song);
+    }
+    if (!tracks.length) return;
+    for (let i = 0; i < tracks.length && active();) {
+      const batch = tracks.slice(i, i + batchSize);
+      const missing = batch.filter(song => !qqCached(s, song.id));
+      if (missing.length) {
+        const results = await qqWebPlayback(missing, credential, {}).catch(() => null);
+        if (!active()) return;
+        if (!results?.size && batchSize > 1) {
+          // Some accounts only get a response for one track at a time.
+          batchSize = 1;
+          continue;
+        }
+        for (const [mid, result] of results || []) rememberQQ(s, mid, result);
+        if (!results?.size) {
+          const song = missing[0];
+          try {
+            const result = await qqRequest('play', { mid: song.id, mediaMid: song.mediaMid, credential }, { timeout: 38000 });
+            if (!active()) return;
+            rememberQQ(s, song.id, result);
+          } catch (error) {
+            if (error.status !== 403) throw error;
+          }
+        }
+        empty = missing.some(song => qqCached(s, song.id)) ? 0 : empty + 1;
+      }
+      for (const song of batch) {
+        if (qqCached(s, song.id)) job.ids.push(song.id);
+        else job.skipped++;
+      }
+      i += batch.length;
+      if (empty >= 3) throw fail('连续多次未取得地址，已暂停。请在能正常点歌时重试');
+      if (missing.length) await new Promise(resolve => setTimeout(resolve, 500));
+    }
+    if (!data.more) return;
+    if (seen.size >= qqCacheLimit) { job.note = '已到本次上限'; return; }
+  }
+}
+
 async function mount(router, sessions) {
   states = sessions;
-  await loadRoute();
   const imported = await import('@neteasecloudmusicapienhanced/api');
   api = { ...(imported.default || {}), ...imported };
   const route = (name, handler) => router.post('/' + name, async (req, res) => {
     res.set('Cache-Control', 'no-store');
     try {
       const state = await session(req);
-      const result = await handler(state, req.body || {}, req);
+      const result = await handler(state, req.body || {});
       res.json(result);
     } catch (e) { res.status(Number.isInteger(e.status) && e.status >= 400 && e.status < 600 ? e.status : 500).json({ error: e.status ? e.message : '本地音乐服务发生错误' }); }
   });
-  route('network', async (_, body, req) => {
-    if (!req.user?.profile?.admin) throw fail('仅酒馆管理员可设置音乐直连', 403);
-    if (typeof body.enabled === 'boolean') await changeRoute(body.enabled);
-    return { enabled: musicRoute.enabled, config: body.format ? routeConfig(body.format) : undefined };
-  });
   route('qq/status', s => {
     const qr = s.qqQr;
-    const pending = qr?.channel === 'mobile' && qr.image && !qr.reply && !qr.error && Date.now() < qr.until;
+    const pending = qr?.image && !qr.reply && !qr.error && Date.now() < qr.until;
     return { playbackApi: 2, loggedIn: Boolean(s.qqCredential?.musickey), ...(pending ? { image: qr.image } : {}) };
   });
-  route('qq/qr/start', async (s, b) => {
+  route('qq/qr/start', async s => {
     if (s.qqBusy || Date.now() - (s.qqLastStart || 0) < 4000) throw fail('请勿频繁生成 QQ 音乐二维码', 429);
-    const channel = ['qq', 'wx', 'mobile'].includes(b.channel) ? b.channel : 'mobile';
     s.qqLastStart = Date.now();
     s.qqBusy = true;
     s.qqQr?.controller?.abort();
     s.qqQr = null;
     try {
-      if (channel === 'mobile') {
-        const qr = { channel, controller: new AbortController() };
-        s.qqQr = qr;
-        return await startMobileQQ(s, qr);
-      }
-      const result = await qqRequest('qr-start', { channel });
-      if (!result.key || !/^data:image\/(?:png|jpeg);base64,/.test(result.image)) throw fail('QQ 音乐未返回二维码', 502);
-      s.qqQr = { channel, key: result.key, until: Date.now() + 150000 };
-      return { image: result.image };
+      const qr = { controller: new AbortController() };
+      s.qqQr = qr;
+      return await startMobileQQ(s, qr);
     } finally { s.qqBusy = false; }
   });
   route('qq/qr/check', async s => {
@@ -925,10 +910,10 @@ async function mount(router, sessions) {
     s.qqBusy = true;
     try {
       if (qr.error) throw qr.error;
-      const result = qr.channel === 'mobile' ? qr.reply : await qqRequest('qr-check', { channel: qr.channel, key: qr.key });
+      const result = qr.reply;
       if (!result) return { state: qr.exchanging ? 'EXCHANGE' : qr.scanned ? 'CONF' : 'SCAN' };
       if (result.state === 'TIMEOUT') return expired;
-      return qr.channel === 'mobile' ? result : await finishQQLogin(s, qr, result);
+      return result;
     } finally { s.qqBusy = false; }
   });
   route('qq/logout', async s => {
@@ -939,6 +924,8 @@ async function mount(router, sessions) {
     s.qqPending = new Map();
     await fs.rm(s.qqFile + '.library', { recursive: true, force: true }).catch(() => {});
     s.qqAudio.clear();
+    s.qqLinks?.clear();
+    s.qqJob = null;
     await fs.rm(s.qqFile, { force: true });
     return { ok: true };
   });
@@ -962,47 +949,61 @@ async function mount(router, sessions) {
     if (typeof b.id !== 'string' || !/^[a-zA-Z0-9]{8,32}$/.test(b.id)) throw fail('无效的 QQ 音乐歌曲 ID');
     return qqLyrics(b.id, requireQQ(s));
   });
+  route('qq/prepare', (s, b) => {
+    requireQQ(s);
+    const args = b.id == null ? {} : { id: id(b.id), dirid: number(b.dirid, 0, 1000000000) };
+    const list = args.id || 'favorites';
+    if (b.action === 'stop' && s.qqJob?.list === list) {
+      s.qqJob.running = false;
+      s.qqJob.note = '已停止';
+    }
+    if (b.action === 'start' && !s.qqJob?.running) {
+      const job = s.qqJob = { list, running: true, ids: [], skipped: 0 };
+      void prepareQQ(s, job, args).catch(error => {
+        if (job.running) job.note = error.status ? error.message : '读取中断，请重试';
+      }).finally(() => { job.running = false; });
+    }
+    if (s.qqJob?.list === list) {
+      const { ids, ...status } = s.qqJob;
+      return { ...status, ready: ids.filter(mid => qqCached(s, mid)).length };
+    }
+    return { busy: Boolean(s.qqJob?.running) };
+  });
   route('qq/play', async (s, b) => {
     if (typeof b.id !== 'string' || !/^[a-zA-Z0-9]{8,32}$/.test(b.id)) throw fail('无效的 QQ 音乐歌曲 ID');
     const credential = requireQQ(s);
     const mediaMid = typeof b.mediaMid === 'string' && /^[a-zA-Z0-9]{8,32}$/.test(b.mediaMid) ? b.mediaMid : undefined;
-    const diagnostic = { web: b.nativeOnly === true ? '音频加载失败' : '请求失败' };
-    let result = null;
-    if (b.nativeOnly !== true) {
-      result = await qqWebPlayback(b.id, credential, mediaMid, diagnostic).catch(() => null);
-    }
-    if (s.qqCredential !== credential) throw fail('QQ 音乐登录状态已改变', 401);
-    if (!result) {
-      try {
-        result = await qqRequest('play', { mid: b.id, mediaMid, credential }, { timeout: 38000 });
-      } catch (error) {
-        if (error.status === 403) throw fail(error.message + ' · 网页 ' + diagnostic.web, 403);
-        throw error;
+    if (b.nativeOnly === true || b.refresh === true) s.qqLinks?.delete(b.id);
+    let entry = qqCached(s, b.id);
+    const cached = Boolean(entry);
+    if (!entry) {
+      const diagnostic = { web: b.nativeOnly === true ? '音频加载失败' : '请求失败' };
+      let result = null;
+      if (b.nativeOnly !== true) {
+        const batch = await qqWebPlayback([{ id: b.id, mediaMid }], credential, diagnostic).catch(() => null);
+        result = batch?.get(b.id);
       }
+      if (s.qqCredential !== credential) throw fail('QQ 音乐登录状态已改变', 401);
+      if (!result) {
+        try {
+          result = await qqRequest('play', { mid: b.id, mediaMid, credential }, { timeout: 38000 });
+        } catch (error) {
+          if (error.status === 403) throw fail(error.message + ' · 网页 ' + diagnostic.web, 403);
+          throw error;
+        }
+      }
+      if (s.qqCredential !== credential) throw fail('QQ 音乐登录状态已改变', 401);
+      entry = rememberQQ(s, b.id, result);
     }
-    if (s.qqCredential !== credential) throw fail('QQ 音乐登录状态已改变', 401);
-    const ticket = crypto.randomBytes(24).toString('hex');
-    const groups = new Map();
-    for (const { url, type } of result.sources || [{ url: result.source, type: 'mp3' }]) {
-      if (!['mp3', 'm4a'].includes(type)) continue;
-      try {
-        const safe = qqAudioUrl(url);
-        const key = type + ':' + safe.pathname;
-        if (!groups.has(key)) groups.set(key, { type, sources: [] });
-        const sources = groups.get(key).sources;
-        if (!sources.includes(safe.href) && sources.length < 4) sources.push(safe.href);
-      } catch { /* Ignore untrusted nodes. */ }
-    }
-    if (!groups.size) throw fail('QQ 音乐未提供可用的 HTTPS 音频地址', 502);
     for (const [key, item] of s.qqAudio) if (item.expires <= Date.now()) s.qqAudio.delete(key);
     const urls = [];
-    for (const group of groups.values()) {
+    for (const group of entry.groups) {
       if (s.qqAudio.size >= 32) s.qqAudio.delete(s.qqAudio.keys().next().value);
-      const key = urls.length ? crypto.randomBytes(24).toString('hex') : ticket;
-      s.qqAudio.set(key, { ...group, expires: Date.now() + (number(result.expires, 900, 3600) || 900) * 1000 });
+      const key = crypto.randomBytes(24).toString('hex');
+      s.qqAudio.set(key, { ...group, expires: entry.expires });
       urls.push('/api/plugins/' + info.id + '/qq/audio/' + key);
     }
-    return { url: urls[0], alternatives: urls.slice(1), web: result.web === true };
+    return { url: urls[0], alternatives: urls.slice(1), web: entry.web, cached };
   });
   router.get('/qq/audio/:ticket', (req, res) => streamAudio(req, res, true));
   route('settings', async s => ({ settings: await readSettings(s) }));
@@ -1182,8 +1183,5 @@ async function init(router) {
   router.use((req, res, next) => active(req, res, next));
   console.log('[桃桃 · 余音] 本地音乐服务已启动');
 }
-async function exit() {
-  states.clear();
-  for (const agent of Object.values(directAgents)) agent.destroy();
-}
+async function exit() { states.clear(); }
 module.exports = { info, init, exit, mount, mountVersion: 1 };
