@@ -82,6 +82,37 @@ git -C ~/SillyTavern/plugins/taomini-music pull --ff-only origin main && mkdir -
 
 同步仅处理来源为本仓库、处在 `main` 分支且没有本地改动的 Git 安装。要关闭余音的网页在线更新和启动时前端同步，可执行 `touch "$HOME/.taomini-music/disable-frontend-sync"`。若需固定旧版，也可以在两份余音安装目录切到指定提交。若要关闭酒馆对所有服务端插件的更新，把 `enableServerPluginsAutoUpdate` 设为 `false`。
 
+### 余音音乐流量直连
+
+从 0.2.33 起，余音的服务端音乐请求使用单独的直连设置。网易云、QQ 音乐的音频、歌词、登录和歌单请求都不继承酒馆的请求代理。保留酒馆聊天和 GitHub 更新的网络设置。新增平台时，服务端复用 `musicFetch`，独立进程用 `musicEnvironment()`，并按实际域名补充分流规则。
+
+安卓 VPN 仍能接管应用的网络连接。要让它直接放行音乐，请在代理客户端使用规则模式，把下面对应的一组加在兜底代理规则前。不要覆盖整个订阅，也不用排除 Termux。匹配同一域名的其他应用也会直连。浏览器载入封面也遵守手机规则。酷狗目前仅预留主域名，未接入播放器。
+
+**Clash Meta / FlClash** 在现有 `rules:` 列表开头加入以下条目。
+
+```yaml
+  - DOMAIN-SUFFIX,music.163.com,DIRECT
+  - DOMAIN-SUFFIX,music.126.net,DIRECT
+  - DOMAIN-SUFFIX,y.qq.com,DIRECT
+  - DOMAIN-SUFFIX,qqmusic.qq.com,DIRECT
+  - DOMAIN-SUFFIX,music.tc.qq.com,DIRECT
+  - DOMAIN-SUFFIX,y.gtimg.cn,DIRECT
+  - DOMAIN-SUFFIX,tencentmusic.com,DIRECT
+  - DOMAIN-SUFFIX,kugou.com,DIRECT
+```
+
+**v2rayNG** 在路由中添加直连规则，出站选择 `direct`，以下内容填入域名栏。
+
+```text
+domain:music.163.com,domain:music.126.net,domain:y.qq.com,domain:qqmusic.qq.com,domain:music.tc.qq.com,domain:y.gtimg.cn,domain:tencentmusic.com,domain:kugou.com
+```
+
+**NekoBox** 在路由中新增直连规则，匹配方式选择域名后缀。支持 sing-box 原始路由配置的版本可把下列单条规则加入现有 `route.rules`。出站名称按本机直连标签填写。
+
+```json
+{"domain_suffix": ["music.163.com", "music.126.net", "y.qq.com", "qqmusic.qq.com", "music.tc.qq.com", "y.gtimg.cn", "tencentmusic.com", "kugou.com"], "outbound": "direct"}
+```
+
 ### 3. 登录并听歌
 
 点击 ♫ 悬浮球，获取二维码，使用网易云 App 扫码并确认。同一台手机可截图，在网易云扫一扫中尝试从相册识别；如果该版本不支持相册扫码，请用另一块屏幕显示二维码。登录后打开「搜索」或「我的」。点击歌曲后，服务端用本地扫码会话向网易云网页播放接口取得该曲的音频地址，再通过酒馆本地服务串流给播放器。点击空白处或 × 收起，音乐会继续播放。

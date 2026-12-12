@@ -2,10 +2,17 @@
 import asyncio
 import base64
 import json
+import os
 import sys
 from secrets import randbelow
 from contextlib import aclosing
 from urllib.parse import urljoin, urlsplit
+
+# PRoot may rebuild the environment after the parent launches the adapter.
+for name in list(os.environ):
+    if name.lower() in {"http_proxy", "https_proxy", "all_proxy", "ws_proxy", "wss_proxy", "socks_proxy"}:
+        del os.environ[name]
+os.environ["NO_PROXY"] = os.environ["no_proxy"] = "*"
 
 from qqmusic_api import Client, Credential
 from qqmusic_api.models.login import QR, QRLoginType
