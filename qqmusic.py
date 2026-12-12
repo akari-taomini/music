@@ -32,6 +32,8 @@ def qr_result(result):
     reply = {"state": result.event.name}
     if result.credential:
         reply["credential"] = result.credential.model_dump(mode="json", by_alias=True)
+        # Preserve large identifiers across the Node JSON boundary.
+        reply["credential"]["str_musicid"] = result.credential.str_musicid or str(result.credential.musicid)
     return reply
 
 
@@ -160,9 +162,8 @@ async def play(client, mid, credential, media_mid):
         return {"error": "QQ 音乐当前设备的播放授权受限（104013）", "status": 403}
 
     formats = [SongFileType.MP3_128, SongFileType.ACC_96, SongFileType.MP3_320]
-    files = [SongFileInfo(mid=mid, media_mid=media_mid or None, file_type=f) for f in formats]
-    if media_mid:
-        files.append(SongFileInfo(mid=mid, file_type=SongFileType.MP3_128))
+    file_id = mid + (media_mid or mid)
+    files = [SongFileInfo(mid=mid, media_mid=file_id, file_type=f) for f in formats]
     codes = []
     roots = ["https://dl.stream.qqmusic.qq.com/", "https://isure.stream.qqmusic.qq.com/"]
     result = await client.song.get_song_urls(files, credential=credential)

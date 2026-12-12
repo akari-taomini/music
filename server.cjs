@@ -193,45 +193,58 @@ async function fetchAudio(source, headers, signal, validateUrl = audioUrl) {
 
 // Ask the QQ Music web player service directly, without launching PRoot.
 // Credentials are sent only to this fixed API. The CDN gets the signed path alone.
-async function qqWebPlayback(mid, credential, mediaMid, explicit = true) {
+async function qqWebPlayback(mid, credential, mediaMid, diagnostic) {
   const uin = String(credential.str_musicid || credential.musicid);
   const key = credential.musickey;
   if (!/^\d+$/.test(uin) || typeof key !== 'string' || /[;\s]/.test(key)) return null;
-  const ids = [...new Set([mediaMid, mid].filter(Boolean))];
-  const filename = ids.flatMap(id => ['M500' + id + '.mp3', 'C400' + id + '.m4a', 'M800' + id + '.mp3']);
-  const songs = explicit ? filename.map(() => mid) : [mid];
+  // Full stream filenames use two consecutive identifiers, even when they match.
+  const fileId = mid + (mediaMid || mid);
+  const filename = ['M500' + fileId + '.mp3', 'C400' + fileId + '.m4a', 'M800' + fileId + '.mp3'];
+  const songs = filename.map(() => mid);
   let token = 5381;
   for (const c of key) token = (Math.imul(token, 33) + c.charCodeAt(0)) & 0x7fffffff;
   const response = await fetch('https://u.y.qq.com/cgi-bin/musicu.fcg', {
     method: 'POST', redirect: 'error', signal: AbortSignal.timeout(7500),
     headers: {
-      'Content-Type': 'application/json', Referer: 'https://y.qq.com/', Origin: 'https://y.qq.com',
+      'Content-Type': 'application/json', Referer: 'https://y.qq.com/',
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
       Cookie: 'uin=' + uin + '; qqmusic_uin=' + uin + '; qm_keyst=' + key + '; qqmusic_key=' + key,
     },
     body: JSON.stringify({
-      comm: explicit ? { ct: 19, cv: 0, uin, format: 'json', authst: key }
-        : { ct: 24, cv: 4747474, platform: 'yqq.json', format: 'json', uin,
-        g_tk: token, g_tk_new_20200303: token, tmeLoginType: credential.loginType },
-      req_0: { module: 'vkey.GetVkeyServer', method: 'CgiGetVkey', param: {
+      comm: { ct: 24, cv: 4747474, platform: 'yqq.json', format: 'json', uin,
+        inCharset: 'utf-8', outCharset: 'utf-8', notice: 0, needNewCode: 1,
+        g_tk: token, g_tk_new_20200303: token },
+      req_0: { module: 'music.vkey.GetVkey', method: 'UrlGetVkey', param: {
         guid: String(crypto.randomInt(1000000000, 10000000000)), uin, songmid: songs,
-        ...(explicit ? { filename } : {}), songtype: songs.map(() => 0), loginflag: 1, platform: '20',
+        filename, songtype: songs.map(() => 0), loginflag: 1, platform: '20',
       } },
     }),
   });
-  if (!response.ok) { await response.body?.cancel(); return null; }
+  if (!response.ok) {
+    diagnostic.web = 'HTTP ' + response.status;
+    await response.body?.cancel();
+    return null;
+  }
   const reply = await response.json();
-  if (reply.code !== 0 || reply.req_0?.code !== 0) return null;
+  const code = Number(reply.code || reply.req_0?.code || 0);
+  if (code || !reply.req_0?.data) {
+    diagnostic.web = code || '无数据';
+    return null;
+  }
+  diagnostic.web = '无整曲';
   const data = reply.req_0.data;
   const sources = [];
   const roots = Array.isArray(data.sip) ? data.sip.slice(0, 6) : [];
   roots.push('https://ws.stream.qqmusic.qq.com/', 'https://dl.stream.qqmusic.qq.com/', 'https://isure.stream.qqmusic.qq.com/');
   for (const item of data.midurlinfo || []) {
-    if (item.songmid !== mid || item.result !== 0 || !item.purl || item.ekey || item.freeTrialInfo) continue;
+    if (item.songmid !== mid || (item.filename && !filename.includes(item.filename))) continue;
+    if (Number.isInteger(item.result) && item.result !== 0) diagnostic.web = item.result;
+    if (Number(item.result) !== 0 || !item.purl || item.ekey || item.freeTrialInfo) continue;
     for (const root of roots) {
       try {
         const url = qqAudioUrl(item.purl, root);
         const match = url.pathname.match(/\/(?:M500|M800|C400|C600)[a-z0-9_-]+\.(mp3|m4a)$/i);
-        if (match) sources.push({ url: url.href, type: match[1].toLowerCase() });
+        if (match && filename.includes(match[0].slice(1))) sources.push({ url: url.href, type: match[1].toLowerCase() });
       } catch { /* Ignore unusable nodes. */ }
     }
   }
@@ -853,15 +866,20 @@ async function mount(router, sessions) {
     if (typeof b.id !== 'string' || !/^[a-zA-Z0-9]{8,32}$/.test(b.id)) throw fail('无效的 QQ 音乐歌曲 ID');
     const credential = requireQQ(s);
     const mediaMid = typeof b.mediaMid === 'string' && /^[a-zA-Z0-9]{8,32}$/.test(b.mediaMid) ? b.mediaMid : undefined;
-    let web = null;
+    const diagnostic = { web: b.nativeOnly === true ? '音频加载失败' : '请求失败' };
+    let result = null;
     if (b.nativeOnly !== true) {
-      web = await qqWebPlayback(b.id, credential, mediaMid).catch(() => null);
-      if (!web && s.qqCredential === credential) {
-        web = await qqWebPlayback(b.id, credential, mediaMid, false).catch(() => null);
-      }
+      result = await qqWebPlayback(b.id, credential, mediaMid, diagnostic).catch(() => null);
     }
     if (s.qqCredential !== credential) throw fail('QQ 音乐登录状态已改变', 401);
-    const result = web || await qqRequest('play', { mid: b.id, mediaMid, nativeOnly: true, credential }, { timeout: 38000 });
+    if (!result) {
+      try {
+        result = await qqRequest('play', { mid: b.id, mediaMid, credential }, { timeout: 38000 });
+      } catch (error) {
+        if (error.status === 403) throw fail(error.message + ' · 网页 ' + diagnostic.web, 403);
+        throw error;
+      }
+    }
     if (s.qqCredential !== credential) throw fail('QQ 音乐登录状态已改变', 401);
     const ticket = crypto.randomBytes(24).toString('hex');
     const groups = new Map();
