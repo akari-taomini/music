@@ -20,6 +20,7 @@ def track(song):
         "artist": " / ".join(singer.name for singer in song.singer),
         "album": song.album.name,
         "cover": song.cover_url(),
+        "art": song.cover_url(800),
         "duration": song.interval * 1000,
         "fee": int(bool(song.pay.pay_play or song.pay.pay_month)),
     }
@@ -128,11 +129,31 @@ async def run(request):
         if operation == "search":
             result = await client.search.search_by_type(keyword=request["query"], num=20)
             return {"tracks": [track(song) for song in result.song if song.mid]}
-        if operation == "playlists":
-            result = await client.user.get_created_songlist(credential.musicid)
-            return {"playlists": [
-                {"id": str(item.id), "dirid": item.dirid, "name": item.title, "count": item.songnum}
-                for item in result.playlists if not item.invalid and (item.id or item.dirid)
+        if operation == "lyric":
+            result = await client.lyric.get_lyric(request["mid"], trans=True)
+            return {"lyric": result.lyric, "translation": result.trans}
+        euin = credential.encrypt_uin
+        if operation == "profile":
+            if not euin:
+                return {}
+            info = (await client.user.get_homepage(euin)).base_info
+            return {"name": info.name, "avatar": info.avatar}
+        if operation in {"favorites", "saved"} and not euin:
+            return {"error": "当前登录信息缺少 QQ 音乐收藏所需的账号标识"}
+        if operation == "favorites":
+            result = await client.user.get_fav_song(euin, page=request["page"], num=50)
+            return {"tracks": [track(song) for song in result.songs if song.mid],
+                    "more": bool(result.hasmore), "total": result.total}
+        if operation in {"playlists", "saved"}:
+            saved = operation == "saved"
+            if saved:
+                result = await client.user.get_fav_songlist(euin, page=request["page"], num=30)
+            else:
+                result = await client.user.get_created_songlist(credential.musicid)
+            return {"more": saved and bool(result.hasmore), "playlists": [
+                {"id": str(item.id), "dirid": item.dirid, "name": item.title, "count": item.songnum,
+                 "cover": item.picurl or item.album_pic_url or getattr(item, "bigpic_url", "")}
+                for item in result.playlists if not getattr(item, "invalid", False) and (item.id or item.dirid)
             ]}
         if operation == "playlist":
             result = await client.songlist.get_detail(int(request["id"]), request["dirid"],

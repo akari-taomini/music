@@ -703,6 +703,16 @@ async function mount(router, sessions) {
     if (!query) throw fail('请输入歌名或歌手');
     return qqRequest('search', { query, credential: requireQQ(s) });
   });
+  route('qq/profile', s => qqRequest('profile', { credential: requireQQ(s) }));
+  for (const operation of ['favorites', 'saved']) {
+    route('qq/' + operation, (s, b) => qqRequest(operation, {
+      page: Math.max(1, number(b.page, 1, 2000)), credential: requireQQ(s),
+    }));
+  }
+  route('qq/lyric', (s, b) => {
+    if (typeof b.id !== 'string' || !/^[a-zA-Z0-9]{8,32}$/.test(b.id)) throw fail('无效的 QQ 音乐歌曲 ID');
+    return qqRequest('lyric', { mid: b.id, credential: requireQQ(s) });
+  });
   route('qq/playlists', s => qqRequest('playlists', { credential: requireQQ(s) }));
   route('qq/playlist', (s, b) => qqRequest('playlist', {
     id: id(b.id), dirid: number(b.dirid, 0, 1000000000),

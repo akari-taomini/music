@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const KEY = '__taominiMusic';
-  const version = '0.2.26';
+  const version = '0.2.27';
   const source = new URL(import.meta.url);
   const onlineUpdate = source.searchParams.get('taominiUpdate');
   if (onlineUpdate && (source.searchParams.get('expected') !== version || !window[KEY]?.canReplace?.())) return;
@@ -1052,8 +1052,55 @@
     .panel[data-page="now"] .astro-lunar { opacity: 0.22; }
     .panel[data-page="lyrics"] .art-layer { opacity: 0.34; }
     .panel.custom-wallpaper .art-layer { opacity: 0.22; }
-    .qq-view { display: grid; gap: 12px; margin-top: 10px; }
+    .qq-welcome { text-align:center; padding:22px 0 8px }
+    .qq-welcome strong { display:block; margin-top:9px; font-size:22px; font-weight:500; letter-spacing:.08em }
+    .qq-view { display:grid; grid-template-columns:minmax(0,1fr); gap:14px }
+    .qq-results { display:grid; grid-template-columns:minmax(0,1fr); gap:10px }
+    .qq-results > .qq-link { justify-self:start }
     .qq-view .now-actions { flex-wrap: wrap; }
+    .qq-view .search { margin:0; border-radius:24px; padding:3px 5px 3px 13px }
+    .qq-view .search .primary { border-radius:22px }
+    .qq-view .small:empty { display:none }
+    .qq-id,.qq-shelf,.qq-tabs,.qq-row,.qq-name { display:flex; align-items:center; gap:10px; min-width:0 }
+    .qq-id { padding:16px 12px; border:1px solid var(--line); border-radius:14px;
+      background:linear-gradient(118deg,color-mix(in srgb,var(--accent) 12%,var(--bg-card)),var(--bg-card)); }
+    .qq-face,.qq-thumb { display:grid; place-items:center; flex:none; overflow:hidden; background:var(--bg-card); color:var(--accent);
+      border:1px solid var(--line); font:italic 19px var(--font-serif); width:44px; height:44px; border-radius:8px }
+    .qq-face { width:50px; height:50px; border-radius:50% }
+    .qq-view img:not(.song-art) { width:100%; height:100%; object-fit:cover }
+    .qq-copy { flex:1; min-width:0; display:grid; gap:4px; text-align:left }
+    .qq-copy strong,.qq-recent span,.qq-row strong { text-overflow:ellipsis; white-space:nowrap; overflow:hidden; display:block }
+    .qq-copy strong { font-size:16px; font-weight:600 }
+    .qq-link { color:var(--muted); font-size:11px; padding:8px 2px; flex:none }
+    .qq-shortcuts { display:grid; grid-template-columns:repeat(3,1fr); gap:6px }
+    .qq-shortcuts button { display:grid; justify-items:center; gap:6px; padding:7px 0; font-size:12px }
+    .qq-shortcuts svg { color:var(--accent); width:21px; height:21px }
+    .qq-shelf,.qq-tabs { justify-content:space-between; font-size:15px; font-weight:600 }
+    .qq-tabs { border-bottom:1px solid var(--line); gap:16px; justify-content:flex-start }
+    .qq-tabs button { padding:10px 0; font-size:13px; color:var(--muted); border-bottom:2px solid transparent }
+    .qq-tabs button[aria-pressed="true"] { color:var(--accent); border-color:currentColor }
+    .qq-tabs button:last-child { margin-left:auto; width:32px }
+    .qq-tabs svg { width:15px; height:15px }
+    .qq-row { width:100%; padding:8px 0; border-bottom:1px solid var(--line) }
+    .qq-row strong { font-size:13px; font-weight:500 }
+    .qq-recent { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:6px }
+    .qq-recent button { min-width:0; text-align:left; font-size:12px }
+    .qq-recent .qq-thumb { width:100%; height:auto; aspect-ratio:1; display:grid; margin-bottom:6px }
+    .qq-view .qq-thumb img,.qq-face img { grid-area:1/1; min-height:0; min-width:0 }
+    .qq-thumb,.qq-face { grid-template: minmax(0,1fr) / minmax(0,1fr) }
+    .qq-view .qq-thumb img { aspect-ratio:1 }
+    .qq-name { margin:6px 0 12px; justify-content:space-between }
+    .qq-name strong { overflow-wrap:anywhere; font-size:15px }
+    .qq-name button { flex:none }
+    .qq-stage { position:relative; isolation:isolate; min-height:0; width:100%; height:100%; display:flex; gap:8px;
+      flex-direction:column; justify-content:center; text-align:left; padding:8px 4px }
+    .qq-glow { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.28; filter:blur(30px); z-index:-1; pointer-events:none }
+    .qq-art { min-height:0; flex:1; width:100%; object-fit:contain; filter:drop-shadow(0 8px 13px #0003); margin-bottom:6px }
+    .qq-stage strong { font-size:21px; line-height:1.3; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
+    .qq-stage .qq-by,.qq-line { font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:left }
+    .qq-stage .qq-line { color:var(--muted); padding:5px 0 8px; min-height:32px }
+    .qq-stage .qq-line:active { color:var(--accent) }
+
     .panel[data-page="official"] .art-backdrop { opacity: 0; }
 
     /* ========== Editorial Masthead Header ========== */
@@ -4059,6 +4106,11 @@
       renderView();
       return;
     }
+    if (tab === 'qq' && qqDetail) {
+      qqDetail = null;
+      renderView();
+      return;
+    }
     if (tab === 'lists' && selected) {
       selected = null;
       viewRev++;
@@ -4117,7 +4169,7 @@
     body.hidden = official;
     $('.nav').hidden = official || !profile;
     $('.player').hidden = official || (!profile && current?.source !== 'qq');
-    $('.account').textContent = tab === 'qq' ? (qqLogged ? '已登录 QQ 音乐' : '') : (profile?.name || 'QQ 音乐');
+    $('.account').textContent = current?.source === 'qq' && ['now', 'queue', 'lyrics'].includes(tab) ? 'QQ 音乐' : tab === 'qq' ? (qqLogged ? '已登录 QQ 音乐' : '') : (profile?.name || 'QQ 音乐');
     if (official) {
       panel.dataset.page = 'official';
       $('.settings-entry').hidden = true;
@@ -4534,7 +4586,36 @@
     return stage;
   }
 
+  function updateQQLine() {
+    const line = body.querySelector('.qq-line');
+    if (!line) return;
+    const item = lyrics.findLast(l => l.time <= audio.currentTime);
+    const text = item?.text || (lyrics.length ? lyrics[0].text : '查看歌词 ↗');
+    if (line.textContent !== text) line.textContent = text;
+  }
+
+  function renderQQCover() {
+    const stage = node('section', 'qq-stage');
+    const glow = node('img', 'qq-glow');
+    const art = node('img', 'qq-art');
+    glow.alt = '';
+    art.alt = current.album || current.name;
+    image(glow, current.cover);
+    image(art, current.art || current.cover);
+    art.onerror = () => { art.onerror = null; image(art, current.cover); };
+    const line = button('', () => switchTab('lyrics'), 'qq-line');
+    line.setAttribute('aria-label', '打开完整歌词');
+    const actions = node('div', 'now-actions');
+    actions.append(button('完整歌词 ↗', () => switchTab('lyrics'), 'now-switch'),
+      button('切换唱片', () => { qqVinyl = true; renderView(); }, 'now-switch'));
+    stage.append(glow, art, node('strong', '', current.name),
+      node('span', 'qq-by', current.artist), line, actions);
+    body.append(stage);
+    updateQQLine();
+  }
+
   function renderNow() {
+    if (current?.source === 'qq' && !qqVinyl && current.cover) return renderQQCover();
     if (!current) {
       const empty = node('div', 'login');
       empty.append(
@@ -4580,6 +4661,9 @@
       void savePreferences({ stageMode: nextMode });
     });
     actions.append(modeBtn);
+    if (current.source === 'qq' && current.cover) {
+      actions.replaceChildren(button('大封面', () => { qqVinyl = false; renderView(); }, 'now-switch'), modeBtn);
+    }
     body.append(actions);
   }
 
@@ -4614,6 +4698,7 @@
         queue = collection.slice();
       }
       void playAt(i);
+      if (tab === 'qq') switchTab('now');
     });
     return b;
   }
@@ -4627,7 +4712,7 @@
 
   const SEARCH_MOODS = ['City Pop', '纯音乐', 'J-Rock', '爵士', '后摇', '电影原声', '古典钢琴', '民谣', '夜雨'];
 
-  let qqLogged = null;
+  let qqLogged = null, qqProfile = null, qqDetail = null, qqSaved = false, qqVinyl = false, qqHistory = [];
 
   function resumeQQLogin() {
     if (document.hidden || dead || !opened || tab !== 'qq' || qqLogged) return;
@@ -4657,7 +4742,9 @@
       const methods = node('div', 'now-actions');
       const start = button('扫码登录', () => void authorize(), 'primary');
       methods.append(start);
-      box.append(methods, frame, status);
+      const welcome = node('div', 'qq-welcome');
+      welcome.append(node('span', 'meta-tag', 'QQ MUSIC  /  余音'), node('strong', '', '我的音乐'));
+      box.append(welcome, methods, frame, status);
 
       function showLoggedIn() {
         if (!active()) return;
@@ -4728,18 +4815,26 @@
     }
 
     const form = node('form', 'search');
+    const icon = node('span', 'search-ic');
+    icon.innerHTML = ICONS.search;
     const input = node('input');
-    input.placeholder = '搜索 QQ 音乐歌曲';
+    input.placeholder = '搜索 QQ 音乐歌曲、歌手';
     input.required = true;
     input.maxLength = 120;
     const submit = node('button', 'primary', '搜索');
     submit.type = 'submit';
-    form.append(input, submit);
-    const results = node('div');
+    form.append(icon, input, submit);
+    const results = node('div', 'qq-results');
+    box.append(form, status, results);
     let action = 0;
-    async function load(route, args, display) {
-      const request = ++action;
+    function clear() {
       results.replaceChildren();
+      status.textContent = '';
+      body.scrollTop = 0;
+      return ++action;
+    }
+    async function load(route, args, display) {
+      const request = clear();
       status.textContent = '正在读取…';
       try {
         const reply = await api('qq/' + route, args);
@@ -4747,34 +4842,66 @@
         status.textContent = '';
         display(reply);
       } catch (error) {
-        if (active() && request === action) status.textContent = error.message;
+        if (active() && request === action) {
+          status.textContent = error.message;
+          results.append(button('‹ 我的音乐', home, 'qq-link'));
+        }
       }
     }
-    function showList(list, page) {
-      void load('playlist', { id: list.id, dirid: list.dirid, page }, ({ tracks, more }) => {
-        results.append(node('h3', '', list.name));
-        renderTracks(results, tracks);
-        const paging = node('div', 'now-actions');
-        if (page > 1) paging.append(button('上一页', () => showList(list, page - 1), 'now-switch'));
-        if (more) paging.append(button('下一页', () => showList(list, page + 1), 'now-switch'));
-        results.append(paging);
-      });
+    function thumb(url, cls = 'qq-thumb') {
+      const holder = node('span', cls, '♫');
+      const pic = node('img');
+      pic.loading = 'lazy';
+      pic.alt = '';
+      pic.onerror = () => { holder.textContent = '♫'; };
+      image(pic, url);
+      if (!pic.hidden) holder.replaceChildren(pic);
+      return holder;
+    }
+    function play(songs, i = 0) {
+      queuePlaylist = null;
+      queue = songs.slice();
+      void playAt(i);
+      switchTab('now');
+    }
+    function paging(parent, page, more, jump) {
+      if (page === 1 && !more) return;
+      const bar = node('div', 'now-actions');
+      if (page > 1) bar.append(button('上一页', () => jump(page - 1), 'now-switch'));
+      bar.append(node('span', 'small', String(page)));
+      if (more) bar.append(button('下一页', () => jump(page + 1), 'now-switch'));
+      parent.append(bar);
+    }
+    function songsPage(title, songs, page = 1, more = false, list) {
+      qqDetail = { title, songs, page, more, list };
+      const head = node('div', 'qq-name');
+      head.append(node('strong', '', title));
+      if (songs.length) head.append(button(more || page > 1 ? '播放本页' : '播放全部', () => play(songs), 'now-switch'));
+      results.append(button('‹ 我的音乐', home, 'qq-link'), head);
+      renderTracks(results, songs);
+      paging(results, page, more, p => openTracks(list, p));
+    }
+    function openTracks(list, page = 1) {
+      const route = list ? 'playlist' : 'favorites';
+      void load(route, { id:list?.id, dirid:list?.dirid, page }, ({tracks, more}) =>
+        songsPage(list?.name || '我喜欢', tracks, page, more, list));
     }
     form.addEventListener('submit', event => {
       event.preventDefault();
-      void load('search', { query: input.value.trim() }, ({ tracks }) => renderTracks(results, tracks));
+      const query = input.value.trim();
+      if (query) void load('search', {query}, ({tracks}) => songsPage('搜索 · ' + query, tracks));
     });
-    const actions = node('div', 'now-actions');
-    actions.append(button('我的自建歌单', () => {
-      void load('playlists', {}, ({ playlists }) => {
-        if (!playlists.length) results.append(node('p', 'small', '暂无歌单'));
-        for (const list of playlists) {
-          results.append(button(list.name + ' · ' + list.count + ' 首', () => showList(list, 1), 'item'));
-        }
-      });
-    }, 'now-switch'), button('退出 QQ 音乐', () => {
-      void load('logout', {}, () => {
+    async function logout() {
+      clear();
+      status.textContent = '正在退出…';
+      form.hidden = true;
+      try {
+        await api('qq/logout');
+        if (dead) return;
         qqLogged = false;
+        qqProfile = qqDetail = null;
+        qqHistory = [];
+        qqSaved = false;
         if (current?.source === 'qq') {
           playRev++;
           audio.pause();
@@ -4785,10 +4912,96 @@
           lyrics = [];
           paintPlayer();
         }
-        renderView();
+        if (opened) renderView();
+      } catch (error) {
+        if (active()) {
+          form.hidden = false;
+          home();
+          status.textContent = error.message;
+        }
+      }
+    }
+    function home() {
+      qqDetail = null;
+      const request = clear();
+      const card = node('div', 'qq-id');
+      function identity() {
+        const copy = node('span', 'qq-copy');
+        copy.append(node('strong', '', qqProfile?.name || '我的音乐'), node('span', 'meta-tag', 'QQ MUSIC · 已登录'));
+        card.replaceChildren(thumb(qqProfile?.avatar, 'qq-face'), copy, button('退出登录', logout, 'qq-link'));
+      }
+      identity();
+      if (!qqProfile) void api('qq/profile').then(data => {
+        if (active() && request === action) { qqProfile = data; identity(); }
+      }).catch(() => {});
+      const shortcuts = node('div', 'qq-shortcuts');
+      function shortcut(label, path, fn) {
+        const b = button('', fn);
+        const mark = node('span');
+        mark.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"/></svg>';
+        b.append(mark, node('span', '', label));
+        shortcuts.append(b);
+      }
+      function history() { clear(); songsPage('最近播放 · 本次余音', qqHistory); }
+      shortcut('我喜欢', 'M12 21 3.6 12C-1 6 7 0 12 6 17 0 25 6 20.4 12Z', () => openTracks(null));
+      shortcut('最近播放', 'M3 11a9 9 0 1 1 2 7M3 4v7h6M12 7v5l4 2', history);
+      shortcut('播放队列', 'M3 5h18M3 11h12M3 17h8M16 15l5 3-5 3Z', () => {
+        clear(); songsPage('QQ 音乐队列', queue.filter(t => t.source === 'qq'));
       });
-    }, 'now-switch'));
-    box.append(form, actions, status, results);
+      results.append(card, shortcuts);
+      if (qqHistory.length) {
+        const shelf = node('section');
+        const head = node('div', 'qq-shelf', '最近播放');
+        head.append(button('本次余音 · ' + qqHistory.length + ' 首  ›', history, 'qq-link'));
+        const row = node('div', 'qq-recent');
+        const recent = qqHistory.slice();
+        recent.slice(0, 3).forEach((t, i) => {
+          const b = button('', () => play(recent, i));
+          b.append(thumb(t.cover), node('span', '', t.name), node('span', 'small', t.artist));
+          row.append(b);
+        });
+        shelf.append(head, row);
+        results.append(shelf);
+      }
+      const tabs = node('div', 'qq-tabs');
+      const lists = node('div');
+      const created = button('自建歌单', () => show(false));
+      const saved = button('收藏歌单', () => show(true));
+      const refresh = button('', () => show(qqSaved));
+      refresh.innerHTML = ICONS.refresh;
+      refresh.setAttribute('aria-label', '刷新歌单');
+      tabs.append(created, saved, refresh);
+      results.append(tabs, lists);
+      let serial = 0;
+      async function show(fav, page = 1) {
+        qqSaved = fav;
+        const seq = ++serial;
+        created.setAttribute('aria-pressed', String(!fav));
+        saved.setAttribute('aria-pressed', String(fav));
+        lists.replaceChildren(node('p', 'small', '正在读取歌单…'));
+        try {
+          const {playlists, more} = await api(fav ? 'qq/saved' : 'qq/playlists', {page});
+          if (!active() || request !== action || seq !== serial) return;
+          lists.replaceChildren();
+          if (!playlists.length) lists.append(node('p', 'small', fav ? '暂无收藏歌单' : '暂无自建歌单'));
+          for (const list of playlists) {
+            const b = button('', () => openTracks(list), 'qq-row');
+            const copy = node('span', 'qq-copy');
+            copy.append(node('strong', '', list.name), node('span', 'small', list.count + ' 首'));
+            b.append(thumb(list.cover), copy, node('span', 'small', '›'));
+            lists.append(b);
+          }
+          paging(lists, page, more, p => show(fav, p));
+        } catch (error) {
+          if (active() && seq === serial) lists.replaceChildren(node('p', 'small', error.message));
+        }
+      }
+      void show(qqSaved);
+    }
+    if (qqDetail) {
+      const {title, songs, page, more} = qqDetail;
+      songsPage(title, songs, page, more, qqDetail.list);
+    } else home();
   }
 
   function renderSearch() {
@@ -5403,11 +5616,12 @@
     } finally {
       if (startingAudio === rev) startingAudio = 0;
     }
-    if (rev !== playRev || dead || current.source === 'qq') return;
+    if (rev !== playRev || dead || !current) return;
     try {
-      const d = await api('lyric', { id: current.id });
+      const d = await api(current.source === 'qq' ? 'qq/lyric' : 'lyric', { id: current.id });
       if (rev !== playRev || dead) return;
       lyrics = parseLyrics(d.lyric, d.translation);
+      if (opened && tab === 'now' && current.source === 'qq') updateQQLine();
       if (opened && tab === 'lyrics') renderView();
     } catch {}
   }
@@ -5457,6 +5671,10 @@
     });
   });
 
+  listen(audio, 'playing', () => {
+    if (current?.source !== 'qq') return;
+    qqHistory = [current, ...qqHistory.filter(t => t.id !== current.id)].slice(0, 100);
+  });
   listen(audio, 'play', paintPlayer);
   listen(audio, 'pause', paintPlayer);
   listen(audio, 'ended', () => {
@@ -5488,6 +5706,7 @@
     seek.style.setProperty('--progress', pct);
     $('.player').style.setProperty('--progress', pct);
     ball.style.setProperty('--ball-prog', String(Number(val) / 1000));
+    if (opened && tab === 'now' && current?.source === 'qq' && lyrics.length) updateQQLine();
     if (opened && tab === 'lyrics' && lyrics.length) {
       let i = lyrics.findIndex(x => x.time > t) - 1;
       if (i === -2) i = lyrics.length - 1;
