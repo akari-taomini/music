@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const KEY = '__taominiMusic';
-  const version = '0.2.35';
+  const version = '0.2.36';
   const source = new URL(import.meta.url);
   const onlineUpdate = source.searchParams.get('taominiUpdate');
   if (onlineUpdate && (source.searchParams.get('expected') !== version || !window[KEY]?.canReplace?.())) return;
@@ -3476,7 +3476,7 @@
         '<div class="head-brand"><span class="head-vol">VOL.01</span><strong>余音 · ECHO</strong></div>',
         '<button type="button" class="account">网易云 ⇄</button>',
         '<button class="theme-toggle icon-btn" aria-label="切换昼夜主题" title="切换昼夜主题">', ICONS.moon, '</button>',
-        '<button class="settings-entry icon-btn" hidden aria-label="设置" title="设置">', ICONS.settings, '</button>',
+        '<button class="settings-entry icon-btn" hidden aria-label="外观与设置" title="外观与设置">', ICONS.settings, '</button>',
         '<button class="close icon-btn" aria-label="收起" title="收起">', ICONS.close, '</button>',
       '</header>',
       '<nav part="nav" class="nav" hidden>',
@@ -3522,7 +3522,7 @@
   const STAGE_MODE_KEY = 'taomini-music-stage-mode-v1';
   const BALL_STYLE_KEY = 'taomini-music-ball-charm-v2';
   const SEARCH_HIST_KEY = 'taomini-music-search-hist-v1';
-  const BALL_CHARMS = ['swallow', 'astrolabe', 'lace', 'wings', 'jade', 'watch', 'blossom', 'lens', 'capsule'];
+  const BALL_CHARMS = ['swallow', 'astrolabe', 'lace', 'wings', 'jade', 'watch', 'blossom', 'lens', 'seal', 'capsule'];
   const BALL_CHARM_LABELS = {
     auto: '跟随主题自动换装',
     swallow: '飞燕罗盘',
@@ -3611,13 +3611,10 @@
     }
   }
 
-  let memBallPref = (() => {
-    const v = readStorage(BALL_STYLE_KEY);
-    return BALL_CHARMS.includes(v) ? v : 'auto';
-  })();
-  function getBallPref() { return memBallPref; }
+  function getBallPref() { return BALL_CHARMS.includes(pref.ballCharm) ? pref.ballCharm : 'auto'; }
   function getActiveBallCharm() {
-    if (memBallPref !== 'auto') return memBallPref;
+    const charm = getBallPref();
+    if (charm !== 'auto') return charm;
     return THEME_DEFAULT_BALL[getSkin()] || 'swallow';
   }
   function syncBallCharm() {
@@ -3625,13 +3622,6 @@
     ball.dataset.ballCharm = charm;
     ball.title = '桃桃 · 余音（' + (BALL_CHARM_LABELS[charm] || charm) + '）';
   }
-  function setBallPref(v) {
-    memBallPref = BALL_CHARMS.includes(v) ? v : 'auto';
-    writeStorage(BALL_STYLE_KEY, memBallPref === 'auto' ? '' : memBallPref);
-    syncBallCharm();
-    position(pref.ball?.x, pref.ball?.y, pref.ball?.dock);
-  }
-
   let searchHistory = (() => {
     try {
       const raw = readStorage(SEARCH_HIST_KEY);
@@ -3782,6 +3772,8 @@
         const storage = window[storageName];
         const skinMode = storage.getItem(EXT_SKIN_KEY);
         const stageMode = storage.getItem(STAGE_MODE_KEY);
+        const charm = storage.getItem(BALL_STYLE_KEY);
+        if (!result.ballCharm && BALL_CHARMS.includes(charm)) result.ballCharm = charm;
         if (!result.skinMode && skinModes.has(skinMode)) result.skinMode = skinMode;
         if (!result.stageMode && STAGE_MODES.includes(stageMode)) result.stageMode = stageMode;
       } catch {}
@@ -3828,6 +3820,7 @@
           const appearance = legacyAppearance();
           const patch = {};
           if (settings.skinMode === undefined && appearance.skinMode) patch.skinMode = appearance.skinMode;
+          if (settings.ballCharm === undefined && appearance.ballCharm) patch.ballCharm = appearance.ballCharm;
           if (settings.stageMode === undefined && appearance.stageMode) patch.stageMode = appearance.stageMode;
           if (Object.keys(patch).length) ({ settings } = await api('settings/save', { patch, fillMissing: true }));
         }
@@ -3853,7 +3846,7 @@
       const patch = typeof updates === 'function' ? updates() : updates;
       const { settings } = await api('settings/save', { patch });
       if (!dead) {
-        applyPreferences(settings, Object.hasOwn(patch, 'ball'));
+        applyPreferences(settings, Object.hasOwn(patch, 'ball') || Object.hasOwn(patch, 'ballCharm') || Object.hasOwn(patch, 'skinMode'));
         if (success) message(success);
       }
     });
@@ -4132,12 +4125,21 @@
     renderView();
   }
 
-  listen($('.settings-entry'), 'click', () => switchTab('settings'));
+  let qqSettingsReturn = 'qq';
+  listen($('.settings-entry'), 'click', () => {
+    qqSettingsReturn = tab === 'now' ? 'now' : 'qq';
+    switchTab('settings');
+    body.scrollTop = 0;
+  });
   listen($('.back'), 'click', () => {
     if (officialFrame) {
       officialFrame.remove();
       officialFrame = null;
       renderView();
+      return;
+    }
+    if (tab === 'settings' && provider === 'qq') {
+      switchTab(qqSettingsReturn === 'now' && current ? 'now' : 'qq');
       return;
     }
     if (tab === 'qq' && qqDetail) {
@@ -4192,7 +4194,7 @@
   });
 
   function renderView() {
-    if (!profile && tab !== 'qq' && !(current && ['now', 'queue', 'lyrics'].includes(tab))) {
+    if (!profile && tab !== 'qq' && !(provider === 'qq' && tab === 'settings') && !(current && ['now', 'queue', 'lyrics'].includes(tab))) {
       renderLogin();
       return;
     }
@@ -4214,10 +4216,12 @@
       return;
     }
     panel.dataset.page = tab;
-    $('.settings-entry').hidden = !profile || tab === 'settings' || tab === 'now' || tab === 'lyrics' || tab === 'qq';
+    $('.settings-entry').hidden = provider === 'qq'
+      ? !['qq', 'now'].includes(tab)
+      : !profile || ['settings', 'now', 'lyrics'].includes(tab);
     $('.back').hidden = ['home', 'search'].includes(tab) || (tab === 'lists' && !selected);
     const [vol, title] = TAB_META[tab] || ['VOL.01', '余音'];
-    $('.head-vol').textContent = vol;
+    $('.head-vol').textContent = provider === 'qq' && tab === 'now' ? '' : vol;
     $('.head strong').textContent = title;
     for (const b of root.querySelectorAll('[data-tab]')) b.classList.toggle('active', b.dataset.tab === tab);
     body.replaceChildren();
@@ -4642,7 +4646,7 @@
     line.setAttribute('aria-label', '打开完整歌词');
     const actions = node('div', 'now-actions');
     actions.append(button('完整歌词 ↗', () => switchTab('lyrics'), 'now-switch'),
-      button('切换唱片', () => { qqVinyl = true; renderView(); }, 'now-switch'));
+      button('切换唱片', () => void savePreferences({ qqVinyl: true }), 'now-switch'));
     stage.append(glow, art, node('strong', '', current.name),
       node('span', 'qq-by', current.artist), line, actions);
     body.append(stage);
@@ -4650,7 +4654,7 @@
   }
 
   function renderNow() {
-    if (current?.source === 'qq' && !qqVinyl && current.cover) return renderQQCover();
+    if (current?.source === 'qq' && !pref.qqVinyl && current.cover) return renderQQCover();
     if (!current) {
       const empty = node('div', 'login');
       empty.append(
@@ -4697,7 +4701,7 @@
     });
     actions.append(modeBtn);
     if (current.source === 'qq' && current.cover) {
-      actions.replaceChildren(button('大封面', () => { qqVinyl = false; renderView(); }, 'now-switch'), modeBtn);
+      actions.replaceChildren(button('大封面', () => void savePreferences({ qqVinyl: false }), 'now-switch'), modeBtn);
     }
     body.append(actions);
   }
@@ -4747,7 +4751,7 @@
 
   const SEARCH_MOODS = ['City Pop', '纯音乐', 'J-Rock', '爵士', '后摇', '电影原声', '古典钢琴', '民谣', '夜雨'];
 
-  let qqLogged = null, qqProfile = null, qqDetail = null, qqSaved = false, qqVinyl = false, qqHistory = [];
+  let qqLogged = null, qqProfile = null, qqDetail = null, qqSaved = false, qqHistory = [];
 
   const qqMetadata = new Map();
   function qqRead(route, args = {}, refresh = false) {
@@ -5447,6 +5451,7 @@
 
   function renderSettings() {
     const box = node('div', 'settings');
+    const qq = provider === 'qq';
     const currentSkinMode = getSkinMode();
     const currentStagePref = getStagePref();
     const currentLevel = pref.level || 'standard';
@@ -5483,7 +5488,7 @@
     for (const val of ['auto', ...STAGE_MODES]) {
       const isAuto = val === 'auto';
       const label = isAuto ? '跟随当前主题自动匹配（推荐）' : STAGE_LABELS[val];
-      const pill = button(label, () => void savePreferences({ stageMode: val }), 'stage-pill' + (isAuto ? ' full-span' : '') + (currentStagePref === val ? ' active' : ''));
+      const pill = button(label, () => void savePreferences(qq ? { stageMode: val, qqVinyl: true } : { stageMode: val }), 'stage-pill' + (isAuto ? ' full-span' : '') + (currentStagePref === val ? ' active' : ''));
       stageGrid.append(pill);
     }
 
@@ -5531,24 +5536,35 @@
     for (const val of ['auto', ...BALL_CHARMS]) {
       const isAuto = val === 'auto';
       const label = isAuto ? '跟随当前主题自动换装（推荐）' : BALL_CHARM_LABELS[val];
-      const pill = button(label, () => {
-        setBallPref(val);
-        renderView();
-      }, 'stage-pill' + (isAuto ? ' full-span' : '') + (currentBallPref === val ? ' active' : ''));
+      const pill = button(label, () => void savePreferences({ ballCharm: val }), 'stage-pill' + (isAuto ? ' full-span' : '') + (currentBallPref === val ? ' active' : ''));
       ballGrid.append(pill);
     }
 
     box.append(
-      node('p', 'meta-tag', '[ ACCOUNT · ' + profile.name + ' ]'),
+      node('p', 'meta-tag', qq ? '[ QQ 音乐 · ' + (qqProfile?.name || '余音') + ' ]' : '[ ACCOUNT · ' + profile.name + ' ]'),
       node('div', 'settings-group-label', '视觉主题典藏（顶栏日月图标可快速切换昼夜）'),
       skinGrid,
-      node('div', 'settings-group-label', '播放页载体形态（也可在播放页点「形态 ↻」随时换）'),
+    );
+    if (qq) {
+      const layout = node('div', 'stage-grid');
+      for (const [vinyl, label] of [[false, '大封面'], [true, '主题唱片']]) {
+        const selected = (pref.qqVinyl === true) === vinyl;
+        const pill = button(label, () => void savePreferences({ qqVinyl: vinyl }), 'stage-pill' + (selected ? ' active' : ''));
+        pill.setAttribute('aria-pressed', String(selected));
+        layout.append(pill);
+      }
+      box.append(node('div', 'settings-group-label', 'QQ 音乐播放页'), layout);
+    }
+    box.append(
+      node('div', 'settings-group-label', qq ? '唱片样式（选择后切换到主题唱片）' : '播放页载体形态（也可在播放页点「形态 ↻」随时换）'),
       stageGrid,
       node('div', 'settings-group-label', '悬浮球专属挂饰（默认随主题换装，也可单独锁定）'),
       ballGrid,
       node('div', 'settings-group-label', '自定义背景图'),
       wallpaper,
       button('移除自定义背景', () => savePreferences({ wallpaper: null }, '已恢复主题底纹'), 'primary'),
+    );
+    if (!qq) box.append(
       node('div', 'settings-divider'),
       node('div', 'settings-group-label', '播放音质（取决于账号权限）'),
       segGroup,

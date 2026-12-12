@@ -490,12 +490,13 @@ async function readSettings(state) {
 
 function normalizeSettings(input) {
   const settings = {};
-  for (const key of ['skinMode', 'stageMode']) {
+  for (const key of ['skinMode', 'stageMode', 'ballCharm']) {
     if (typeof input[key] === 'string' && appearanceId.test(input[key])) settings[key] = input[key];
   }
   if (['qq', 'netease'].includes(input.provider)) settings.provider = input.provider;
   if (modes.includes(input.mode)) settings.mode = input.mode;
   if (levels.includes(input.level)) settings.level = input.level;
+  if (typeof input.qqVinyl === 'boolean') settings.qqVinyl = input.qqVinyl;
   if (typeof input.syncListening === 'boolean') settings.syncListening = input.syncListening;
   const ball = input.ball;
   if (ball && [ball.x, ball.y].every(n => Number.isFinite(n) && n >= 0 && n <= 100000) &&
