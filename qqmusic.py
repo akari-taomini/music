@@ -138,7 +138,7 @@ async def play(client, mid, credential, media_mid):
     if sources:
         return {"sources": sources, "expires": expiry or 900}
     code = next(iter(codes), None)
-    reason = {104003: "当前账号没有这首歌的整曲权限", 104013: "当前设备的播放授权受限",
+    reason = {104003: "本次未获整曲播放授权", 104013: "当前设备的播放授权受限",
               104004: "未能取得播放授权"}.get(code, "未返回可播放的 MP3 或 M4A 整曲")
     return {"error": "QQ 音乐" + reason + (f"（{code}）" if code else ""), "status": 403}
 

@@ -193,10 +193,13 @@ async function fetchAudio(source, headers, signal, validateUrl = audioUrl) {
 
 // Ask the QQ Music web player service directly, without launching PRoot.
 // Credentials are sent only to this fixed API. The CDN gets the signed path alone.
-async function qqWebPlayback(mid, credential) {
+async function qqWebPlayback(mid, credential, mediaMid, explicit = true) {
   const uin = String(credential.str_musicid || credential.musicid);
   const key = credential.musickey;
   if (!/^\d+$/.test(uin) || typeof key !== 'string' || /[;\s]/.test(key)) return null;
+  const ids = [...new Set([mediaMid, mid].filter(Boolean))];
+  const filename = ids.flatMap(id => ['M500' + id + '.mp3', 'C400' + id + '.m4a', 'M800' + id + '.mp3']);
+  const songs = explicit ? filename.map(() => mid) : [mid];
   let token = 5381;
   for (const c of key) token = (Math.imul(token, 33) + c.charCodeAt(0)) & 0x7fffffff;
   const response = await fetch('https://u.y.qq.com/cgi-bin/musicu.fcg', {
@@ -206,11 +209,12 @@ async function qqWebPlayback(mid, credential) {
       Cookie: 'uin=' + uin + '; qqmusic_uin=' + uin + '; qm_keyst=' + key + '; qqmusic_key=' + key,
     },
     body: JSON.stringify({
-      comm: { ct: 24, cv: 4747474, platform: 'yqq.json', format: 'json', uin,
+      comm: explicit ? { ct: 19, cv: 0, uin, format: 'json', authst: key }
+        : { ct: 24, cv: 4747474, platform: 'yqq.json', format: 'json', uin,
         g_tk: token, g_tk_new_20200303: token, tmeLoginType: credential.loginType },
       req_0: { module: 'vkey.GetVkeyServer', method: 'CgiGetVkey', param: {
-        guid: String(crypto.randomInt(1000000000, 10000000000)), uin, songmid: [mid],
-        songtype: [0], loginflag: 1, platform: '20',
+        guid: String(crypto.randomInt(1000000000, 10000000000)), uin, songmid: songs,
+        ...(explicit ? { filename } : {}), songtype: songs.map(() => 0), loginflag: 1, platform: '20',
       } },
     }),
   });
@@ -218,19 +222,44 @@ async function qqWebPlayback(mid, credential) {
   const reply = await response.json();
   if (reply.code !== 0 || reply.req_0?.code !== 0) return null;
   const data = reply.req_0.data;
-  const item = data.midurlinfo?.find(x => x.songmid === mid && x.result === 0 && x.purl && !x.ekey);
-  if (!item) return null;
   const sources = [];
-  const roots = Array.isArray(data.sip) ? data.sip.slice(0, 8) : [];
-  roots.push('https://dl.stream.qqmusic.qq.com/', 'https://isure.stream.qqmusic.qq.com/');
-  for (const root of roots) {
-    try {
-      const url = qqAudioUrl(item.purl, root);
-      const match = url.pathname.match(/\/(?:M500|M800|C400|C600)[a-z0-9]+\.(mp3|m4a)$/i);
-      if (match) sources.push({ url: url.href, type: match[1].toLowerCase() });
-    } catch { /* Ignore unusable nodes. */ }
+  const roots = Array.isArray(data.sip) ? data.sip.slice(0, 6) : [];
+  roots.push('https://ws.stream.qqmusic.qq.com/', 'https://dl.stream.qqmusic.qq.com/', 'https://isure.stream.qqmusic.qq.com/');
+  for (const item of data.midurlinfo || []) {
+    if (item.songmid !== mid || item.result !== 0 || !item.purl || item.ekey || item.freeTrialInfo) continue;
+    for (const root of roots) {
+      try {
+        const url = qqAudioUrl(item.purl, root);
+        const match = url.pathname.match(/\/(?:M500|M800|C400|C600)[a-z0-9_-]+\.(mp3|m4a)$/i);
+        if (match) sources.push({ url: url.href, type: match[1].toLowerCase() });
+      } catch { /* Ignore unusable nodes. */ }
+    }
   }
   return sources.length ? { sources, expires: data.expiration, web: true } : null;
+}
+
+async function qqLyrics(mid, credential) {
+  const url = new URL('https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg');
+  url.search = new URLSearchParams({
+    songmid: mid, songtype: '0', format: 'json', nobase64: '1',
+    inCharset: 'utf8', outCharset: 'utf-8', platform: 'yqq.json', needNewCode: '0',
+  });
+  const decode = raw => {
+    if (typeof raw !== 'string') return '';
+    const text = /^[a-z0-9+/]+=*$/i.test(raw) ? Buffer.from(raw, 'base64').toString('utf8') : raw;
+    return text.replace(/&#(\d{1,6});/g, (_, n) => String.fromCodePoint(Number(n)))
+      .replace(/&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+  };
+  try {
+    const res = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(4500),
+      headers: { Referer: 'https://y.qq.com/portal/player.html' } });
+    if (res.ok) {
+      const data = await res.json();
+      const lyric = decode(data.lyric);
+      if (/\[\d+:\d+/.test(lyric)) return { lyric, translation: decode(data.trans || data.tlyric) };
+    } else await res.body?.cancel();
+  } catch { /* Use the signed-in lyric API below. */ }
+  return qqRequest('lyric', { mid, credential });
 }
 
 async function fetchQQAudio(ticket, headers, signal) {
@@ -818,13 +847,19 @@ async function mount(router, sessions) {
   }
   route('qq/lyric', (s, b) => {
     if (typeof b.id !== 'string' || !/^[a-zA-Z0-9]{8,32}$/.test(b.id)) throw fail('无效的 QQ 音乐歌曲 ID');
-    return qqRequest('lyric', { mid: b.id, credential: requireQQ(s) });
+    return qqLyrics(b.id, requireQQ(s));
   });
   route('qq/play', async (s, b) => {
     if (typeof b.id !== 'string' || !/^[a-zA-Z0-9]{8,32}$/.test(b.id)) throw fail('无效的 QQ 音乐歌曲 ID');
     const credential = requireQQ(s);
     const mediaMid = typeof b.mediaMid === 'string' && /^[a-zA-Z0-9]{8,32}$/.test(b.mediaMid) ? b.mediaMid : undefined;
-    const web = b.nativeOnly === true ? null : await qqWebPlayback(b.id, credential).catch(() => null);
+    let web = null;
+    if (b.nativeOnly !== true) {
+      web = await qqWebPlayback(b.id, credential, mediaMid).catch(() => null);
+      if (!web && s.qqCredential === credential) {
+        web = await qqWebPlayback(b.id, credential, mediaMid, false).catch(() => null);
+      }
+    }
     if (s.qqCredential !== credential) throw fail('QQ 音乐登录状态已改变', 401);
     const result = web || await qqRequest('play', { mid: b.id, mediaMid, nativeOnly: true, credential }, { timeout: 38000 });
     if (s.qqCredential !== credential) throw fail('QQ 音乐登录状态已改变', 401);

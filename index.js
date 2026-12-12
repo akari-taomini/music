@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const KEY = '__taominiMusic';
-  const version = '0.2.29';
+  const version = '0.2.30';
   const source = new URL(import.meta.url);
   const onlineUpdate = source.searchParams.get('taominiUpdate');
   if (onlineUpdate && (source.searchParams.get('expected') !== version || !window[KEY]?.canReplace?.())) return;
@@ -5400,7 +5400,7 @@
     const scroller = node('div', 'lyrics-scroll');
     const box = node('div', 'lyrics');
     if (!lyrics.length) {
-      box.textContent = '暂无歌词';
+      box.textContent = lyricStatus || '暂无歌词';
     } else {
       lyrics.forEach((l, i) => {
         const d = node('div', 'lrc-line' + (i === activeLyric ? ' now' : ''));
@@ -5636,6 +5636,8 @@
     audio.removeAttribute('src');
     audio.load();
     lyrics = [];
+    lyricStatus = '正在读取歌词…';
+    if (current.source === 'qq') void loadLyrics(rev);
     activeLyric = -1;
     $('.player').style.setProperty('--progress', '0%');
     ball.style.setProperty('--ball-prog', '0');
@@ -5700,14 +5702,22 @@
     } finally {
       if (startingAudio === rev) startingAudio = 0;
     }
-    if (rev !== playRev || dead || !current) return;
+    if (rev === playRev && !dead && current?.source !== 'qq') void loadLyrics(rev);
+  }
+
+  let lyricStatus = '';
+  async function loadLyrics(rev) {
     try {
       const d = await api(current.source === 'qq' ? 'qq/lyric' : 'lyric', { id: current.id });
-      if (rev !== playRev || dead) return;
+      if (rev !== playRev || dead || !current) return;
       lyrics = parseLyrics(d.lyric, d.translation);
-      if (opened && tab === 'now' && current.source === 'qq') updateQQLine();
-      if (opened && tab === 'lyrics') renderView();
-    } catch {}
+      lyricStatus = '';
+    } catch {
+      if (rev !== playRev || dead || !current) return;
+      lyricStatus = '歌词读取失败';
+    }
+    if (opened && tab === 'now' && current.source === 'qq') updateQQLine();
+    if (opened && tab === 'lyrics') renderView();
   }
 
   async function step(dir, automatic = false) {
