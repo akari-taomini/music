@@ -8,6 +8,7 @@ from urllib.parse import urljoin, urlsplit
 
 from qqmusic_api import Client, Credential
 from qqmusic_api.models.login import QR, QRLoginType
+from qqmusic_api.modules.login import LoginApi
 from qqmusic_api.modules.song import SongFileInfo, SongFileType, SongQueryInfo
 
 
@@ -31,19 +32,59 @@ def qr_result(result):
     return reply
 
 
+def emit(event):
+    print(json.dumps(event, ensure_ascii=False), flush=True)
+
+
+class MobileLogin(LoginApi):
+    """Adapt the 0.9.0 receiver without modifying the installed package."""
+
+    async def _handle_mobile_message(self, qrcode_id, event_type, payload):
+        body = payload if isinstance(payload, dict) else {}
+        kind = event_type or body.get("type") or body.get("event")
+        if kind in ("canceled", "timeout", "loginFailed"):
+            return await super()._handle_mobile_message(qrcode_id, kind, payload)
+
+        data = body.get("data")
+        cookies = body.get("cookies") or (data.get("cookies") if isinstance(data, dict) else None)
+        if isinstance(cookies, list):
+            cookies = {c["name"]: c for c in cookies if isinstance(c, dict) and isinstance(c.get("name"), str)}
+        if not isinstance(cookies, dict) or not cookies:
+            return await super()._handle_mobile_message(qrcode_id, kind, payload)
+
+        def value(name):
+            item = cookies.get(name)
+            return item.get("value") if isinstance(item, dict) else item
+
+        uin = str(value("qqmusic_uin") or "").strip().removeprefix("o").removeprefix("O")
+        key = value("qqmusic_key")
+        if not (uin.isdecimal() and int(uin) > 0 and isinstance(key, str) and key):
+            return await super()._handle_mobile_message(qrcode_id, kind, payload)
+
+        emit({"progress": "EXCHANGE"})
+        normalized = {"cookies": {"qqmusic_uin": {"value": uin}, "qqmusic_key": {"value": key}}}
+        result = await super()._handle_mobile_message(qrcode_id, "cookies", normalized)
+        if not result or not result.credential or not result.credential.is_valid():
+            raise ValueError("Missing QQ Music login result")
+        return result
+
+
 async def mobile_login(client):
-    qr = await client.login.get_qrcode(QRLoginType.MOBILE)
+    login = MobileLogin(client)
+    qr = await login.get_qrcode(QRLoginType.MOBILE)
     deadline = asyncio.get_running_loop().time() + 140
-    async with aclosing(client.login.checking_mobile_qrcode(qr, deadline=deadline)) as events:
+    async with aclosing(login.checking_mobile_qrcode(qr, deadline=deadline)) as events:
         async for result in events:
             state = result.event.name
             if state == "SCAN":
                 image = base64.b64encode(qr.data).decode()
-                print(json.dumps({"progress": "READY", "image": f"data:image/png;base64,{image}"}), flush=True)
+                emit({"progress": "READY", "image": f"data:image/png;base64,{image}"})
             elif state == "CONF":
-                print(json.dumps({"progress": "CONF"}), flush=True)
+                emit({"progress": "CONF"})
             elif state in {"DONE", "REFUSE", "TIMEOUT"}:
-                return qr_result(result)
+                # Send before MQTT / HTTP teardown, which can block under PRoot.
+                emit(qr_result(result))
+                return None
     return {"state": "TIMEOUT"}
 
 
@@ -113,4 +154,5 @@ if __name__ == "__main__":
         else:
             detail = f"（{type(error).__name__}，{code}）" if isinstance(code, int) else f"（{type(error).__name__}）"
             result = {"error": "QQ 音乐请求失败" + detail, "status": 502}
-    print(json.dumps(result, ensure_ascii=False))
+    if result is not None:
+        emit(result)

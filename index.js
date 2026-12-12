@@ -4625,7 +4625,7 @@
 
   let qqLogged = null;
 
-  listen(document, 'visibilitychange', () => {
+  function resumeQQLogin() {
     if (document.hidden || dead || !opened || tab !== 'qq' || qqLogged) return;
     const revision = viewRev;
     void api('qq/status').then(({ loggedIn }) => {
@@ -4634,7 +4634,10 @@
         renderView();
       }
     }).catch(() => {});
-  });
+  }
+  listen(document, 'visibilitychange', resumeQQLogin);
+  listen(window, 'focus', resumeQQLogin);
+  listen(window, 'pageshow', resumeQQLogin);
 
   function renderQQ() {
     const box = node('div', 'qq-view');
@@ -4662,8 +4665,18 @@
         qr.src = image;
         frame.hidden = false;
         status.textContent = '用 QQ 音乐 App 的「扫一扫」授权。同一台手机可截图，再从扫一扫里选相册。';
+        let retries = 0;
         while (active()) {
-          const { state } = await api('qq/qr/check');
+          let state;
+          try {
+            ({ state } = await api('qq/qr/check'));
+            retries = 0;
+          } catch (error) {
+            // Android can discard a pending fetch when switching apps.
+            if (!(error instanceof TypeError) || ++retries > 3) throw error;
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            continue;
+          }
           if (!active()) return;
           if (state === 'DONE') {
             showLoggedIn();
@@ -4679,7 +4692,10 @@
             frame.hidden = true;
             return;
           }
-          if (state === 'CONF') status.textContent = '余音已收到扫码通知，正在等 QQ 音乐返回授权凭证…';
+          if (state === 'CONF' || state === 'EXCHANGE') {
+            frame.hidden = true;
+            status.textContent = state === 'CONF' ? '已扫码，请在 QQ 音乐里确认登录。' : '已收到授权，正在登录 QQ 音乐…';
+          }
           await new Promise(resolve => setTimeout(resolve, 2000));
         }
       }
@@ -5528,5 +5544,5 @@
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
   void loadPreferences().catch(() => {});
-  console.info('[桃桃 · 余音] v0.2.24 已加载');
+  console.info('[桃桃 · 余音] v0.2.25 已加载');
 })();

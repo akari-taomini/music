@@ -562,6 +562,8 @@ async function qqRequest(operation, input = {}, { timeout = 25000, signal, onPro
         try {
           const event = JSON.parse(line);
           if (event.progress) onProgress(event);
+          else if (event.error) reject(fail(event.error, event.status || 502));
+          else if (['DONE', 'REFUSE', 'TIMEOUT'].includes(event.state)) resolve(event);
         } catch {
           process.kill('SIGKILL');
           reject(fail('QQ 音乐返回了无法读取的授权进度', 502));
@@ -618,6 +620,10 @@ function startMobileQQ(state, qr) {
           resolve({ image: event.image });
         }
         if (event.progress === 'CONF') qr.scanned = true;
+        if (event.progress === 'EXCHANGE') {
+          qr.scanned = true;
+          qr.exchanging = true;
+        }
       },
     }).then(async reply => {
       if (!qr.image) throw fail('QQ 音乐授权连接未就绪，请重新扫码', 502);
@@ -678,7 +684,7 @@ async function init(router) {
     try {
       if (qr.error) throw qr.error;
       const result = qr.channel === 'mobile' ? qr.reply : await qqRequest('qr-check', { channel: qr.channel, key: qr.key });
-      if (!result) return { state: qr.scanned ? 'CONF' : 'SCAN' };
+      if (!result) return { state: qr.exchanging ? 'EXCHANGE' : qr.scanned ? 'CONF' : 'SCAN' };
       if (result.state === 'TIMEOUT') return expired;
       return qr.channel === 'mobile' ? result : await finishQQLogin(s, qr, result);
     } finally { s.qqBusy = false; }
