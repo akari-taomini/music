@@ -1,6 +1,10 @@
 (() => {
   'use strict';
   const KEY = '__taominiMusic';
+  const version = '0.2.26';
+  const source = new URL(import.meta.url);
+  const onlineUpdate = source.searchParams.get('taominiUpdate');
+  if (onlineUpdate && (source.searchParams.get('expected') !== version || !window[KEY]?.canReplace?.())) return;
   window[KEY]?.destroy?.();
 
   const host = document.createElement('div');
@@ -5521,6 +5525,7 @@
   }
 
   window[KEY] = {
+    canReplace: () => !dead && !opened && !current && !officialFrame && audio.paused,
     open: () => toggle(true),
     destroy() {
       clearTimeout(openAnimTimer);
@@ -5544,5 +5549,20 @@
   menuObserver = new MutationObserver(addEntries);
   menuObserver.observe(document.body, { childList: true, subtree: true });
   void loadPreferences().catch(() => {});
-  console.info('[桃桃 · 余音] v0.2.25 已加载');
+  console.info('[桃桃 · 余音] v' + version + ' 已加载');
+
+  // Run once per page, without reloading the chat or interrupting playback.
+  if (!onlineUpdate) {
+    void api('update-on-entry').then(async update => {
+      if (dead) return;
+      if (update.restart) {
+        window.toastr?.info('余音更新涉及依赖或启动程序，下次重启酒馆后生效。');
+        return;
+      }
+      if (!update.revision || update.version === version || !window[KEY]?.canReplace?.()) return;
+      source.searchParams.set('taominiUpdate', update.revision);
+      source.searchParams.set('expected', update.version);
+      await import(source.href);
+    }).catch(() => console.warn('[余音] 在线更新暂不可用，继续使用当前版本。'));
+  }
 })();

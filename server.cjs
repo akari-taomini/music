@@ -9,7 +9,7 @@ const { pipeline } = require('node:stream/promises');
 const syncFrontend = require('./sync-frontend.cjs');
 const { weapi } = require('@neteasecloudmusicapienhanced/api/util/crypto.js');
 const store = path.join(os.homedir(), '.taomini-music');
-const states = new Map();
+let states = new Map();
 const info = { id: 'taomini-music', name: '桃桃 · 余音', description: 'Personal NetEase Cloud Music player' };
 let api;
 function fail(message, status = 400) { return Object.assign(new Error(message), { status }); }
@@ -638,8 +638,8 @@ function startMobileQQ(state, qr) {
   });
 }
 
-async function init(router) {
-  await syncFrontend(__dirname, globalThis.DATA_ROOT, store);
+async function mount(router, sessions) {
+  states = sessions;
   const imported = await import('@neteasecloudmusicapienhanced/api');
   api = { ...(imported.default || {}), ...imported };
   const route = (name, handler) => router.post('/' + name, async (req, res) => {
@@ -835,7 +835,53 @@ async function init(router) {
     const d = check((await call('lyric', { id: id(b.id) }, requireLogin(s))).body);
     return { lyric: d.lrc?.lyric || '', translation: d.tlyric?.lyric || '' };
   });
+}
+
+async function init(router) {
+  const tavern = path.resolve(__dirname, '../..');
+  const fromTavern = require('node:module').createRequire(path.join(tavern, 'package.json'));
+  const { Router } = fromTavern('express');
+  let active = Router();
+  let loaded = await syncFrontend.revision(__dirname).catch(() => null);
+  await syncFrontend(__dirname, globalThis.DATA_ROOT, store);
+  await mount(active, states);
+
+  async function activate(revision) {
+    if (revision === loaded) return true;
+    const files = await syncFrontend.changedFiles(__dirname, loaded, revision);
+    if (files.some(file => !['index.js', 'manifest.json', 'server.cjs', 'qqmusic.py',
+      'README.md', 'install.sh', 'install-qq-termux.sh', '.gitignore'].includes(file))) return false;
+    if (files.includes('server.cjs')) {
+      // Finish building the new routes before handing them any traffic.
+      const next = Router();
+      delete require.cache[__filename];
+      const replacement = require(__filename);
+      if (replacement.mountVersion !== 1) return false;
+      await replacement.mount(next, states);
+      active = next;
+    }
+    loaded = revision;
+    console.info('[余音] 已在线更新到 ' + revision.slice(0, 7));
+    return true;
+  }
+
+  let pending;
+  router.post('/update-on-entry', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (!loaded || !req.user?.profile?.admin) return res.json({});
+    try {
+      const { getConfigValue } = await import(require('node:url').pathToFileURL(path.join(tavern, 'src/util.js')).href);
+      if (!getConfigValue('enableServerPluginsAutoUpdate', true, 'boolean')) return res.json({});
+      pending ??= syncFrontend.updateOnEntry(__dirname, globalThis.DATA_ROOT, store, activate)
+        .finally(() => { pending = null; });
+      res.json(await pending);
+    } catch {
+      console.warn('[余音] 本次在线更新未完成，继续使用已加载的版本。');
+      res.json({});
+    }
+  });
+  router.use((req, res, next) => active(req, res, next));
   console.log('[桃桃 · 余音] 本地音乐服务已启动');
 }
 async function exit() { states.clear(); }
-module.exports = { info, init, exit };
+module.exports = { info, init, exit, mount, mountVersion: 1 };

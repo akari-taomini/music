@@ -10,7 +10,8 @@ const isMusicRemote = /^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@
 
 async function git(directory, ...args) {
   const { stdout } = await run('git', ['-C', directory, '-c', 'core.hooksPath=/dev/null', ...args], {
-    timeout: 5000,
+    timeout: args[0] === 'fetch' ? 30000 : 5000,
+    env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
     maxBuffer: 64 * 1024,
   });
   return stdout.trim();
@@ -20,6 +21,7 @@ async function isMainCheckout(directory) {
   const info = await fs.lstat(path.join(directory, '.git'));
   if (!info.isDirectory() && !info.isFile()) return false;
   return isMusicRemote.test(await git(directory, 'config', '--local', '--get', 'remote.origin.url')) &&
+    isMusicRemote.test(await git(directory, 'remote', 'get-url', 'origin')) &&
     await git(directory, 'branch', '--show-current') === 'main';
 }
 
@@ -48,17 +50,19 @@ async function syncCheckout(backend, frontend, revision) {
   }
 }
 
-async function syncFrontend(backend, dataRoot, store) {
+async function enabled(store) {
   try {
     await fs.access(path.join(store, 'disable-frontend-sync'));
-    return;
-  } catch {
-    // Synchronization is on unless explicitly disabled.
-  }
+    return false;
+  } catch (error) { return error.code === 'ENOENT'; }
+}
 
+async function syncFrontend(backend, dataRoot, store, expectedRevision) {
+  if (!await enabled(store)) return;
   try {
     if (!await isMainCheckout(backend)) return;
     const revision = await git(backend, 'rev-parse', 'HEAD');
+    if (expectedRevision && revision !== expectedRevision) return;
     const tavern = path.dirname(path.dirname(backend));
     const root = typeof dataRoot === 'string' && dataRoot ? dataRoot : path.join(tavern, 'data');
     const extensionDirs = [path.join(tavern, 'public', 'scripts', 'extensions', 'third-party')];
@@ -85,4 +89,29 @@ async function syncFrontend(backend, dataRoot, store) {
   }
 }
 
+// Only the installed repository decides what can be fetched or loaded.
+async function updateOnEntry(backend, dataRoot, store, activate) {
+  if (!await enabled(store) || !await isMainCheckout(backend)) return {};
+  const previous = await git(backend, 'rev-parse', 'HEAD');
+  if (await git(backend, 'status', '--porcelain', '--untracked-files=no')) return {};
+  const ref = 'refs/remotes/origin/main';
+  await git(backend, 'fetch', '--quiet', '--no-tags', '--no-recurse-submodules',
+    'origin', 'refs/heads/main:' + ref);
+  const revision = await git(backend, 'rev-parse', ref);
+  if (previous !== revision) {
+    await git(backend, 'merge-base', '--is-ancestor', previous, revision);
+    if (await git(backend, 'status', '--porcelain', '--untracked-files=no')) return {};
+    await git(backend, 'merge', '--quiet', '--ff-only', '--no-edit', revision);
+  }
+  if (await git(backend, 'rev-parse', 'HEAD') !== revision) return {};
+  if (!await activate(revision)) return { restart: true };
+  await syncFrontend(backend, dataRoot, store, revision);
+  const manifest = JSON.parse(await fs.readFile(path.join(backend, 'manifest.json'), 'utf8'));
+  return { revision, version: manifest.version };
+}
+
 module.exports = syncFrontend;
+module.exports.updateOnEntry = updateOnEntry;
+module.exports.revision = backend => git(backend, 'rev-parse', 'HEAD');
+module.exports.changedFiles = async (backend, from, to) =>
+  (await git(backend, 'diff', '--no-renames', '--name-only', from, to, '--')).split('\n');
