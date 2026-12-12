@@ -3,6 +3,7 @@ import asyncio
 import base64
 import json
 import sys
+from secrets import randbelow
 from contextlib import aclosing
 from urllib.parse import urljoin, urlsplit
 
@@ -90,6 +91,54 @@ async def mobile_login(client):
     return {"state": "TIMEOUT"}
 
 
+async def authorized_stream(client, mid, media_mid, credential):
+    """Keep the CDN list from the same authorization response as the song URL."""
+    uin = credential.str_musicid or str(credential.musicid)
+    file_id = media_mid or mid
+    common = {"ct": 24, "cv": 0, "format": "json", "uin": uin,
+              "authst": credential.musickey, "tmeLoginType": credential.login_type}
+    last_code = None
+    for prefix, ext in (("M500", "mp3"), ("C400", "m4a"), ("M800", "mp3")):
+        filename = f"{prefix}{file_id}.{ext}"
+        data = await client.song._build_cgi(
+            module="music.vkey.GetEVkey", method="CgiGetEVkey",
+            param={"guid": str(1000000000 + randbelow(9000000000)), "uin": uin,
+                   "songmid": [mid], "songtype": [0], "filename": [filename],
+                   "loginflag": 1, "platform": "20", "xcdn": 1},
+            comm=common, override_comm=True, credential=credential, require_login=True,
+        )
+        for item in data.get("midurlinfo") or []:
+            if item.get("songmid", mid) != mid or item.get("filename", filename) != filename:
+                continue
+            code = item.get("result")
+            if code not in (0, "0"):
+                if isinstance(code, int):
+                    last_code = code
+                if code == 104013:
+                    return None, code
+                continue
+            path = item.get("purl")
+            if not path or item.get("freeTrialInfo") or item.get("ekey"):
+                continue
+            if not urlsplit(path).path.lower().endswith("." + ext):
+                continue
+            roots = list(data.get("sip") or [])
+            roots.extend(["https://dl.stream.qqmusic.qq.com/", "https://isure.stream.qqmusic.qq.com/"])
+            sources = []
+            for root in roots:
+                if not isinstance(root, str) or not root:
+                    continue
+                if root.startswith("//"):
+                    root = "https:" + root
+                url = urljoin(root.rstrip("/") + "/", path)
+                entry = {"url": url, "type": ext}
+                if entry not in sources:
+                    sources.append(entry)
+            if sources:
+                return {"sources": sources, "expires": data.get("expiration") or 900}, None
+    return None, last_code
+
+
 async def play(client, mid, credential, media_mid):
     # Search and playlist rows usually already contain the file identifier.
     if not media_mid:
@@ -98,6 +147,17 @@ async def play(client, mid, credential, media_mid):
             media_mid = next((s.file.media_mid for s in details.tracks if s.mid == mid), None)
         except Exception:
             media_mid = None
+
+    try:
+        stream, ev_code = await asyncio.wait_for(authorized_stream(client, mid, media_mid, credential), 12)
+    except Exception as exc:
+        if type(exc).__name__ in {"CredentialInvalidError", "CredentialExpiredError", "LoginAuthExpiredError"}:
+            raise
+        stream, ev_code = None, "超时" if isinstance(exc, TimeoutError) else "请求失败"
+    if stream:
+        return stream
+    if ev_code == 104013:
+        return {"error": "QQ 音乐当前设备的播放授权受限（104013）", "status": 403}
 
     formats = [SongFileType.MP3_128, SongFileType.ACC_96, SongFileType.MP3_320]
     files = [SongFileInfo(mid=mid, media_mid=media_mid or None, file_type=f) for f in formats]
@@ -140,7 +200,8 @@ async def play(client, mid, credential, media_mid):
     code = next(iter(codes), None)
     reason = {104003: "本次未获整曲播放授权", 104013: "当前设备的播放授权受限",
               104004: "未能取得播放授权"}.get(code, "未返回可播放的 MP3 或 M4A 整曲")
-    return {"error": "QQ 音乐" + reason + (f"（{code}）" if code else ""), "status": 403}
+    detail = f"（EV {ev_code or '无整曲'} · V {code or '无整曲'}）"
+    return {"error": "QQ 音乐" + reason + detail, "status": 403}
 
 
 async def run(request):
