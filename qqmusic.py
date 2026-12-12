@@ -217,7 +217,12 @@ async def run(request):
     credential = Credential.model_validate(request["credential"]) if request.get("credential") else Credential()
     if credential.musicid and not credential.str_musicid:
         credential = credential.model_copy(update={"str_musicid": str(credential.musicid)})
-    async with Client(credential=credential) as client:
+    proxy = request.get("musicProxy")
+    transport = None
+    if proxy:
+        from qqmusic_api.core.transport import NiquestsTransport
+        transport = NiquestsTransport(proxies={"http": proxy, "https": proxy})
+    async with Client(credential=credential, transport=transport) as client:
         if operation == "qr-mobile":
             return await mobile_login(client)
         if operation == "qr-start":

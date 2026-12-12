@@ -13,8 +13,75 @@ const directAgents = {
   'https:': new (require('node:https').Agent)({ keepAlive: true, proxyEnv: {} }),
   'http:': new (require('node:http').Agent)({ keepAlive: true, proxyEnv: {} }),
 };
+const routeFile = path.join(store, 'music-route.json');
+const routePort = 17863;
+let musicRoute, routeAgent;
+function localProxy(secret) {
+  return 'http://yuyin:' + secret + '@127.0.0.1:' + routePort;
+}
+function localAgent(secret) {
+  const fromTavern = require('node:module').createRequire(path.resolve(__dirname, '../../package.json'));
+  const { ProxyAgent } = fromTavern('proxy-agent');
+  const endpoint = localProxy(secret);
+  return new ProxyAgent({ getProxyForUrl: () => endpoint });
+}
+async function loadRoute() {
+  try {
+    const saved = JSON.parse(await fs.readFile(routeFile, 'utf8'));
+    if (!/^[0-9a-f]{32}$/.test(saved.secret)) throw Error('无效的音乐直连设置');
+    musicRoute = { enabled: saved.enabled === true, secret: saved.secret };
+    if (musicRoute.enabled) routeAgent = localAgent(saved.secret);
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
+    musicRoute = { enabled: false, secret: crypto.randomBytes(16).toString('hex') };
+    await writeJson(routeFile, musicRoute);
+  }
+}
+function routeConfig(format) {
+  const users = [{ username: 'yuyin', password: musicRoute.secret }];
+  const listener = { name: 'taomini-music', type: 'http', listen: '127.0.0.1', port: routePort, proxy: 'DIRECT', users };
+  if (format === 'yaml') return 'listeners:\n  - ' + JSON.stringify(listener);
+  if (format === 'sing-box') return JSON.stringify({
+    inbounds: [{ type: 'http', tag: listener.name, listen: listener.listen, listen_port: routePort, users }],
+    route: { rules: [{ inbound: [listener.name], action: 'route', outbound: 'direct' }] }
+  }, null, 2);
+  return [
+    'function main(config) {',
+    '  var entry = ' + JSON.stringify(listener) + ';',
+    '  var list = (config.listeners || []).filter(function(x) { return x.name !== entry.name; });',
+    '  list.push(entry);',
+    '  config.listeners = list;',
+    '  return config;',
+    '}'
+  ].join('\n');
+}
+let changingRoute = false;
+async function changeRoute(enabled) {
+  if (changingRoute) throw fail('正在切换，请稍等');
+  changingRoute = true;
+  try {
+    const next = { ...musicRoute, enabled };
+    const agent = enabled ? localAgent(next.secret) : null;
+    if (enabled) {
+      try {
+        const response = await musicFetch('https://y.qq.com/', {
+          method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(7000)
+        }, agent);
+        response.body?.destroy();
+        if (response.status === 407) throw Error();
+      } catch {
+        agent.destroy();
+        throw fail('连不上本机 17863。请确认已应用配置并重载梯子，原设置未变。', 502);
+      }
+    }
+    await writeJson(routeFile, next);
+    musicRoute = next;
+    routeAgent = agent;
+  } finally { changingRoute = false; }
+}
+
 let musicClient;
-async function musicFetch(url, options) {
+async function musicFetch(url, options, via = routeAgent) {
   if (!musicClient) {
     const fromTavern = require('node:module').createRequire(path.resolve(__dirname, '../../package.json'));
     musicClient = (await import(require('node:url').pathToFileURL(fromTavern.resolve('node-fetch')).href)).default;
@@ -22,7 +89,7 @@ async function musicFetch(url, options) {
   const target = new URL(url);
   const agent = directAgents[target.protocol];
   if (!agent) throw fail('无效的音乐地址', 502);
-  return musicClient(target, { ...options, agent, compress: options.redirect !== 'manual' });
+  return musicClient(target, { ...options, agent: via || agent, compress: options.redirect !== 'manual' });
 }
 
 function musicEnvironment() {
@@ -451,7 +518,8 @@ async function call(name, args = {}, cookie = '') {
   let r, timer;
   try {
     r = await Promise.race([
-      Promise.resolve(api[name]({ ...args, proxy: false, ...(cookie ? { cookie } : {}) })),
+      Promise.resolve(api[name]({ ...args, // API 4.41.1 selects tunnel.httpsOverHttp for the https: prefix.
+        proxy: routeAgent ? localProxy(musicRoute.secret).replace(/^http:/, 'https:') : false, ...(cookie ? { cookie } : {}) })),
       new Promise((_, reject) => { timer = setTimeout(() => reject(fail('网易云请求超时', 504)), 18000); }),
     ]);
   } catch (e) { const err=upstreamError(name,e); console.warn('[余音]',err.message); throw err; }
@@ -728,7 +796,7 @@ async function qqRequest(operation, input = {}, { timeout = 25000, signal, onPro
         reject(fail('QQ 音乐返回了无法读取的数据', 502));
       }
     });
-    process.stdin.end(JSON.stringify({ operation, ...input }));
+    process.stdin.end(JSON.stringify({ operation, ...input, musicProxy: routeAgent ? localProxy(musicRoute.secret) : null }));
   });
 }
 
@@ -808,15 +876,21 @@ function startMobileQQ(state, qr) {
 
 async function mount(router, sessions) {
   states = sessions;
+  await loadRoute();
   const imported = await import('@neteasecloudmusicapienhanced/api');
   api = { ...(imported.default || {}), ...imported };
   const route = (name, handler) => router.post('/' + name, async (req, res) => {
     res.set('Cache-Control', 'no-store');
     try {
       const state = await session(req);
-      const result = await handler(state, req.body || {});
+      const result = await handler(state, req.body || {}, req);
       res.json(result);
     } catch (e) { res.status(Number.isInteger(e.status) && e.status >= 400 && e.status < 600 ? e.status : 500).json({ error: e.status ? e.message : '本地音乐服务发生错误' }); }
+  });
+  route('network', async (_, body, req) => {
+    if (!req.user?.profile?.admin) throw fail('仅酒馆管理员可设置音乐直连', 403);
+    if (typeof body.enabled === 'boolean') await changeRoute(body.enabled);
+    return { enabled: musicRoute.enabled, config: body.format ? routeConfig(body.format) : undefined };
   });
   route('qq/status', s => {
     const qr = s.qqQr;
