@@ -873,8 +873,62 @@ async function prepareQQ(s, job, args) {
   }
 }
 
+// The router can hot-reload while the original module retains its exit hook.
+const wakeKey = Symbol.for('taomini.music.termuxWake');
+const wake = globalThis[wakeKey] ??= { pending:Promise.resolve(), active:false };
+const wakeFile = path.join(store, 'keep-awake');
+const termux = (process.platform === 'android' || process.env.TERMUX_VERSION) && process.env.PREFIX;
+function wakeTask(fn) {
+  const job = wake.pending.then(fn);
+  wake.pending = job.catch(() => {});
+  return job;
+}
+
+async function setAwake(enabled) {
+  if (wake.active === enabled) return;
+  const command = path.join(termux, 'bin', enabled ? 'termux-wake-lock' : 'termux-wake-unlock');
+  await require('node:util').promisify(require('node:child_process').execFile)(
+    command, [], { timeout:6000, maxBuffer:65536 });
+  wake.active = enabled;
+}
+
+async function mountWake(router) {
+  if (termux) {
+    await wakeTask(async () => {
+      try { await fs.access(wakeFile); } catch { return; }
+      await setAwake(true);
+    }).catch(() => console.warn('[余音] 请检查 Termux 唤醒锁权限和 termux-tools'));
+  }
+  router.post('/keep-awake', async (req,res) => {
+    res.set('Cache-Control','no-store');
+    if (!termux || !req.user?.profile?.admin) return res.json({available:false});
+    const enabled = req.body?.enabled;
+    try {
+      const active = await wakeTask(async () => {
+        if (typeof enabled === 'boolean') {
+          await fs.mkdir(store,{recursive:true,mode:0o700});
+          const previous = wake.active;
+          await setAwake(enabled);
+          try {
+            if (enabled) await fs.writeFile(wakeFile,'1',{mode:0o600});
+            else await fs.rm(wakeFile,{force:true});
+          } catch (error) {
+            await setAwake(previous);
+            throw error;
+          }
+        }
+        return wake.active;
+      });
+      res.json({available:true,active});
+    } catch {
+      res.status(500).json({error:'无法切换保活，请检查 Termux 的 termux-tools 和文件权限'});
+    }
+  });
+}
+
 async function mount(router, sessions) {
   states = sessions;
+  await mountWake(router);
   const imported = await import('@neteasecloudmusicapienhanced/api');
   api = { ...(imported.default || {}), ...imported };
   const route = (name, handler) => router.post('/' + name, async (req, res) => {
@@ -1184,5 +1238,8 @@ async function init(router) {
   router.use((req, res, next) => active(req, res, next));
   console.log('[桃桃 · 余音] 本地音乐服务已启动');
 }
-async function exit() { states.clear(); }
+async function exit() {
+  states.clear();
+  if (termux) await wakeTask(() => setAwake(false)).catch(() => console.warn('[余音] 请用 termux-wake-unlock 释放唤醒锁'));
+}
 module.exports = { info, init, exit, mount, mountVersion: 1 };

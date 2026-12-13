@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const KEY = '__taominiMusic';
-  const version = '0.2.37';
+  const version = '0.2.38';
   const source = new URL(import.meta.url);
   const onlineUpdate = source.searchParams.get('taominiUpdate');
   if (onlineUpdate && (source.searchParams.get('expected') !== version || !window[KEY]?.canReplace?.())) return;
@@ -5594,6 +5594,33 @@
     body.append(scroller);
   }
 
+  function wakeControl() {
+    const group = node('div');
+    group.hidden = true;
+    void api('keep-awake').then(({available,active}) => {
+      if (!available || dead || !group.isConnected) return;
+      const row = node('label','toggle-row');
+      const toggle = node('input');
+      toggle.type = 'checkbox';
+      toggle.checked = active;
+      toggle.addEventListener('change', async () => {
+        toggle.disabled = true;
+        try {
+          const result = await api('keep-awake',{enabled:toggle.checked});
+          toggle.checked = result.active === true;
+          message(toggle.checked ? '已请求保活，下次启动自动开启' : '已关闭保活');
+        } catch (error) {
+          toggle.checked = !toggle.checked;
+          message(error.message,true);
+        } finally { toggle.disabled = false; }
+      });
+      row.append(node('span','','酒馆后台保活 · Termux'),toggle);
+      group.append(row,node('p','small','熄屏时保持处理器唤醒，会增加耗电。唤醒锁由整个 Termux 共用，关闭时也会影响其他任务。'));
+      group.hidden = false;
+    }).catch(() => {});
+    return group;
+  }
+
   function renderSettings() {
     const box = node('div', 'settings');
     const qq = provider === 'qq';
@@ -5709,6 +5736,7 @@
       wallpaper,
       button('移除自定义背景', () => savePreferences({ wallpaper: null }, '已恢复主题底纹'), 'primary'),
     );
+    box.append(wakeControl());
     if (!qq) box.append(
       node('div', 'settings-divider'),
       node('div', 'settings-group-label', '播放音质（取决于账号权限）'),
@@ -5963,6 +5991,60 @@
     });
   });
 
+  // Claim the system controls only when Yuyin actually starts playing.
+  const media = navigator.mediaSession;
+  let ownedMetadata;
+  const actions = {
+    play: () => { if (audio.paused) $('.play').click(); },
+    pause: () => audio.pause(),
+    previoustrack: () => void step(-1),
+    nexttrack: () => void step(1),
+    seekto: ({seekTime}) => {
+      if (Number.isFinite(seekTime) && Number.isFinite(audio.duration))
+        audio.currentTime = Math.min(audio.duration,Math.max(0,seekTime));
+    }
+  };
+  function ownsMedia() { return ownedMetadata && media.metadata === ownedMetadata; }
+  function releaseMedia() {
+    if (!ownsMedia()) return;
+    for (const action of Object.keys(actions)) {
+      try { media.setActionHandler(action,null); } catch {}
+    }
+    try { media.setPositionState(); } catch {}
+    media.playbackState = 'none';
+    media.metadata = null;
+    ownedMetadata = null;
+  }
+  function mediaPosition() {
+    if (!ownsMedia() || !(audio.duration > 0 && Number.isFinite(audio.duration))) return;
+    try {
+      media.setPositionState({duration:audio.duration, playbackRate:audio.playbackRate,
+        position:Math.max(0,Math.min(audio.currentTime,audio.duration))});
+    } catch {}
+  }
+  function claimMedia() {
+    if (!media || !current || !window.MediaMetadata || audio.paused || dead) return;
+    const info = {title:current.name, artist:current.artist, album:current.album || '桃桃 · 余音'};
+    if (/^https?:[/][/]/i.test(current.cover || '')) info.artwork = [{src:current.cover}];
+    try { ownedMetadata = new MediaMetadata(info); }
+    catch { delete info.artwork; ownedMetadata = new MediaMetadata(info); }
+    media.metadata = ownedMetadata;
+    media.playbackState = 'playing';
+    for (const [action,handler] of Object.entries(actions)) {
+      try { media.setActionHandler(action, details => {
+        if (ownsMedia()) handler(details);
+      }); } catch {}
+    }
+    mediaPosition();
+  }
+  listen(audio,'playing',claimMedia);
+  listen(audio,'pause',() => {
+    if (ownsMedia() && audio.paused) { media.playbackState = 'paused'; mediaPosition(); }
+  });
+  listen(audio,'seeked',mediaPosition);
+  listen(audio,'ratechange',mediaPosition);
+  listen(audio,'emptied',() => { if (!audio.getAttribute('src')) releaseMedia(); });
+
   listen(audio, 'playing', () => {
     if (current?.source !== 'qq') return;
     qqHistory = [current, ...qqHistory.filter(t => t.id !== current.id)].slice(0, 100);
@@ -6045,6 +6127,7 @@
       menuButton?.remove();
       settingsButton?.remove();
       dead = true;
+      releaseMedia();
       cancelQr();
       viewRev++; playRev++;
       aborter.abort();
